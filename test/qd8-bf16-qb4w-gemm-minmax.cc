@@ -138,7 +138,7 @@ INSTANTIATE_TEST_SUITE_P(
         /*unsigned_inputs=*/false,
         /*planes=*/1,
         [](GemmMicrokernelTester& tester) {
-          tester.Test(xnn_qd8_bf16_qb4w_gemm_minmax_ukernel_1x2__scalar,
+          tester.Test_QD8BF16QB4W(xnn_qd8_bf16_qb4w_gemm_minmax_ukernel_1x2__scalar,
                       xnn_init_bf16_qb4w_minmax_scalar_params,
                       xnn_pack_qs8_qb4w_gemm_goi_w);
         },
@@ -158,7 +158,7 @@ INSTANTIATE_TEST_SUITE_P(
         /*unsigned_inputs=*/false,
         /*planes=*/1,
         [](GemmMicrokernelTester& tester) {
-          tester.Test(xnn_qd8_bf16_qb4w_gemm_minmax_ukernel_1x4__scalar,
+          tester.Test_QD8BF16QB4W(xnn_qd8_bf16_qb4w_gemm_minmax_ukernel_1x4__scalar,
                       xnn_init_bf16_qb4w_minmax_scalar_params,
                       xnn_pack_qs8_qb4w_gemm_goi_w);
         },
@@ -178,7 +178,7 @@ INSTANTIATE_TEST_SUITE_P(
         /*unsigned_inputs=*/false,
         /*planes=*/1,
         [](GemmMicrokernelTester& tester) {
-          tester.Test(xnn_qd8_bf16_qb4w_gemm_minmax_ukernel_1x8__scalar,
+          tester.Test_QD8BF16QB4W(xnn_qd8_bf16_qb4w_gemm_minmax_ukernel_1x8__scalar,
                       xnn_init_bf16_qb4w_minmax_scalar_params,
                       xnn_pack_qs8_qb4w_gemm_goi_w);
         },
@@ -198,7 +198,7 @@ INSTANTIATE_TEST_SUITE_P(
         /*unsigned_inputs=*/false,
         /*planes=*/1,
         [](GemmMicrokernelTester& tester) {
-          tester.Test(xnn_qd8_bf16_qb4w_gemm_minmax_ukernel_2x2__scalar,
+          tester.Test_QD8BF16QB4W(xnn_qd8_bf16_qb4w_gemm_minmax_ukernel_2x2__scalar,
                       xnn_init_bf16_qb4w_minmax_scalar_params,
                       xnn_pack_qs8_qb4w_gemm_goi_w);
         },
@@ -218,7 +218,7 @@ INSTANTIATE_TEST_SUITE_P(
         /*unsigned_inputs=*/false,
         /*planes=*/1,
         [](GemmMicrokernelTester& tester) {
-          tester.Test(xnn_qd8_bf16_qb4w_gemm_minmax_ukernel_2x4__scalar,
+          tester.Test_QD8BF16QB4W(xnn_qd8_bf16_qb4w_gemm_minmax_ukernel_2x4__scalar,
                       xnn_init_bf16_qb4w_minmax_scalar_params,
                       xnn_pack_qs8_qb4w_gemm_goi_w);
         },
@@ -238,7 +238,7 @@ INSTANTIATE_TEST_SUITE_P(
         /*unsigned_inputs=*/false,
         /*planes=*/1,
         [](GemmMicrokernelTester& tester) {
-          tester.Test(xnn_qd8_bf16_qb4w_gemm_minmax_ukernel_2x8__scalar,
+          tester.Test_QD8BF16QB4W(xnn_qd8_bf16_qb4w_gemm_minmax_ukernel_2x8__scalar,
                       xnn_init_bf16_qb4w_minmax_scalar_params,
                       xnn_pack_qs8_qb4w_gemm_goi_w);
         },
@@ -258,7 +258,7 @@ INSTANTIATE_TEST_SUITE_P(
         /*unsigned_inputs=*/false,
         /*planes=*/1,
         [](GemmMicrokernelTester& tester) {
-          tester.Test(xnn_qd8_bf16_qb4w_gemm_minmax_ukernel_4x4__scalar,
+          tester.Test_QD8BF16QB4W(xnn_qd8_bf16_qb4w_gemm_minmax_ukernel_4x4__scalar,
                       xnn_init_bf16_qb4w_minmax_scalar_params,
                       xnn_pack_qs8_qb4w_gemm_goi_w);
         },
@@ -279,7 +279,7 @@ INSTANTIATE_TEST_SUITE_P(
           /*unsigned_inputs=*/false,
           /*planes=*/1,
           [](GemmMicrokernelTester& tester) {
-            tester.Test(xnn_qd8_bf16_qb4w_gemm_minmax_ukernel_1x8c8__neoni8mmbf16,
+            tester.Test_QD8BF16QB4W(xnn_qd8_bf16_qb4w_gemm_minmax_ukernel_1x8c8__neoni8mmbf16,
                         xnn_init_bf16_qb4w_minmax_scalar_params,
                         xnn_pack_qs8_qb4w_gemm_goi_w);
           },
@@ -298,7 +298,7 @@ INSTANTIATE_TEST_SUITE_P(
           /*unsigned_inputs=*/false,
           /*planes=*/1,
           [](GemmMicrokernelTester& tester) {
-            tester.Test(xnn_qd8_bf16_qb4w_gemm_minmax_ukernel_1x16c8__neoni8mmbf16,
+            tester.Test_QD8BF16QB4W(xnn_qd8_bf16_qb4w_gemm_minmax_ukernel_1x16c8__neoni8mmbf16,
                         xnn_init_bf16_qb4w_minmax_scalar_params,
                         xnn_pack_qs8_qb4w_gemm_goi_w);
           },
@@ -317,7 +317,7 @@ INSTANTIATE_TEST_SUITE_P(
           /*unsigned_inputs=*/false,
           /*planes=*/1,
           [](GemmMicrokernelTester& tester) {
-            tester.Test(xnn_qd8_bf16_qb4w_gemm_minmax_ukernel_1x32c8__neoni8mmbf16,
+            tester.Test_QD8BF16QB4W(xnn_qd8_bf16_qb4w_gemm_minmax_ukernel_1x32c8__neoni8mmbf16,
                         xnn_init_bf16_qb4w_minmax_scalar_params,
                         xnn_pack_qs8_qb4w_gemm_goi_w);
           },
@@ -336,7 +336,7 @@ INSTANTIATE_TEST_SUITE_P(
           /*unsigned_inputs=*/false,
           /*planes=*/1,
           [](GemmMicrokernelTester& tester) {
-            tester.Test(xnn_qd8_bf16_qb4w_gemm_minmax_ukernel_2x8c8__neoni8mmbf16,
+            tester.Test_QD8BF16QB4W(xnn_qd8_bf16_qb4w_gemm_minmax_ukernel_2x8c8__neoni8mmbf16,
                         xnn_init_bf16_qb4w_minmax_scalar_params,
                         xnn_pack_qs8_qb4w_gemm_goi_w);
           },
@@ -355,7 +355,7 @@ INSTANTIATE_TEST_SUITE_P(
           /*unsigned_inputs=*/false,
           /*planes=*/1,
           [](GemmMicrokernelTester& tester) {
-            tester.Test(xnn_qd8_bf16_qb4w_gemm_minmax_ukernel_2x16c8__neoni8mmbf16,
+            tester.Test_QD8BF16QB4W(xnn_qd8_bf16_qb4w_gemm_minmax_ukernel_2x16c8__neoni8mmbf16,
                         xnn_init_bf16_qb4w_minmax_scalar_params,
                         xnn_pack_qs8_qb4w_gemm_goi_w);
           },
@@ -374,7 +374,7 @@ INSTANTIATE_TEST_SUITE_P(
           /*unsigned_inputs=*/false,
           /*planes=*/1,
           [](GemmMicrokernelTester& tester) {
-            tester.Test(xnn_qd8_bf16_qb4w_gemm_minmax_ukernel_2x32c8__neoni8mmbf16,
+            tester.Test_QD8BF16QB4W(xnn_qd8_bf16_qb4w_gemm_minmax_ukernel_2x32c8__neoni8mmbf16,
                         xnn_init_bf16_qb4w_minmax_scalar_params,
                         xnn_pack_qs8_qb4w_gemm_goi_w);
           },
@@ -393,7 +393,7 @@ INSTANTIATE_TEST_SUITE_P(
           /*unsigned_inputs=*/false,
           /*planes=*/1,
           [](GemmMicrokernelTester& tester) {
-            tester.Test(xnn_qd8_bf16_qb4w_gemm_minmax_ukernel_3x8c8__neoni8mmbf16,
+            tester.Test_QD8BF16QB4W(xnn_qd8_bf16_qb4w_gemm_minmax_ukernel_3x8c8__neoni8mmbf16,
                         xnn_init_bf16_qb4w_minmax_scalar_params,
                         xnn_pack_qs8_qb4w_gemm_goi_w);
           },
@@ -412,7 +412,7 @@ INSTANTIATE_TEST_SUITE_P(
           /*unsigned_inputs=*/false,
           /*planes=*/1,
           [](GemmMicrokernelTester& tester) {
-            tester.Test(xnn_qd8_bf16_qb4w_gemm_minmax_ukernel_3x16c8__neoni8mmbf16,
+            tester.Test_QD8BF16QB4W(xnn_qd8_bf16_qb4w_gemm_minmax_ukernel_3x16c8__neoni8mmbf16,
                         xnn_init_bf16_qb4w_minmax_scalar_params,
                         xnn_pack_qs8_qb4w_gemm_goi_w);
           },
@@ -431,7 +431,7 @@ INSTANTIATE_TEST_SUITE_P(
           /*unsigned_inputs=*/false,
           /*planes=*/1,
           [](GemmMicrokernelTester& tester) {
-            tester.Test(xnn_qd8_bf16_qb4w_gemm_minmax_ukernel_3x32c8__neoni8mmbf16,
+            tester.Test_QD8BF16QB4W(xnn_qd8_bf16_qb4w_gemm_minmax_ukernel_3x32c8__neoni8mmbf16,
                         xnn_init_bf16_qb4w_minmax_scalar_params,
                         xnn_pack_qs8_qb4w_gemm_goi_w);
           },
@@ -450,7 +450,7 @@ INSTANTIATE_TEST_SUITE_P(
           /*unsigned_inputs=*/false,
           /*planes=*/1,
           [](GemmMicrokernelTester& tester) {
-            tester.Test(xnn_qd8_bf16_qb4w_gemm_minmax_ukernel_4x8c8__neoni8mmbf16,
+            tester.Test_QD8BF16QB4W(xnn_qd8_bf16_qb4w_gemm_minmax_ukernel_4x8c8__neoni8mmbf16,
                         xnn_init_bf16_qb4w_minmax_scalar_params,
                         xnn_pack_qs8_qb4w_gemm_goi_w);
           },
@@ -469,7 +469,7 @@ INSTANTIATE_TEST_SUITE_P(
           /*unsigned_inputs=*/false,
           /*planes=*/1,
           [](GemmMicrokernelTester& tester) {
-            tester.Test(xnn_qd8_bf16_qb4w_gemm_minmax_ukernel_4x16c8__neoni8mmbf16,
+            tester.Test_QD8BF16QB4W(xnn_qd8_bf16_qb4w_gemm_minmax_ukernel_4x16c8__neoni8mmbf16,
                         xnn_init_bf16_qb4w_minmax_scalar_params,
                         xnn_pack_qs8_qb4w_gemm_goi_w);
           },
@@ -488,7 +488,7 @@ INSTANTIATE_TEST_SUITE_P(
           /*unsigned_inputs=*/false,
           /*planes=*/1,
           [](GemmMicrokernelTester& tester) {
-            tester.Test(xnn_qd8_bf16_qb4w_gemm_minmax_ukernel_4x32c8__neoni8mmbf16,
+            tester.Test_QD8BF16QB4W(xnn_qd8_bf16_qb4w_gemm_minmax_ukernel_4x32c8__neoni8mmbf16,
                         xnn_init_bf16_qb4w_minmax_scalar_params,
                         xnn_pack_qs8_qb4w_gemm_goi_w);
           },
@@ -507,7 +507,7 @@ INSTANTIATE_TEST_SUITE_P(
           /*unsigned_inputs=*/false,
           /*planes=*/1,
           [](GemmMicrokernelTester& tester) {
-            tester.Test(xnn_qd8_bf16_qb4w_gemm_minmax_ukernel_5x8c8__neoni8mmbf16,
+            tester.Test_QD8BF16QB4W(xnn_qd8_bf16_qb4w_gemm_minmax_ukernel_5x8c8__neoni8mmbf16,
                         xnn_init_bf16_qb4w_minmax_scalar_params,
                         xnn_pack_qs8_qb4w_gemm_goi_w);
           },
@@ -526,7 +526,7 @@ INSTANTIATE_TEST_SUITE_P(
           /*unsigned_inputs=*/false,
           /*planes=*/1,
           [](GemmMicrokernelTester& tester) {
-            tester.Test(xnn_qd8_bf16_qb4w_gemm_minmax_ukernel_5x16c8__neoni8mmbf16,
+            tester.Test_QD8BF16QB4W(xnn_qd8_bf16_qb4w_gemm_minmax_ukernel_5x16c8__neoni8mmbf16,
                         xnn_init_bf16_qb4w_minmax_scalar_params,
                         xnn_pack_qs8_qb4w_gemm_goi_w);
           },
@@ -545,7 +545,7 @@ INSTANTIATE_TEST_SUITE_P(
           /*unsigned_inputs=*/false,
           /*planes=*/1,
           [](GemmMicrokernelTester& tester) {
-            tester.Test(xnn_qd8_bf16_qb4w_gemm_minmax_ukernel_5x32c8__neoni8mmbf16,
+            tester.Test_QD8BF16QB4W(xnn_qd8_bf16_qb4w_gemm_minmax_ukernel_5x32c8__neoni8mmbf16,
                         xnn_init_bf16_qb4w_minmax_scalar_params,
                         xnn_pack_qs8_qb4w_gemm_goi_w);
           },
@@ -564,7 +564,7 @@ INSTANTIATE_TEST_SUITE_P(
           /*unsigned_inputs=*/false,
           /*planes=*/1,
           [](GemmMicrokernelTester& tester) {
-            tester.Test(xnn_qd8_bf16_qb4w_gemm_minmax_ukernel_6x8c8__neoni8mmbf16,
+            tester.Test_QD8BF16QB4W(xnn_qd8_bf16_qb4w_gemm_minmax_ukernel_6x8c8__neoni8mmbf16,
                         xnn_init_bf16_qb4w_minmax_scalar_params,
                         xnn_pack_qs8_qb4w_gemm_goi_w);
           },
@@ -583,7 +583,7 @@ INSTANTIATE_TEST_SUITE_P(
           /*unsigned_inputs=*/false,
           /*planes=*/1,
           [](GemmMicrokernelTester& tester) {
-            tester.Test(xnn_qd8_bf16_qb4w_gemm_minmax_ukernel_6x16c8__neoni8mmbf16,
+            tester.Test_QD8BF16QB4W(xnn_qd8_bf16_qb4w_gemm_minmax_ukernel_6x16c8__neoni8mmbf16,
                         xnn_init_bf16_qb4w_minmax_scalar_params,
                         xnn_pack_qs8_qb4w_gemm_goi_w);
           },
@@ -602,7 +602,7 @@ INSTANTIATE_TEST_SUITE_P(
           /*unsigned_inputs=*/false,
           /*planes=*/1,
           [](GemmMicrokernelTester& tester) {
-            tester.Test(xnn_qd8_bf16_qb4w_gemm_minmax_ukernel_6x32c8__neoni8mmbf16,
+            tester.Test_QD8BF16QB4W(xnn_qd8_bf16_qb4w_gemm_minmax_ukernel_6x32c8__neoni8mmbf16,
                         xnn_init_bf16_qb4w_minmax_scalar_params,
                         xnn_pack_qs8_qb4w_gemm_goi_w);
           },
@@ -621,7 +621,7 @@ INSTANTIATE_TEST_SUITE_P(
           /*unsigned_inputs=*/false,
           /*planes=*/1,
           [](GemmMicrokernelTester& tester) {
-            tester.Test(xnn_qd8_bf16_qb4w_gemm_minmax_ukernel_7x8c8__neoni8mmbf16,
+            tester.Test_QD8BF16QB4W(xnn_qd8_bf16_qb4w_gemm_minmax_ukernel_7x8c8__neoni8mmbf16,
                         xnn_init_bf16_qb4w_minmax_scalar_params,
                         xnn_pack_qs8_qb4w_gemm_goi_w);
           },
@@ -640,7 +640,7 @@ INSTANTIATE_TEST_SUITE_P(
           /*unsigned_inputs=*/false,
           /*planes=*/1,
           [](GemmMicrokernelTester& tester) {
-            tester.Test(xnn_qd8_bf16_qb4w_gemm_minmax_ukernel_7x16c8__neoni8mmbf16,
+            tester.Test_QD8BF16QB4W(xnn_qd8_bf16_qb4w_gemm_minmax_ukernel_7x16c8__neoni8mmbf16,
                         xnn_init_bf16_qb4w_minmax_scalar_params,
                         xnn_pack_qs8_qb4w_gemm_goi_w);
           },
@@ -659,7 +659,7 @@ INSTANTIATE_TEST_SUITE_P(
           /*unsigned_inputs=*/false,
           /*planes=*/1,
           [](GemmMicrokernelTester& tester) {
-            tester.Test(xnn_qd8_bf16_qb4w_gemm_minmax_ukernel_7x32c8__neoni8mmbf16,
+            tester.Test_QD8BF16QB4W(xnn_qd8_bf16_qb4w_gemm_minmax_ukernel_7x32c8__neoni8mmbf16,
                         xnn_init_bf16_qb4w_minmax_scalar_params,
                         xnn_pack_qs8_qb4w_gemm_goi_w);
           },
@@ -678,7 +678,7 @@ INSTANTIATE_TEST_SUITE_P(
           /*unsigned_inputs=*/false,
           /*planes=*/1,
           [](GemmMicrokernelTester& tester) {
-            tester.Test(xnn_qd8_bf16_qb4w_gemm_minmax_ukernel_8x8c8__neoni8mmbf16,
+            tester.Test_QD8BF16QB4W(xnn_qd8_bf16_qb4w_gemm_minmax_ukernel_8x8c8__neoni8mmbf16,
                         xnn_init_bf16_qb4w_minmax_scalar_params,
                         xnn_pack_qs8_qb4w_gemm_goi_w);
           },
@@ -697,7 +697,7 @@ INSTANTIATE_TEST_SUITE_P(
           /*unsigned_inputs=*/false,
           /*planes=*/1,
           [](GemmMicrokernelTester& tester) {
-            tester.Test(xnn_qd8_bf16_qb4w_gemm_minmax_ukernel_8x16c8__neoni8mmbf16,
+            tester.Test_QD8BF16QB4W(xnn_qd8_bf16_qb4w_gemm_minmax_ukernel_8x16c8__neoni8mmbf16,
                         xnn_init_bf16_qb4w_minmax_scalar_params,
                         xnn_pack_qs8_qb4w_gemm_goi_w);
           },
@@ -716,7 +716,7 @@ INSTANTIATE_TEST_SUITE_P(
           /*unsigned_inputs=*/false,
           /*planes=*/1,
           [](GemmMicrokernelTester& tester) {
-            tester.Test(xnn_qd8_bf16_qb4w_gemm_minmax_ukernel_8x32c8__neoni8mmbf16,
+            tester.Test_QD8BF16QB4W(xnn_qd8_bf16_qb4w_gemm_minmax_ukernel_8x32c8__neoni8mmbf16,
                         xnn_init_bf16_qb4w_minmax_scalar_params,
                         xnn_pack_qs8_qb4w_gemm_goi_w);
           },
@@ -738,7 +738,7 @@ INSTANTIATE_TEST_SUITE_P(
           /*unsigned_inputs=*/false,
           /*planes=*/1,
           [](GemmMicrokernelTester& tester) {
-            tester.Test(xnn_qd8_bf16_qb4w_gemm_minmax_ukernel_1x8c4__neondot,
+            tester.Test_QD8BF16QB4W(xnn_qd8_bf16_qb4w_gemm_minmax_ukernel_1x8c4__neondot,
                         xnn_init_bf16_qb4w_minmax_scalar_params,
                         xnn_pack_qs8_qb4w_gemm_goi_w);
           },
@@ -757,7 +757,7 @@ INSTANTIATE_TEST_SUITE_P(
           /*unsigned_inputs=*/false,
           /*planes=*/1,
           [](GemmMicrokernelTester& tester) {
-            tester.Test(xnn_qd8_bf16_qb4w_gemm_minmax_ukernel_1x16c4__neondot,
+            tester.Test_QD8BF16QB4W(xnn_qd8_bf16_qb4w_gemm_minmax_ukernel_1x16c4__neondot,
                         xnn_init_bf16_qb4w_minmax_scalar_params,
                         xnn_pack_qs8_qb4w_gemm_goi_w);
           },
@@ -776,7 +776,7 @@ INSTANTIATE_TEST_SUITE_P(
           /*unsigned_inputs=*/false,
           /*planes=*/1,
           [](GemmMicrokernelTester& tester) {
-            tester.Test(xnn_qd8_bf16_qb4w_gemm_minmax_ukernel_2x8c4__neondot,
+            tester.Test_QD8BF16QB4W(xnn_qd8_bf16_qb4w_gemm_minmax_ukernel_2x8c4__neondot,
                         xnn_init_bf16_qb4w_minmax_scalar_params,
                         xnn_pack_qs8_qb4w_gemm_goi_w);
           },
@@ -795,7 +795,7 @@ INSTANTIATE_TEST_SUITE_P(
           /*unsigned_inputs=*/false,
           /*planes=*/1,
           [](GemmMicrokernelTester& tester) {
-            tester.Test(xnn_qd8_bf16_qb4w_gemm_minmax_ukernel_2x16c4__neondot,
+            tester.Test_QD8BF16QB4W(xnn_qd8_bf16_qb4w_gemm_minmax_ukernel_2x16c4__neondot,
                         xnn_init_bf16_qb4w_minmax_scalar_params,
                         xnn_pack_qs8_qb4w_gemm_goi_w);
           },
@@ -814,7 +814,7 @@ INSTANTIATE_TEST_SUITE_P(
           /*unsigned_inputs=*/false,
           /*planes=*/1,
           [](GemmMicrokernelTester& tester) {
-            tester.Test(xnn_qd8_bf16_qb4w_gemm_minmax_ukernel_3x8c4__neondot,
+            tester.Test_QD8BF16QB4W(xnn_qd8_bf16_qb4w_gemm_minmax_ukernel_3x8c4__neondot,
                         xnn_init_bf16_qb4w_minmax_scalar_params,
                         xnn_pack_qs8_qb4w_gemm_goi_w);
           },
@@ -833,7 +833,7 @@ INSTANTIATE_TEST_SUITE_P(
           /*unsigned_inputs=*/false,
           /*planes=*/1,
           [](GemmMicrokernelTester& tester) {
-            tester.Test(xnn_qd8_bf16_qb4w_gemm_minmax_ukernel_3x16c4__neondot,
+            tester.Test_QD8BF16QB4W(xnn_qd8_bf16_qb4w_gemm_minmax_ukernel_3x16c4__neondot,
                         xnn_init_bf16_qb4w_minmax_scalar_params,
                         xnn_pack_qs8_qb4w_gemm_goi_w);
           },
@@ -852,7 +852,7 @@ INSTANTIATE_TEST_SUITE_P(
           /*unsigned_inputs=*/false,
           /*planes=*/1,
           [](GemmMicrokernelTester& tester) {
-            tester.Test(xnn_qd8_bf16_qb4w_gemm_minmax_ukernel_4x8c4__neondot,
+            tester.Test_QD8BF16QB4W(xnn_qd8_bf16_qb4w_gemm_minmax_ukernel_4x8c4__neondot,
                         xnn_init_bf16_qb4w_minmax_scalar_params,
                         xnn_pack_qs8_qb4w_gemm_goi_w);
           },
@@ -871,7 +871,7 @@ INSTANTIATE_TEST_SUITE_P(
           /*unsigned_inputs=*/false,
           /*planes=*/1,
           [](GemmMicrokernelTester& tester) {
-            tester.Test(xnn_qd8_bf16_qb4w_gemm_minmax_ukernel_4x16c4__neondot,
+            tester.Test_QD8BF16QB4W(xnn_qd8_bf16_qb4w_gemm_minmax_ukernel_4x16c4__neondot,
                         xnn_init_bf16_qb4w_minmax_scalar_params,
                         xnn_pack_qs8_qb4w_gemm_goi_w);
           },
@@ -890,7 +890,7 @@ INSTANTIATE_TEST_SUITE_P(
           /*unsigned_inputs=*/false,
           /*planes=*/1,
           [](GemmMicrokernelTester& tester) {
-            tester.Test(xnn_qd8_bf16_qb4w_gemm_minmax_ukernel_5x8c4__neondot,
+            tester.Test_QD8BF16QB4W(xnn_qd8_bf16_qb4w_gemm_minmax_ukernel_5x8c4__neondot,
                         xnn_init_bf16_qb4w_minmax_scalar_params,
                         xnn_pack_qs8_qb4w_gemm_goi_w);
           },
@@ -909,7 +909,7 @@ INSTANTIATE_TEST_SUITE_P(
           /*unsigned_inputs=*/false,
           /*planes=*/1,
           [](GemmMicrokernelTester& tester) {
-            tester.Test(xnn_qd8_bf16_qb4w_gemm_minmax_ukernel_5x16c4__neondot,
+            tester.Test_QD8BF16QB4W(xnn_qd8_bf16_qb4w_gemm_minmax_ukernel_5x16c4__neondot,
                         xnn_init_bf16_qb4w_minmax_scalar_params,
                         xnn_pack_qs8_qb4w_gemm_goi_w);
           },
@@ -928,7 +928,7 @@ INSTANTIATE_TEST_SUITE_P(
           /*unsigned_inputs=*/false,
           /*planes=*/1,
           [](GemmMicrokernelTester& tester) {
-            tester.Test(xnn_qd8_bf16_qb4w_gemm_minmax_ukernel_6x8c4__neondot,
+            tester.Test_QD8BF16QB4W(xnn_qd8_bf16_qb4w_gemm_minmax_ukernel_6x8c4__neondot,
                         xnn_init_bf16_qb4w_minmax_scalar_params,
                         xnn_pack_qs8_qb4w_gemm_goi_w);
           },
@@ -947,7 +947,7 @@ INSTANTIATE_TEST_SUITE_P(
           /*unsigned_inputs=*/false,
           /*planes=*/1,
           [](GemmMicrokernelTester& tester) {
-            tester.Test(xnn_qd8_bf16_qb4w_gemm_minmax_ukernel_6x16c4__neondot,
+            tester.Test_QD8BF16QB4W(xnn_qd8_bf16_qb4w_gemm_minmax_ukernel_6x16c4__neondot,
                         xnn_init_bf16_qb4w_minmax_scalar_params,
                         xnn_pack_qs8_qb4w_gemm_goi_w);
           },
@@ -969,7 +969,7 @@ INSTANTIATE_TEST_SUITE_P(
           /*unsigned_inputs=*/false,
           /*planes=*/1,
           [](GemmMicrokernelTester& tester) {
-            tester.Test(xnn_qd8_bf16_qb4w_gemm_minmax_ukernel_1x8c8__avx2,
+            tester.Test_QD8BF16QB4W(xnn_qd8_bf16_qb4w_gemm_minmax_ukernel_1x8c8__avx2,
                         xnn_init_bf16_qb4w_minmax_scalar_params,
                         xnn_pack_qs8_qb4w_gemm_goi_w);
           },
@@ -988,7 +988,7 @@ INSTANTIATE_TEST_SUITE_P(
           /*unsigned_inputs=*/false,
           /*planes=*/1,
           [](GemmMicrokernelTester& tester) {
-            tester.Test(xnn_qd8_bf16_qb4w_gemm_minmax_ukernel_2x8c8__avx2,
+            tester.Test_QD8BF16QB4W(xnn_qd8_bf16_qb4w_gemm_minmax_ukernel_2x8c8__avx2,
                         xnn_init_bf16_qb4w_minmax_scalar_params,
                         xnn_pack_qs8_qb4w_gemm_goi_w);
           },
@@ -1007,7 +1007,7 @@ INSTANTIATE_TEST_SUITE_P(
           /*unsigned_inputs=*/false,
           /*planes=*/1,
           [](GemmMicrokernelTester& tester) {
-            tester.Test(xnn_qd8_bf16_qb4w_gemm_minmax_ukernel_3x8c8__avx2,
+            tester.Test_QD8BF16QB4W(xnn_qd8_bf16_qb4w_gemm_minmax_ukernel_3x8c8__avx2,
                         xnn_init_bf16_qb4w_minmax_scalar_params,
                         xnn_pack_qs8_qb4w_gemm_goi_w);
           },
@@ -1026,7 +1026,7 @@ INSTANTIATE_TEST_SUITE_P(
           /*unsigned_inputs=*/false,
           /*planes=*/1,
           [](GemmMicrokernelTester& tester) {
-            tester.Test(xnn_qd8_bf16_qb4w_gemm_minmax_ukernel_4x8c8__avx2,
+            tester.Test_QD8BF16QB4W(xnn_qd8_bf16_qb4w_gemm_minmax_ukernel_4x8c8__avx2,
                         xnn_init_bf16_qb4w_minmax_scalar_params,
                         xnn_pack_qs8_qb4w_gemm_goi_w);
           },
@@ -1049,7 +1049,7 @@ INSTANTIATE_TEST_SUITE_P(
           /*unsigned_inputs=*/true,
           /*planes=*/1,
           [](GemmMicrokernelTester& tester) {
-            tester.Test(xnn_qd8_bf16_qb4w_gemm_minmax_ukernel_1x16c8__avx512vnni,
+            tester.Test_QD8BF16QB4W(xnn_qd8_bf16_qb4w_gemm_minmax_ukernel_1x16c8__avx512vnni,
                         xnn_init_bf16_qb4w_minmax_scalar_params,
                         xnn_pack_qs8_qb4w_gemm_goi_w);
           },
@@ -1069,7 +1069,7 @@ INSTANTIATE_TEST_SUITE_P(
           /*unsigned_inputs=*/true,
           /*planes=*/1,
           [](GemmMicrokernelTester& tester) {
-            tester.Test(xnn_qd8_bf16_qb4w_gemm_minmax_ukernel_5x16c8__avx512vnni,
+            tester.Test_QD8BF16QB4W(xnn_qd8_bf16_qb4w_gemm_minmax_ukernel_5x16c8__avx512vnni,
                         xnn_init_bf16_qb4w_minmax_scalar_params,
                         xnn_pack_qs8_qb4w_gemm_goi_w);
           },
@@ -1089,7 +1089,7 @@ INSTANTIATE_TEST_SUITE_P(
           /*unsigned_inputs=*/true,
           /*planes=*/1,
           [](GemmMicrokernelTester& tester) {
-            tester.Test(xnn_qd8_bf16_qb4w_gemm_minmax_ukernel_7x16c8__avx512vnni,
+            tester.Test_QD8BF16QB4W(xnn_qd8_bf16_qb4w_gemm_minmax_ukernel_7x16c8__avx512vnni,
                         xnn_init_bf16_qb4w_minmax_scalar_params,
                         xnn_pack_qs8_qb4w_gemm_goi_w);
           },
@@ -1109,7 +1109,7 @@ INSTANTIATE_TEST_SUITE_P(
           /*unsigned_inputs=*/true,
           /*planes=*/1,
           [](GemmMicrokernelTester& tester) {
-            tester.Test(xnn_qd8_bf16_qb4w_gemm_minmax_ukernel_8x16c8__avx512vnni,
+            tester.Test_QD8BF16QB4W(xnn_qd8_bf16_qb4w_gemm_minmax_ukernel_8x16c8__avx512vnni,
                         xnn_init_bf16_qb4w_minmax_scalar_params,
                         xnn_pack_qs8_qb4w_gemm_goi_w);
           },
@@ -1129,7 +1129,7 @@ INSTANTIATE_TEST_SUITE_P(
           /*unsigned_inputs=*/true,
           /*planes=*/1,
           [](GemmMicrokernelTester& tester) {
-            tester.Test(xnn_qd8_bf16_qb4w_gemm_minmax_ukernel_9x16c8__avx512vnni,
+            tester.Test_QD8BF16QB4W(xnn_qd8_bf16_qb4w_gemm_minmax_ukernel_9x16c8__avx512vnni,
                         xnn_init_bf16_qb4w_minmax_scalar_params,
                         xnn_pack_qs8_qb4w_gemm_goi_w);
           },
@@ -1149,7 +1149,7 @@ INSTANTIATE_TEST_SUITE_P(
           /*unsigned_inputs=*/true,
           /*planes=*/1,
           [](GemmMicrokernelTester& tester) {
-            tester.Test(xnn_qd8_bf16_qb4w_gemm_minmax_ukernel_10x16c8__avx512vnni,
+            tester.Test_QD8BF16QB4W(xnn_qd8_bf16_qb4w_gemm_minmax_ukernel_10x16c8__avx512vnni,
                         xnn_init_bf16_qb4w_minmax_scalar_params,
                         xnn_pack_qs8_qb4w_gemm_goi_w);
           },
@@ -1169,7 +1169,7 @@ INSTANTIATE_TEST_SUITE_P(
           /*unsigned_inputs=*/true,
           /*planes=*/1,
           [](GemmMicrokernelTester& tester) {
-            tester.Test(xnn_qd8_bf16_qb4w_gemm_minmax_ukernel_12x16c8__avx512vnni,
+            tester.Test_QD8BF16QB4W(xnn_qd8_bf16_qb4w_gemm_minmax_ukernel_12x16c8__avx512vnni,
                         xnn_init_bf16_qb4w_minmax_scalar_params,
                         xnn_pack_qs8_qb4w_gemm_goi_w);
           },
@@ -1189,7 +1189,7 @@ INSTANTIATE_TEST_SUITE_P(
           /*unsigned_inputs=*/true,
           /*planes=*/1,
           [](GemmMicrokernelTester& tester) {
-            tester.Test(xnn_qd8_bf16_qb4w_gemm_minmax_ukernel_14x16c8__avx512vnni,
+            tester.Test_QD8BF16QB4W(xnn_qd8_bf16_qb4w_gemm_minmax_ukernel_14x16c8__avx512vnni,
                         xnn_init_bf16_qb4w_minmax_scalar_params,
                         xnn_pack_qs8_qb4w_gemm_goi_w);
           },
@@ -1209,7 +1209,7 @@ INSTANTIATE_TEST_SUITE_P(
           /*unsigned_inputs=*/true,
           /*planes=*/1,
           [](GemmMicrokernelTester& tester) {
-            tester.Test(xnn_qd8_bf16_qb4w_gemm_minmax_ukernel_1x16c8__avx512vnni_prfm,
+            tester.Test_QD8BF16QB4W(xnn_qd8_bf16_qb4w_gemm_minmax_ukernel_1x16c8__avx512vnni_prfm,
                         xnn_init_bf16_qb4w_minmax_scalar_params,
                         xnn_pack_qs8_qb4w_gemm_goi_w);
           },
@@ -1229,7 +1229,7 @@ INSTANTIATE_TEST_SUITE_P(
           /*unsigned_inputs=*/true,
           /*planes=*/1,
           [](GemmMicrokernelTester& tester) {
-            tester.Test(xnn_qd8_bf16_qb4w_gemm_minmax_ukernel_5x16c8__avx512vnni_prfm,
+            tester.Test_QD8BF16QB4W(xnn_qd8_bf16_qb4w_gemm_minmax_ukernel_5x16c8__avx512vnni_prfm,
                         xnn_init_bf16_qb4w_minmax_scalar_params,
                         xnn_pack_qs8_qb4w_gemm_goi_w);
           },
@@ -1249,7 +1249,7 @@ INSTANTIATE_TEST_SUITE_P(
           /*unsigned_inputs=*/true,
           /*planes=*/1,
           [](GemmMicrokernelTester& tester) {
-            tester.Test(xnn_qd8_bf16_qb4w_gemm_minmax_ukernel_7x16c8__avx512vnni_prfm,
+            tester.Test_QD8BF16QB4W(xnn_qd8_bf16_qb4w_gemm_minmax_ukernel_7x16c8__avx512vnni_prfm,
                         xnn_init_bf16_qb4w_minmax_scalar_params,
                         xnn_pack_qs8_qb4w_gemm_goi_w);
           },
@@ -1269,7 +1269,7 @@ INSTANTIATE_TEST_SUITE_P(
           /*unsigned_inputs=*/true,
           /*planes=*/1,
           [](GemmMicrokernelTester& tester) {
-            tester.Test(xnn_qd8_bf16_qb4w_gemm_minmax_ukernel_8x16c8__avx512vnni_prfm,
+            tester.Test_QD8BF16QB4W(xnn_qd8_bf16_qb4w_gemm_minmax_ukernel_8x16c8__avx512vnni_prfm,
                         xnn_init_bf16_qb4w_minmax_scalar_params,
                         xnn_pack_qs8_qb4w_gemm_goi_w);
           },
@@ -1289,7 +1289,7 @@ INSTANTIATE_TEST_SUITE_P(
           /*unsigned_inputs=*/true,
           /*planes=*/1,
           [](GemmMicrokernelTester& tester) {
-            tester.Test(xnn_qd8_bf16_qb4w_gemm_minmax_ukernel_9x16c8__avx512vnni_prfm,
+            tester.Test_QD8BF16QB4W(xnn_qd8_bf16_qb4w_gemm_minmax_ukernel_9x16c8__avx512vnni_prfm,
                         xnn_init_bf16_qb4w_minmax_scalar_params,
                         xnn_pack_qs8_qb4w_gemm_goi_w);
           },
@@ -1309,7 +1309,7 @@ INSTANTIATE_TEST_SUITE_P(
           /*unsigned_inputs=*/true,
           /*planes=*/1,
           [](GemmMicrokernelTester& tester) {
-            tester.Test(xnn_qd8_bf16_qb4w_gemm_minmax_ukernel_10x16c8__avx512vnni_prfm,
+            tester.Test_QD8BF16QB4W(xnn_qd8_bf16_qb4w_gemm_minmax_ukernel_10x16c8__avx512vnni_prfm,
                         xnn_init_bf16_qb4w_minmax_scalar_params,
                         xnn_pack_qs8_qb4w_gemm_goi_w);
           },
@@ -1329,7 +1329,7 @@ INSTANTIATE_TEST_SUITE_P(
           /*unsigned_inputs=*/true,
           /*planes=*/1,
           [](GemmMicrokernelTester& tester) {
-            tester.Test(xnn_qd8_bf16_qb4w_gemm_minmax_ukernel_12x16c8__avx512vnni_prfm,
+            tester.Test_QD8BF16QB4W(xnn_qd8_bf16_qb4w_gemm_minmax_ukernel_12x16c8__avx512vnni_prfm,
                         xnn_init_bf16_qb4w_minmax_scalar_params,
                         xnn_pack_qs8_qb4w_gemm_goi_w);
           },
@@ -1349,7 +1349,7 @@ INSTANTIATE_TEST_SUITE_P(
           /*unsigned_inputs=*/true,
           /*planes=*/1,
           [](GemmMicrokernelTester& tester) {
-            tester.Test(xnn_qd8_bf16_qb4w_gemm_minmax_ukernel_14x16c8__avx512vnni_prfm,
+            tester.Test_QD8BF16QB4W(xnn_qd8_bf16_qb4w_gemm_minmax_ukernel_14x16c8__avx512vnni_prfm,
                         xnn_init_bf16_qb4w_minmax_scalar_params,
                         xnn_pack_qs8_qb4w_gemm_goi_w);
           },
