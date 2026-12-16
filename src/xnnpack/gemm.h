@@ -22,10 +22,10 @@
 extern "C" {
 #endif
 
-#define DECLARE_BF16_F32_GEMM_MINMAX_UKERNEL_FUNCTION(fn_name)             \
-  void fn_name(size_t mr, size_t nc, size_t kc, const uint16_t* a,         \
-               size_t a_stride, const void* w, float* c, size_t cm_stride, \
-               size_t cn_stride, const struct xnn_f32_minmax_params* params);
+#define DECLARE_BF16_F32_GEMM_MINMAX_UKERNEL_FUNCTION(fn_name)                 \
+  void fn_name(size_t mr, size_t nc, size_t kc, const void* a,                 \
+               size_t a_stride, const void* w, void* c, size_t cm_stride,      \
+               size_t cn_stride, const void* params);
 
 DECLARE_BF16_F32_GEMM_MINMAX_UKERNEL_FUNCTION(
     xnn_bf16_f32_gemm_minmax_ukernel_1x4c2__scalar)
@@ -104,11 +104,11 @@ DECLARE_BF16_F32_GEMM_MINMAX_UKERNEL_FUNCTION(
 DECLARE_BF16_F32_GEMM_MINMAX_UKERNEL_FUNCTION(
     xnn_bf16_f32_gemm_minmax_ukernel_5x64c2__asm_amd64_avx512bf16_broadcast)
 
-#define DECLARE_BF16_GEMM_MINMAX_UKERNEL_FUNCTION(fn_name)              \
-  void fn_name(size_t mr, size_t nc, size_t kc, const xnn_bfloat16* a,  \
-               size_t a_stride, const xnn_bfloat16* w, xnn_bfloat16* c, \
-               size_t cm_stride, size_t cn_stride,                      \
-               const struct xnn_bf16_minmax_params* params);
+#define DECLARE_BF16_GEMM_MINMAX_UKERNEL_FUNCTION(fn_name)                     \
+  void fn_name(size_t mr, size_t nc, size_t kc, const void* a,                 \
+               size_t a_stride, const void* w, void* c,                        \
+               size_t cm_stride, size_t cn_stride,                             \
+               const void* params);
 
 DECLARE_BF16_GEMM_MINMAX_UKERNEL_FUNCTION(
     xnn_bf16_gemm_minmax_ukernel_1x4c8__neonfma_shland)
@@ -163,11 +163,11 @@ DECLARE_BF16_GEMM_MINMAX_UKERNEL_FUNCTION(
 DECLARE_BF16_GEMM_MINMAX_UKERNEL_FUNCTION(
     xnn_bf16_gemm_minmax_ukernel_5x4c8__neonbf16_bfmlal)
 
-#define DECLARE_F16_GEMM_MINMAX_UKERNEL_FUNCTION(fn_name)             \
-  void fn_name(size_t mr, size_t nc, size_t kc, const xnn_float16* a, \
-               size_t a_stride, const xnn_float16* w, xnn_float16* c, \
-               size_t cm_stride, size_t cn_stride,                    \
-               const struct xnn_f16_minmax_params* params);
+#define DECLARE_F16_GEMM_MINMAX_UKERNEL_FUNCTION(fn_name)                      \
+  void fn_name(size_t mr, size_t nc, size_t kc, const void* a,                 \
+               size_t a_stride, const void* w, void* c,                        \
+               size_t cm_stride, size_t cn_stride,                             \
+               const void* params);
 
 DECLARE_F16_GEMM_MINMAX_UKERNEL_FUNCTION(
     xnn_f16_gemm_minmax_ukernel_1x8__asm_aarch64_neonfp16arith_ld64)
@@ -418,20 +418,20 @@ DECLARE_F16_GEMM_MINMAX_UKERNEL_FUNCTION(
 DECLARE_F16_GEMM_MINMAX_UKERNEL_FUNCTION(
     xnn_f16_gemm_minmax_ukernel_32x64c2__hmx)
 
-#define DECLARE_F32_GEMM_UKERNEL_FUNCTION(fn_name)                           \
-  XNN_INTERNAL void fn_name(size_t mr, size_t nc, size_t kc, const float* a, \
-                            size_t a_stride, const float* w, float* c,       \
-                            size_t cm_stride, size_t cn_stride,              \
-                            const struct xnn_f32_default_params* params);
+#define DECLARE_F32_GEMM_UKERNEL_FUNCTION(fn_name)                             \
+  XNN_INTERNAL void fn_name(size_t mr, size_t nc, size_t kc, const void* a,    \
+                            size_t a_stride, const void* w, void* c,           \
+                            size_t cm_stride, size_t cn_stride,                \
+                            const void* params);
 
 
-#define DECLARE_PF16_GEMM_MINMAX_UKERNEL_FUNCTION(fn_name)                  \
-  XNN_INTERNAL size_t fn_name##_get_mr(void);                                   \
-  XNN_INTERNAL size_t fn_name##_get_nr(void);                                   \
-  XNN_INTERNAL void fn_name(size_t mr, size_t nc, size_t kc, const void* a, \
-                            const void* w, void* c, size_t cm_stride,       \
-                            size_t cn_stride,                               \
-                            const struct xnn_f16_minmax_params* params);
+#define DECLARE_PF16_GEMM_MINMAX_UKERNEL_FUNCTION(fn_name)                     \
+  XNN_INTERNAL size_t fn_name##_get_mr(void);                                  \
+  XNN_INTERNAL size_t fn_name##_get_nr(void);                                  \
+  XNN_INTERNAL void fn_name(size_t mr, size_t nc, size_t kc, const void* a,    \
+                            const void* w, void* c, size_t cm_stride,          \
+                            size_t cn_stride,                                  \
+                            const void* params);
 
 #if XNN_ENABLE_ARM_SME2 && XNN_ENABLE_KLEIDIAI
 DECLARE_PF16_GEMM_MINMAX_UKERNEL_FUNCTION(
@@ -447,13 +447,13 @@ DECLARE_PF16_GEMM_MINMAX_UKERNEL_FUNCTION(
     xnn_pf16_gemm_minmax_ukernel_32x32c2__neonsme)
 #endif  // XNN_ENABLE_ARM_SME && XNN_ENABLE_KLEIDIAI
 
-#define DECLARE_PF32_GEMM_MINMAX_UKERNEL_FUNCTION(fn_name)                  \
-  XNN_INTERNAL size_t fn_name##_get_mr(void);                                   \
-  XNN_INTERNAL size_t fn_name##_get_nr(void);                                   \
-  XNN_INTERNAL void fn_name(size_t mr, size_t nc, size_t kc, const void* a, \
-                            const float* w, float* c, size_t cm_stride,     \
-                            size_t cn_stride,                               \
-                            const struct xnn_f32_minmax_params* params);
+#define DECLARE_PF32_GEMM_MINMAX_UKERNEL_FUNCTION(fn_name)                     \
+  XNN_INTERNAL size_t fn_name##_get_mr(void);                                  \
+  XNN_INTERNAL size_t fn_name##_get_nr(void);                                  \
+  XNN_INTERNAL void fn_name(size_t mr, size_t nc, size_t kc, const void* a,    \
+                            const void* w, void* c, size_t cm_stride,          \
+                            size_t cn_stride,                                  \
+                            const void* params);
 
 #if XNN_ENABLE_ARM_SME2 && XNN_ENABLE_KLEIDIAI
 DECLARE_PF32_GEMM_MINMAX_UKERNEL_FUNCTION(
@@ -469,13 +469,13 @@ DECLARE_PF32_GEMM_MINMAX_UKERNEL_FUNCTION(
     xnn_pf32_gemm_minmax_ukernel_32x32__neonsme)
 #endif  // XNN_ENABLE_ARM_SME && XNN_ENABLE_KLEIDIAI
 
-#define DECLARE_PQS8_QC8W_GEMM_MINMAX_UKERNEL_FUNCTION(fn_name)            \
+#define DECLARE_PQS8_QC8W_GEMM_MINMAX_UKERNEL_FUNCTION(fn_name)                \
   XNN_INTERNAL size_t fn_name##_get_mr(void);                                  \
   XNN_INTERNAL size_t fn_name##_get_nr(void);                                  \
-  XNN_INTERNAL void fn_name(                                               \
-      size_t m, size_t n, size_t k, const void* lhs_packed, const void* w, \
-      void* dst, size_t dst_stride_row, size_t dst_stride_col,             \
-      const union xnn_qs8_qc8w_conv_minmax_params* params);
+  XNN_INTERNAL void fn_name(                                                   \
+      size_t m, size_t n, size_t k, const void* lhs_packed, const void* w,     \
+      void* dst, size_t dst_stride_row, size_t dst_stride_col,                 \
+      const void* params);
 
 #if XNN_ENABLE_ARM_SME2 && XNN_ENABLE_KLEIDIAI
 DECLARE_PQS8_QC8W_GEMM_MINMAX_UKERNEL_FUNCTION(
@@ -493,11 +493,11 @@ DECLARE_PQS8_QC8W_GEMM_MINMAX_UKERNEL_FUNCTION(
     xnn_pqs8_qc8w_gemm_minmax_ukernel_32x32c4__neonsme)
 #endif  // XNN_ENABLE_ARM_SME && XNN_ENABLE_KLEIDIAI
 
-#define DECLARE_F32_GEMM_MINMAX_UKERNEL_FUNCTION(fn_name)                    \
-  XNN_INTERNAL void fn_name(size_t mr, size_t nc, size_t kc, const float* a, \
-                            size_t a_stride, const float* w, float* c,       \
-                            size_t cm_stride, size_t cn_stride,              \
-                            const struct xnn_f32_minmax_params* params);
+#define DECLARE_F32_GEMM_MINMAX_UKERNEL_FUNCTION(fn_name)                      \
+  XNN_INTERNAL void fn_name(size_t mr, size_t nc, size_t kc, const void* a,    \
+                            size_t a_stride, const void* w, void* c,           \
+                            size_t cm_stride, size_t cn_stride,                \
+                            const void* params);
 
 DECLARE_F32_GEMM_MINMAX_UKERNEL_FUNCTION(
     xnn_f32_gemm_minmax_ukernel_1x8__neon_lane_ld64)
@@ -1386,11 +1386,11 @@ DECLARE_F32_GEMM_MINMAX_UKERNEL_FUNCTION(
 DECLARE_F32_GEMM_MINMAX_UKERNEL_FUNCTION(
     xnn_f32_gemm_minmax_ukernel_8x128__hvx_broadcast)
 
-#define DECLARE_F32_QC4W_GEMM_MINMAX_UKERNEL_FUNCTION(fn_name)               \
-  XNN_INTERNAL void fn_name(size_t mr, size_t nc, size_t kc, const float* a, \
-                            size_t a_stride, const void* w, float* c,        \
-                            size_t cm_stride, size_t cn_stride,              \
-                            const struct xnn_f32_qc4w_minmax_params* params);
+#define DECLARE_F32_QC4W_GEMM_MINMAX_UKERNEL_FUNCTION(fn_name)                 \
+  XNN_INTERNAL void fn_name(size_t mr, size_t nc, size_t kc, const void* a,    \
+                            size_t a_stride, const void* w, void* c,           \
+                            size_t cm_stride, size_t cn_stride,                \
+                            const void* params);
 
 DECLARE_F32_QC4W_GEMM_MINMAX_UKERNEL_FUNCTION(
     xnn_f32_qc4w_gemm_minmax_ukernel_1x8__aarch64_neonfma_lane_ld128)
@@ -1572,11 +1572,11 @@ DECLARE_F32_QC4W_GEMM_MINMAX_UKERNEL_FUNCTION(
 DECLARE_F32_QC4W_GEMM_MINMAX_UKERNEL_FUNCTION(
     xnn_f32_qc4w_gemm_minmax_ukernel_4x4__scalar)
 
-#define DECLARE_QD8_F16_QB4W_GEMM_MINMAX_UKERNEL_FUNCTION(fn_name)       \
-  XNN_INTERNAL void fn_name(                                             \
-      size_t mr, size_t nc, size_t kc, const int8_t* a, size_t a_stride, \
-      const void* w, xnn_float16* c, size_t cm_stride, size_t cn_stride, \
-      const struct xnn_f16_qb4w_minmax_params* params,                   \
+#define DECLARE_QD8_F16_QB4W_GEMM_MINMAX_UKERNEL_FUNCTION(fn_name)             \
+  XNN_INTERNAL void fn_name(                                                   \
+      size_t mr, size_t nc, size_t kc, const void* a, size_t a_stride,         \
+      const void* w, void* c, size_t cm_stride, size_t cn_stride,              \
+      const void* params,                                                      \
       const struct xnn_qd8_quantization_params* quantization_params);
 
 DECLARE_QD8_F16_QB4W_GEMM_MINMAX_UKERNEL_FUNCTION(
@@ -1594,11 +1594,11 @@ DECLARE_QD8_F16_QB4W_GEMM_MINMAX_UKERNEL_FUNCTION(
 DECLARE_QD8_F16_QB4W_GEMM_MINMAX_UKERNEL_FUNCTION(
     xnn_qd8_f16_qb4w_gemm_minmax_ukernel_4x4__scalar)
 
-#define DECLARE_QD8_BF16_QB4W_GEMM_MINMAX_UKERNEL_FUNCTION(fn_name)      \
-  XNN_INTERNAL void fn_name(                                             \
-      size_t mr, size_t nc, size_t kc, const int8_t* a, size_t a_stride, \
-      const void* w, xnn_bfloat16* c, size_t cm_stride, size_t cn_stride, \
-      const struct xnn_bf16_qb4w_minmax_params* params,                  \
+#define DECLARE_QD8_BF16_QB4W_GEMM_MINMAX_UKERNEL_FUNCTION(fn_name)            \
+  XNN_INTERNAL void fn_name(                                                   \
+      size_t mr, size_t nc, size_t kc, const void* a, size_t a_stride,         \
+      const void* w, void* c, size_t cm_stride, size_t cn_stride,              \
+      const void* params,                                                      \
       const struct xnn_qd8_quantization_params* quantization_params);
 
 DECLARE_QD8_BF16_QB4W_GEMM_MINMAX_UKERNEL_FUNCTION(
@@ -1839,18 +1839,18 @@ DECLARE_QD8_F16_QB4W_GEMM_MINMAX_UKERNEL_FUNCTION(
 DECLARE_QD8_F16_QB4W_GEMM_MINMAX_UKERNEL_FUNCTION(
     xnn_qd8_f16_qb4w_gemm_minmax_ukernel_8x32c8__neoni8mm)
 
-#define DECLARE_F32_QC8W_GEMM_UKERNEL_FUNCTION(fn_name)                      \
-  XNN_INTERNAL void fn_name(size_t mr, size_t nc, size_t kc, const float* a, \
-                            size_t a_stride, const void* w, float* c,        \
-                            size_t cm_stride, size_t cn_stride,              \
-                            const struct xnn_f32_default_params* params);
+#define DECLARE_F32_QC8W_GEMM_UKERNEL_FUNCTION(fn_name)                        \
+  XNN_INTERNAL void fn_name(size_t mr, size_t nc, size_t kc, const void* a,    \
+                            size_t a_stride, const void* w, void* c,           \
+                            size_t cm_stride, size_t cn_stride,                \
+                            const void* params);
 
 
-#define DECLARE_F32_QC8W_GEMM_MINMAX_UKERNEL_FUNCTION(fn_name)               \
-  XNN_INTERNAL void fn_name(size_t mr, size_t nc, size_t kc, const float* a, \
-                            size_t a_stride, const void* w, float* c,        \
-                            size_t cm_stride, size_t cn_stride,              \
-                            const struct xnn_f32_minmax_params* params);
+#define DECLARE_F32_QC8W_GEMM_MINMAX_UKERNEL_FUNCTION(fn_name)                 \
+  XNN_INTERNAL void fn_name(size_t mr, size_t nc, size_t kc, const void* a,    \
+                            size_t a_stride, const void* w, void* c,           \
+                            size_t cm_stride, size_t cn_stride,                \
+                            const void* params);
 
 DECLARE_F32_QC8W_GEMM_MINMAX_UKERNEL_FUNCTION(
     xnn_f32_qc8w_gemm_minmax_ukernel_1x8__aarch64_neonfma_lane_ld128)
@@ -2347,10 +2347,10 @@ DECLARE_F32_QC8W_GEMM_MINMAX_UKERNEL_FUNCTION(
     xnn_f32_qc8w_gemm_minmax_ukernel_4x4__scalar)
 
 #define DECLARE_QU8_GEMM_MINMAX_UKERNEL_FUNCTION(fn_name)                      \
-  XNN_INTERNAL void fn_name(size_t mr, size_t nc, size_t kc, const uint8_t* a, \
-                            size_t a_stride, const void* w, uint8_t* c,        \
+  XNN_INTERNAL void fn_name(size_t mr, size_t nc, size_t kc, const void* a,    \
+                            size_t a_stride, const void* w, void* c,           \
                             size_t cm_stride, size_t cn_stride,                \
-                            const union xnn_qu8_conv_minmax_params* params);
+                            const void* params);
 
 DECLARE_QU8_GEMM_MINMAX_UKERNEL_FUNCTION(
     xnn_qu8_gemm_minmax_rndnu_ukernel_1x8__neon_mlal_lane)
@@ -2744,18 +2744,18 @@ DECLARE_QU8_GEMM_MINMAX_UKERNEL_FUNCTION(
 DECLARE_QU8_GEMM_MINMAX_UKERNEL_FUNCTION(
     xnn_qu8_gemm_minmax_fp32_ukernel_7x1v__rvv)
 
-#define DECLARE_QD8_F16_QC4W_GEMM_MINMAX_UKERNEL_FUNCTION(fn_name)       \
-  XNN_INTERNAL void fn_name(                                             \
-      size_t mr, size_t nc, size_t kc, const int8_t* a, size_t a_stride, \
-      const void* w, xnn_float16* c, size_t cm_stride, size_t cn_stride, \
-      const struct xnn_f16_qc4w_minmax_params* params,                   \
+#define DECLARE_QD8_F16_QC4W_GEMM_MINMAX_UKERNEL_FUNCTION(fn_name)             \
+  XNN_INTERNAL void fn_name(                                                   \
+      size_t mr, size_t nc, size_t kc, const void* a, size_t a_stride,         \
+      const void* w, void* c, size_t cm_stride, size_t cn_stride,              \
+      const void* params,                                                      \
       const struct xnn_qd8_quantization_params* quantization_params);
 
-#define DECLARE_QD8_F32_QC4W_GEMM_MINMAX_UKERNEL_FUNCTION(fn_name)       \
-  XNN_INTERNAL void fn_name(                                             \
-      size_t mr, size_t nc, size_t kc, const int8_t* a, size_t a_stride, \
-      const void* w, float* c, size_t cm_stride, size_t cn_stride,       \
-      const struct xnn_f32_qc4w_minmax_params* params,                   \
+#define DECLARE_QD8_F32_QC4W_GEMM_MINMAX_UKERNEL_FUNCTION(fn_name)             \
+  XNN_INTERNAL void fn_name(                                                   \
+      size_t mr, size_t nc, size_t kc, const void* a, size_t a_stride,         \
+      const void* w, void* c, size_t cm_stride, size_t cn_stride,              \
+      const void* params,                                                      \
       const struct xnn_qd8_quantization_params* quantization_params);
 
 DECLARE_QD8_F16_QC4W_GEMM_MINMAX_UKERNEL_FUNCTION(
@@ -3921,11 +3921,11 @@ DECLARE_QD8_F32_QC4W_GEMM_MINMAX_UKERNEL_FUNCTION(
 DECLARE_QD8_F32_QC4W_GEMM_MINMAX_UKERNEL_FUNCTION(
     xnn_qd8_f32_qc4w_gemm_minmax_ukernel_32x64c4__hmx)
 
-#define DECLARE_QD8_F32_QB4W_GEMM_MINMAX_UKERNEL_FUNCTION(fn_name)       \
-  XNN_INTERNAL void fn_name(                                             \
-      size_t mr, size_t nc, size_t kc, const int8_t* a, size_t a_stride, \
-      const void* w, float* c, size_t cm_stride, size_t cn_stride,       \
-      const struct xnn_f32_qb4w_minmax_params* params,                   \
+#define DECLARE_QD8_F32_QB4W_GEMM_MINMAX_UKERNEL_FUNCTION(fn_name)             \
+  XNN_INTERNAL void fn_name(                                                   \
+      size_t mr, size_t nc, size_t kc, const void* a, size_t a_stride,         \
+      const void* w, void* c, size_t cm_stride, size_t cn_stride,              \
+      const void* params,                                                      \
       const struct xnn_qd8_quantization_params* quantization_params);
 
 DECLARE_QD8_F32_QB4W_GEMM_MINMAX_UKERNEL_FUNCTION(
@@ -4172,11 +4172,11 @@ DECLARE_QD8_F32_QB4W_GEMM_MINMAX_UKERNEL_FUNCTION(
 DECLARE_QD8_F32_QB4W_GEMM_MINMAX_UKERNEL_FUNCTION(
     xnn_qd8_f32_qb4w_gemm_minmax_ukernel_4x4c8__sse41_ld64)
 
-#define DECLARE_QP8_F32_QC2W_GEMM_MINMAX_UKERNEL_FUNCTION(fn_name) \
-  XNN_INTERNAL void fn_name(                                       \
-      size_t m, size_t n, size_t k, const void* lhs_packed,        \
-      const void* rhs_packed, float* dst, size_t dst_stride_row,   \
-      size_t dst_stride_col, struct xnn_f32_minmax_params* minmax_params);
+#define DECLARE_QP8_F32_QC2W_GEMM_MINMAX_UKERNEL_FUNCTION(fn_name)             \
+  XNN_INTERNAL void fn_name(                                                   \
+      size_t m, size_t n, size_t k, const void* lhs_packed,                    \
+      const void* rhs_packed, void* dst, size_t dst_stride_row,                \
+      size_t dst_stride_col, const void* minmax_params);
 
 #if XNN_ENABLE_ARM_SME2 && XNN_ENABLE_KLEIDIAI
 XNN_INTERNAL size_t
@@ -4193,11 +4193,11 @@ DECLARE_QP8_F32_QC2W_GEMM_MINMAX_UKERNEL_FUNCTION(
     xnn_qp8_f32_qc2w_gemm_minmax_ukernel_16x64c4__neonsme2)
 #endif  // XNN_ENABLE_ARM_SME2 && XNN_ENABLE_KLEIDIAI
 
-#define DECLARE_QP8_F32_QC4W_GEMM_MINMAX_UKERNEL_FUNCTION(fn_name)          \
-  XNN_INTERNAL void fn_name(size_t m, size_t n, size_t k,                   \
-                            const void* lhs_packed, const void* rhs_packed, \
-                            float* dst, size_t dst_stride_row,              \
-                            size_t dst_stride_col,                          \
+#define DECLARE_QP8_F32_QC4W_GEMM_MINMAX_UKERNEL_FUNCTION(fn_name)             \
+  XNN_INTERNAL void fn_name(size_t m, size_t n, size_t k,                      \
+                            const void* lhs_packed, const void* rhs_packed,    \
+                            void* dst, size_t dst_stride_row,                  \
+                            size_t dst_stride_col,                             \
                             const void* minmax_params);
 
 #if XNN_ENABLE_KLEIDIAI
@@ -4249,10 +4249,10 @@ DECLARE_QP8_F32_QC4W_GEMM_MINMAX_UKERNEL_FUNCTION(
     xnn_qp8_f32_qc4w_gemm_minmax_ukernel_16x64c4__neonsme)
 #endif  // XNN_ENABLE_ARM_SME && XNN_ENABLE_KLEIDIAI
 
-#define DECLARE_QP8_F32_QC8W_GEMM_MINMAX_UKERNEL_FUNCTION(fn_name) \
-  XNN_INTERNAL void fn_name(                                       \
-      size_t m, size_t n, size_t k, const void* lhs_packed,        \
-      const void* rhs_packed, float* dst, size_t dst_stride_row,   \
+#define DECLARE_QP8_F32_QC8W_GEMM_MINMAX_UKERNEL_FUNCTION(fn_name)             \
+  XNN_INTERNAL void fn_name(                                                   \
+      size_t m, size_t n, size_t k, const void* lhs_packed,                    \
+      const void* rhs_packed, void* dst, size_t dst_stride_row,                \
       size_t dst_stride_col, const void* minmax_params);
 
 #if XNN_ENABLE_KLEIDIAI
@@ -4313,11 +4313,11 @@ DECLARE_QP8_F32_QC8W_GEMM_MINMAX_UKERNEL_FUNCTION(
     xnn_qp8_f32_qc8w_gemm_minmax_ukernel_16x64c4__neonsme)
 #endif  // XNN_ENABLE_ARM_SME && XNN_ENABLE_KLEIDIAI
 
-#define DECLARE_QP8_F32_QB4W_GEMM_MINMAX_UKERNEL_FUNCTION(fn_name) \
-  XNN_INTERNAL void fn_name(                                       \
-      size_t m, size_t n, size_t k, const void* lhs_packed,        \
-      const void* rhs_packed, float* dst, size_t dst_stride_row,   \
-      size_t dst_stride_col,                                       \
+#define DECLARE_QP8_F32_QB4W_GEMM_MINMAX_UKERNEL_FUNCTION(fn_name)             \
+  XNN_INTERNAL void fn_name(                                                   \
+      size_t m, size_t n, size_t k, const void* lhs_packed,                    \
+      const void* rhs_packed, void* dst, size_t dst_stride_row,                \
+      size_t dst_stride_col,                                                   \
       const void* minmax_params);
 
 DECLARE_QP8_F32_QB4W_GEMM_MINMAX_UKERNEL_FUNCTION(
@@ -4374,11 +4374,11 @@ DECLARE_QP8_F32_QB4W_GEMM_MINMAX_UKERNEL_FUNCTION(
     xnn_qp8_f32_qb4w_gemm_minmax_ukernel_32x16c8s2__sme)
 #endif  // XNN_ENABLE_ARM_SME && XNN_ENABLE_ARM_SME_ACLE
 
-#define DECLARE_QD8_F32_QC2W_GEMM_MINMAX_UKERNEL_FUNCTION(fn_name)       \
-  XNN_INTERNAL void fn_name(                                             \
-      size_t mr, size_t nc, size_t kc, const int8_t* a, size_t a_stride, \
-      const void* w, float* c, size_t cm_stride, size_t cn_stride,       \
-      const struct xnn_f32_minmax_params* params, const float* row_sum,  \
+#define DECLARE_QD8_F32_QC2W_GEMM_MINMAX_UKERNEL_FUNCTION(fn_name)             \
+  XNN_INTERNAL void fn_name(                                                   \
+      size_t mr, size_t nc, size_t kc, const void* a, size_t a_stride,         \
+      const void* w, void* c, size_t cm_stride, size_t cn_stride,              \
+      const void* params, const float* row_sum,                                \
       const struct xnn_qd8_quantization_params* quantization_params);
 
 DECLARE_QD8_F32_QC2W_GEMM_MINMAX_UKERNEL_FUNCTION(xnn_qd8_f32_qc2w_gemm_minmax_ukernel_1x8c4__neondot)
@@ -4581,11 +4581,11 @@ DECLARE_QD8_F32_QC2W_GEMM_MINMAX_UKERNEL_FUNCTION(xnn_qd8_f32_qc2w_gemm_minmax_u
 DECLARE_QD8_F32_QC2W_GEMM_MINMAX_UKERNEL_FUNCTION(xnn_qd8_f32_qc2w_gemm_minmax_ukernel_2x8__scalar)
 DECLARE_QD8_F32_QC2W_GEMM_MINMAX_UKERNEL_FUNCTION(xnn_qd8_f32_qc2w_gemm_minmax_ukernel_4x4__scalar)
 
-#define DECLARE_QD8_F16_QC2W_GEMM_MINMAX_UKERNEL_FUNCTION(fn_name)       \
-  XNN_INTERNAL void fn_name(                                             \
-      size_t mr, size_t nc, size_t kc, const int8_t* a, size_t a_stride, \
-      const void* w, xnn_float16* c, size_t cm_stride, size_t cn_stride, \
-      const struct xnn_f16_minmax_params* params, const float* row_sum,  \
+#define DECLARE_QD8_F16_QC2W_GEMM_MINMAX_UKERNEL_FUNCTION(fn_name)             \
+  XNN_INTERNAL void fn_name(                                                   \
+      size_t mr, size_t nc, size_t kc, const void* a, size_t a_stride,         \
+      const void* w, void* c, size_t cm_stride, size_t cn_stride,              \
+      const void* params, const float* row_sum,                                \
       const struct xnn_qd8_quantization_params* quantization_params);
 
 DECLARE_QD8_F16_QC2W_GEMM_MINMAX_UKERNEL_FUNCTION(xnn_qd8_f16_qc2w_gemm_minmax_ukernel_1x8c4__neondotfp16arith)
@@ -4786,11 +4786,11 @@ DECLARE_QD8_F16_QC2W_GEMM_MINMAX_UKERNEL_FUNCTION(xnn_qd8_f16_qc2w_gemm_minmax_u
 DECLARE_QD8_F16_QC2W_GEMM_MINMAX_UKERNEL_FUNCTION(xnn_qd8_f16_qc2w_gemm_minmax_ukernel_2x8__scalar)
 DECLARE_QD8_F16_QC2W_GEMM_MINMAX_UKERNEL_FUNCTION(xnn_qd8_f16_qc2w_gemm_minmax_ukernel_4x4__scalar)
 
-#define DECLARE_QD8_F16_QC8W_GEMM_MINMAX_UKERNEL_FUNCTION(fn_name)       \
-  XNN_INTERNAL void fn_name(                                             \
-      size_t mr, size_t nc, size_t kc, const int8_t* a, size_t a_stride, \
-      const void* w, xnn_float16* c, size_t cm_stride, size_t cn_stride, \
-      const struct xnn_f16_minmax_params* params,                        \
+#define DECLARE_QD8_F16_QC8W_GEMM_MINMAX_UKERNEL_FUNCTION(fn_name)             \
+  XNN_INTERNAL void fn_name(                                                   \
+      size_t mr, size_t nc, size_t kc, const void* a, size_t a_stride,         \
+      const void* w, void* c, size_t cm_stride, size_t cn_stride,              \
+      const void* params,                                                      \
       const struct xnn_qd8_quantization_params* quantization_params);
 
 DECLARE_QD8_F16_QC8W_GEMM_MINMAX_UKERNEL_FUNCTION(
@@ -4998,11 +4998,11 @@ DECLARE_QD8_F16_QC8W_GEMM_MINMAX_UKERNEL_FUNCTION(
 DECLARE_QD8_F16_QC8W_GEMM_MINMAX_UKERNEL_FUNCTION(
     xnn_qd8_f16_qc8w_gemm_minmax_ukernel_7x2v__rvvfp16arith)
 
-#define DECLARE_QD8_F32_QC8W_GEMM_MINMAX_UKERNEL_FUNCTION(fn_name)       \
-  XNN_INTERNAL void fn_name(                                             \
-      size_t mr, size_t nc, size_t kc, const int8_t* a, size_t a_stride, \
-      const void* w, float* c, size_t cm_stride, size_t cn_stride,       \
-      const struct xnn_f32_minmax_params* params,                        \
+#define DECLARE_QD8_F32_QC8W_GEMM_MINMAX_UKERNEL_FUNCTION(fn_name)             \
+  XNN_INTERNAL void fn_name(                                                   \
+      size_t mr, size_t nc, size_t kc, const void* a, size_t a_stride,         \
+      const void* w, void* c, size_t cm_stride, size_t cn_stride,              \
+      const void* params,                                                      \
       const struct xnn_qd8_quantization_params* quantization_params);
 
 DECLARE_QD8_F32_QC8W_GEMM_MINMAX_UKERNEL_FUNCTION(
@@ -5767,11 +5767,11 @@ DECLARE_QD8_F32_QC8W_GEMM_MINMAX_UKERNEL_FUNCTION(
 DECLARE_QD8_F32_QC8W_GEMM_MINMAX_UKERNEL_FUNCTION(
     xnn_qd8_f32_qc8w_gemm_minmax_ukernel_32x64c4__hmx)
 
-#define DECLARE_QS8_QC2W_GEMM_MINMAX_UKERNEL_FUNCTION(fn_name)           \
-  XNN_INTERNAL void fn_name(                                             \
-      size_t mr, size_t nc, size_t kc, const int8_t* a, size_t a_stride, \
-      const void* w, int8_t* c, size_t cm_stride, size_t cn_stride,      \
-      const union xnn_qs8_qc8w_conv_minmax_params* params);
+#define DECLARE_QS8_QC2W_GEMM_MINMAX_UKERNEL_FUNCTION(fn_name)                 \
+  XNN_INTERNAL void fn_name(                                                   \
+      size_t mr, size_t nc, size_t kc, const void* a, size_t a_stride,         \
+      const void* w, void* c, size_t cm_stride, size_t cn_stride,              \
+      const void* params);
 
 DECLARE_QS8_QC2W_GEMM_MINMAX_UKERNEL_FUNCTION(xnn_qs8_qc2w_gemm_minmax_fp32_ukernel_1x8c4__neondot)
 DECLARE_QS8_QC2W_GEMM_MINMAX_UKERNEL_FUNCTION(xnn_qs8_qc2w_gemm_minmax_fp32_ukernel_4x8c4__neondot)
@@ -5823,11 +5823,11 @@ DECLARE_QS8_QC2W_GEMM_MINMAX_UKERNEL_FUNCTION(xnn_qs8_qc2w_gemm_minmax_fp32_uker
 DECLARE_QS8_QC2W_GEMM_MINMAX_UKERNEL_FUNCTION(xnn_qs8_qc2w_gemm_minmax_fp32_ukernel_5x4c8__ssse3_madd)
 DECLARE_QS8_QC2W_GEMM_MINMAX_UKERNEL_FUNCTION(xnn_qs8_qc2w_gemm_minmax_fp32_ukernel_6x4c8__ssse3_madd)
 
-#define DECLARE_QS8_QC4W_GEMM_MINMAX_UKERNEL_FUNCTION(fn_name)           \
-  XNN_INTERNAL void fn_name(                                             \
-      size_t mr, size_t nc, size_t kc, const int8_t* a, size_t a_stride, \
-      const void* w, int8_t* c, size_t cm_stride, size_t cn_stride,      \
-      const union xnn_qs8_qc8w_conv_minmax_params* params);
+#define DECLARE_QS8_QC4W_GEMM_MINMAX_UKERNEL_FUNCTION(fn_name)                 \
+  XNN_INTERNAL void fn_name(                                                   \
+      size_t mr, size_t nc, size_t kc, const void* a, size_t a_stride,         \
+      const void* w, void* c, size_t cm_stride, size_t cn_stride,              \
+      const void* params);
 
 DECLARE_QS8_QC4W_GEMM_MINMAX_UKERNEL_FUNCTION(xnn_qs8_qc4w_gemm_minmax_fp32_ukernel_1x2__scalar_lrintf)
 DECLARE_QS8_QC4W_GEMM_MINMAX_UKERNEL_FUNCTION(xnn_qs8_qc4w_gemm_minmax_fp32_ukernel_1x2__scalar_fmagic)
@@ -6075,11 +6075,11 @@ DECLARE_QS8_QC4W_GEMM_MINMAX_UKERNEL_FUNCTION(xnn_qs8_qc4w_gemm_minmax_fp32_uker
 DECLARE_QS8_QC4W_GEMM_MINMAX_UKERNEL_FUNCTION(
     xnn_qs8_qc4w_gemm_minmax_fp32_ukernel_32x64c4__hmx)
 
-#define DECLARE_QS8_QC8W_GEMM_MINMAX_UKERNEL_FUNCTION(fn_name)           \
-  XNN_INTERNAL void fn_name(                                             \
-      size_t mr, size_t nc, size_t kc, const int8_t* a, size_t a_stride, \
-      const void* w, int8_t* c, size_t cm_stride, size_t cn_stride,      \
-      const union xnn_qs8_qc8w_conv_minmax_params* params);
+#define DECLARE_QS8_QC8W_GEMM_MINMAX_UKERNEL_FUNCTION(fn_name)                 \
+  XNN_INTERNAL void fn_name(                                                   \
+      size_t mr, size_t nc, size_t kc, const void* a, size_t a_stride,         \
+      const void* w, void* c, size_t cm_stride, size_t cn_stride,              \
+      const void* params);
 
 DECLARE_QS8_QC8W_GEMM_MINMAX_UKERNEL_FUNCTION(
     xnn_qs8_qc8w_gemm_minmax_fp32_ukernel_1x8__neon_mlal_lane)
@@ -7158,21 +7158,21 @@ DECLARE_QS8_QC8W_GEMM_MINMAX_UKERNEL_FUNCTION(
 DECLARE_QS8_QC8W_GEMM_MINMAX_UKERNEL_FUNCTION(
     xnn_qs8_qc8w_gemm_minmax_fp32_ukernel_32x64c4__hmx)
 
-#define DECLARE_PF32_QC8W_GEMM_MINMAX_UKERNEL_FUNCTION(fn_name)             \
-  XNN_INTERNAL size_t fn_name##_get_mr(void);                                   \
-  XNN_INTERNAL size_t fn_name##_get_nr(void);                                   \
-  XNN_INTERNAL void fn_name(size_t mr, size_t nc, size_t kc, const void* a, \
-                            const void* w, float* c, size_t cm_stride,      \
-                            size_t cn_stride,                               \
-                            const struct xnn_f32_minmax_params* params);
+#define DECLARE_PF32_QC8W_GEMM_MINMAX_UKERNEL_FUNCTION(fn_name)                \
+  XNN_INTERNAL size_t fn_name##_get_mr(void);                                  \
+  XNN_INTERNAL size_t fn_name##_get_nr(void);                                  \
+  XNN_INTERNAL void fn_name(size_t mr, size_t nc, size_t kc, const void* a,    \
+                            const void* w, void* c, size_t cm_stride,          \
+                            size_t cn_stride,                                  \
+                            const void* params);
 
-#define DECLARE_PF32_QC4W_GEMM_MINMAX_UKERNEL_FUNCTION(fn_name)             \
-  XNN_INTERNAL size_t fn_name##_get_mr(void);                                   \
-  XNN_INTERNAL size_t fn_name##_get_nr(void);                                   \
-  XNN_INTERNAL void fn_name(size_t mr, size_t nc, size_t kc, const void* a, \
-                            const void* w, float* c, size_t cm_stride,      \
-                            size_t cn_stride,                               \
-                            const struct xnn_f32_qc4w_minmax_params* params);
+#define DECLARE_PF32_QC4W_GEMM_MINMAX_UKERNEL_FUNCTION(fn_name)                \
+  XNN_INTERNAL size_t fn_name##_get_mr(void);                                  \
+  XNN_INTERNAL size_t fn_name##_get_nr(void);                                  \
+  XNN_INTERNAL void fn_name(size_t mr, size_t nc, size_t kc, const void* a,    \
+                            const void* w, void* c, size_t cm_stride,          \
+                            size_t cn_stride,                                  \
+                            const void* params);
 
 #if XNN_ENABLE_ARM_SME2 && XNN_ENABLE_ARM_SME_ACLE
 DECLARE_QP8_F32_QC4W_GEMM_MINMAX_UKERNEL_FUNCTION(

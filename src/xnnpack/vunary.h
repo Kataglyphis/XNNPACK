@@ -22,7 +22,7 @@ extern "C" {
                             const params_type* params);
 
 #define DECLARE_F16_UKERNEL_FUNCTION(fn_name, params_type)                  \
-  XNN_INTERNAL void fn_name(size_t n, const xnn_float16* x, xnn_float16* y, \
+  XNN_INTERNAL void fn_name(size_t n, const void* x, void* y,               \
                             const params_type* params);
 
 #define DECLARE_F32_UKERNEL_FUNCTION(fn_name, params_type)      \

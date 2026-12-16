@@ -117,11 +117,11 @@ XNN_INIT_ONCE_GUARD(qu8_gemm);
 
 // Macros to log the microkernel names if and when they are registered.
 #define XNN_INIT_GEMM_UKERNEL(ukernel) \
-  (xnn_gemm_ukernel_fn) ukernel;       \
+  ukernel;       \
   xnn_log_info("Using gemm microkernel '%s'.", #ukernel);
 
 #define XNN_INIT_HMP_GEMM_UKERNEL(ukernel)                 \
-  xnn_init_hmp_gemm_ukernel((xnn_gemm_ukernel_fn)ukernel); \
+  xnn_init_hmp_gemm_ukernel(ukernel); \
   xnn_log_info("Using gemm microkernel '%s'.", #ukernel);
 
 #define XNN_INIT_IGEMM_UKERNEL(ukernel) \
@@ -133,12 +133,16 @@ XNN_INIT_ONCE_GUARD(qu8_gemm);
   xnn_log_info("Using igemm microkernel '%s'.", #ukernel);
 
 #define XNN_INIT_DQGEMM_UKERNEL(ukernel) \
-  (xnn_dqgemm_ukernel_fn) ukernel;       \
+  ukernel;       \
   xnn_log_info("Using dqgemm microkernel '%s'.", #ukernel);
 
-#define XNN_INIT_HMP_DQGEMM_UKERNEL(ukernel)                   \
-  xnn_init_hmp_dqgemm_ukernel((xnn_dqgemm_ukernel_fn)ukernel); \
+#define XNN_INIT_HMP_DQGEMM_UKERNEL(ukernel) \
+  xnn_init_hmp_dqgemm_ukernel(ukernel);      \
   xnn_log_info("Using dqgemm microkernel '%s'.", #ukernel);
+
+#define XNN_INIT_HMP_DQGEMM_QC2W_UKERNEL(ukernel) \
+  xnn_init_hmp_dqgemm_qc2w_ukernel(ukernel);      \
+  xnn_log_info("Using dqgemm_qc2w microkernel '%s'.", #ukernel);
 
 #define XNN_INIT_DQIGEMM_UKERNEL(ukernel) \
   (xnn_dqigemm_ukernel_fn) ukernel;       \
@@ -150,12 +154,12 @@ XNN_INIT_ONCE_GUARD(qu8_gemm);
 
 #define XNN_INIT_HMP_QP8GEMM_UKERNEL(ukernel)            \
   xnn_init_hmp_qp8gemm_ukernel(                          \
-      (xnn_qp8_f32_qc4w_gemm_minmax_ukernel_fn)ukernel); \
+      ukernel); \
   xnn_log_info("Using qp8gemm microkernel '%s'.", #ukernel);
 
 #define XNN_INIT_HMP_QP8GEMM_BL_UKERNEL(ukernel)         \
   xnn_init_hmp_qp8gemm_bl_ukernel(                       \
-      (xnn_qp8_f32_qb4w_gemm_minmax_ukernel_fn)ukernel); \
+      ukernel); \
   xnn_log_info("Using qp8gemm_bl microkernel '%s'.", #ukernel);
 
 #define XNN_INIT_HMP_PACKED_IGEMM_UKERNEL(ukernel)                    \
@@ -183,8 +187,8 @@ static void init_f16_gemm_config_impl(struct xnn_gemm_config* f16_gemm_config, b
       f16_gemm_config->minmax.igemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_f16_igemm_minmax_ukernel_1x8__neonfp16arith_ld64);
       f16_gemm_config->minmax.igemm[XNN_MR_TO_INDEX(6)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_f16_igemm_minmax_ukernel_6x8__neonfp16arith_ld64);
       f16_gemm_config->init.f16 = xnn_init_f16_minmax_scalar_params;
-      f16_gemm_config->pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_x16_packw_gemm_gio_ukernel_x8__scalar;
-      f16_gemm_config->pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_x16_packw_gemm_goi_ukernel_x8__neon_ld4lane_u8_prfm;
+      f16_gemm_config->pack_gemm_gio = xnn_x16_packw_gemm_gio_ukernel_x8__scalar;
+      f16_gemm_config->pack_gemm_goi = xnn_x16_packw_gemm_goi_ukernel_x8__neon_ld4lane_u8_prfm;
       f16_gemm_config->mr = 6;
       f16_gemm_config->nr = 8;
     }
@@ -201,8 +205,8 @@ static void init_f16_gemm_config_impl(struct xnn_gemm_config* f16_gemm_config, b
             f16_gemm_config->minmax.igemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_f16_igemm_minmax_ukernel_1x16__asm_aarch64_neonfp16arith_ld64);
             f16_gemm_config->minmax.igemm[XNN_MR_TO_INDEX(6)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_f16_igemm_minmax_ukernel_6x16__asm_aarch64_neonfp16arith_cortex_a55);
             f16_gemm_config->init.f16 = xnn_init_f16_minmax_scalar_params;
-            f16_gemm_config->pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_x16_packw_gemm_gio_ukernel_x16__scalar;
-            f16_gemm_config->pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_x16_packw_gemm_goi_ukernel_x16__neon_ld4lane_u8_prfm;
+            f16_gemm_config->pack_gemm_gio = xnn_x16_packw_gemm_gio_ukernel_x16__scalar;
+            f16_gemm_config->pack_gemm_goi = xnn_x16_packw_gemm_goi_ukernel_x16__neon_ld4lane_u8_prfm;
             f16_gemm_config->mr = 6;
             f16_gemm_config->nr = 16;
             break;
@@ -213,8 +217,8 @@ static void init_f16_gemm_config_impl(struct xnn_gemm_config* f16_gemm_config, b
             f16_gemm_config->minmax.igemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_f16_igemm_minmax_ukernel_1x16__asm_aarch64_neonfp16arith_ld64);
             f16_gemm_config->minmax.igemm[XNN_MR_TO_INDEX(6)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_f16_igemm_minmax_ukernel_6x16__asm_aarch64_neonfp16arith_cortex_a55r0);
             f16_gemm_config->init.f16 = xnn_init_f16_minmax_scalar_params;
-            f16_gemm_config->pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_x16_packw_gemm_gio_ukernel_x16__scalar;
-            f16_gemm_config->pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_x16_packw_gemm_goi_ukernel_x16__neon_ld4lane_u8_prfm;
+            f16_gemm_config->pack_gemm_gio = xnn_x16_packw_gemm_gio_ukernel_x16__scalar;
+            f16_gemm_config->pack_gemm_goi = xnn_x16_packw_gemm_goi_ukernel_x16__neon_ld4lane_u8_prfm;
             f16_gemm_config->mr = 6;
             f16_gemm_config->nr = 16;
             break;
@@ -224,8 +228,8 @@ static void init_f16_gemm_config_impl(struct xnn_gemm_config* f16_gemm_config, b
             f16_gemm_config->minmax.igemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_f16_igemm_minmax_ukernel_1x16__asm_aarch64_neonfp16arith_ld64);
             f16_gemm_config->minmax.igemm[XNN_MR_TO_INDEX(4)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_f16_igemm_minmax_ukernel_4x16__asm_aarch64_neonfp16arith_ld64);
             f16_gemm_config->init.f16 = xnn_init_f16_minmax_scalar_params;
-            f16_gemm_config->pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_x16_packw_gemm_gio_ukernel_x16__scalar;
-            f16_gemm_config->pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_x16_packw_gemm_goi_ukernel_x16__neon_ld4lane_u8_prfm;
+            f16_gemm_config->pack_gemm_gio = xnn_x16_packw_gemm_gio_ukernel_x16__scalar;
+            f16_gemm_config->pack_gemm_goi = xnn_x16_packw_gemm_goi_ukernel_x16__neon_ld4lane_u8_prfm;
             f16_gemm_config->mr = 4;
             f16_gemm_config->nr = 16;
             break;
@@ -235,8 +239,8 @@ static void init_f16_gemm_config_impl(struct xnn_gemm_config* f16_gemm_config, b
             f16_gemm_config->minmax.igemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_f16_igemm_minmax_ukernel_1x16__asm_aarch64_neonfp16arith_ld64);
             f16_gemm_config->minmax.igemm[XNN_MR_TO_INDEX(6)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_f16_igemm_minmax_ukernel_6x16__asm_aarch64_neonfp16arith_ld64);
             f16_gemm_config->init.f16 = xnn_init_f16_minmax_scalar_params;
-            f16_gemm_config->pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_x16_packw_gemm_gio_ukernel_x16__scalar;
-            f16_gemm_config->pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_x16_packw_gemm_goi_ukernel_x16__neon_ld4lane_u8_prfm;
+            f16_gemm_config->pack_gemm_gio = xnn_x16_packw_gemm_gio_ukernel_x16__scalar;
+            f16_gemm_config->pack_gemm_goi = xnn_x16_packw_gemm_goi_ukernel_x16__neon_ld4lane_u8_prfm;
             f16_gemm_config->mr = 6;
             f16_gemm_config->nr = 16;
             break;
@@ -261,8 +265,8 @@ static void init_f16_gemm_config_impl(struct xnn_gemm_config* f16_gemm_config, b
             f16_gemm_config->minmax.igemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_f16_igemm_minmax_ukernel_1x16__asm_aarch64_neonfp16arith_ld64);
             f16_gemm_config->minmax.igemm[XNN_MR_TO_INDEX(6)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_f16_igemm_minmax_ukernel_6x16__asm_aarch64_neonfp16arith_cortex_a75);
             f16_gemm_config->init.f16 = xnn_init_f16_minmax_scalar_params;
-            f16_gemm_config->pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_x16_packw_gemm_gio_ukernel_x16__scalar;
-            f16_gemm_config->pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_x16_packw_gemm_goi_ukernel_x16__neon_ld4lane_u8_prfm;
+            f16_gemm_config->pack_gemm_gio = xnn_x16_packw_gemm_gio_ukernel_x16__scalar;
+            f16_gemm_config->pack_gemm_goi = xnn_x16_packw_gemm_goi_ukernel_x16__neon_ld4lane_u8_prfm;
             f16_gemm_config->mr = 6;
             f16_gemm_config->nr = 16;
             break;
@@ -300,8 +304,8 @@ static void init_f16_gemm_config_impl(struct xnn_gemm_config* f16_gemm_config, b
         f16_gemm_config->minmax.igemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_f16_igemm_minmax_ukernel_1x16__neonfp16arith_ld64);
         f16_gemm_config->minmax.igemm[XNN_MR_TO_INDEX(6)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_f16_igemm_minmax_ukernel_6x16__neonfp16arith_ld64);
         f16_gemm_config->init.f16 = xnn_init_f16_minmax_scalar_params;
-        f16_gemm_config->pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_x16_packw_gemm_gio_ukernel_x16__scalar;
-        f16_gemm_config->pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_x16_packw_gemm_goi_ukernel_x16__neon_ld4lane_u8_prfm;
+        f16_gemm_config->pack_gemm_gio = xnn_x16_packw_gemm_gio_ukernel_x16__scalar;
+        f16_gemm_config->pack_gemm_goi = xnn_x16_packw_gemm_goi_ukernel_x16__neon_ld4lane_u8_prfm;
         f16_gemm_config->mr = 6;
         f16_gemm_config->nr = 16;
       #endif  // XNN_ENABLE_ASSEMBLY
@@ -322,11 +326,11 @@ static void init_f16_gemm_config_impl(struct xnn_gemm_config* f16_gemm_config, b
         f16_gemm_config->minmax.igemm[XNN_MR_TO_INDEX(16)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_f16_igemm_minmax_ukernel_16x64c2__avx512amxfp16);
         f16_gemm_config->init.f16 = xnn_init_f16_minmax_scalar_params;
         #if XNN_ENABLE_AVX512SKX
-        f16_gemm_config->pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_x16_packw_gemm_gio_ukernel_x64c2__avx512skx_u2_prfm;
-        f16_gemm_config->pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_x16_packw_gemm_goi_ukernel_x64c2__avx512skx_u16_prfm;
+        f16_gemm_config->pack_gemm_gio = xnn_x16_packw_gemm_gio_ukernel_x64c2__avx512skx_u2_prfm;
+        f16_gemm_config->pack_gemm_goi = xnn_x16_packw_gemm_goi_ukernel_x64c2__avx512skx_u16_prfm;
         #else
-        f16_gemm_config->pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_pack_f16_gemm_gio_w;
-        f16_gemm_config->pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_pack_f16_gemm_goi_w;
+        f16_gemm_config->pack_gemm_gio = xnn_pack_f16_gemm_gio_w;
+        f16_gemm_config->pack_gemm_goi = xnn_pack_f16_gemm_goi_w;
         #endif
         f16_gemm_config->mr = 16;
         f16_gemm_config->nr = 64;
@@ -340,8 +344,8 @@ static void init_f16_gemm_config_impl(struct xnn_gemm_config* f16_gemm_config, b
         f16_gemm_config->minmax.igemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_f16_igemm_minmax_ukernel_1x32__avx512fp16_broadcast);
         f16_gemm_config->minmax.igemm[XNN_MR_TO_INDEX(8)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_f16_igemm_minmax_ukernel_8x32__avx512fp16_broadcast);
         f16_gemm_config->init.f16 = xnn_init_f16_minmax_scalar_params;
-        f16_gemm_config->pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_x16_packw_gemm_gio_ukernel_x32__scalar;
-        f16_gemm_config->pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_x16_packw_gemm_goi_ukernel_x32__avx512skx_u16_prfm;
+        f16_gemm_config->pack_gemm_gio = xnn_x16_packw_gemm_gio_ukernel_x32__scalar;
+        f16_gemm_config->pack_gemm_goi = xnn_x16_packw_gemm_goi_ukernel_x32__avx512skx_u16_prfm;
         f16_gemm_config->mr = 8;
         f16_gemm_config->nr = 32;
       } else
@@ -353,8 +357,8 @@ static void init_f16_gemm_config_impl(struct xnn_gemm_config* f16_gemm_config, b
         f16_gemm_config->minmax.igemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_f16_f32acc_igemm_minmax_ukernel_1x64__avx512skx_broadcast);
         f16_gemm_config->minmax.igemm[XNN_MR_TO_INDEX(5)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_f16_f32acc_igemm_minmax_ukernel_5x64__avx512skx_broadcast);
         f16_gemm_config->init.f16 = xnn_init_f16_minmax_scalar_params;
-        f16_gemm_config->pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_x16_packw_gemm_gio_ukernel_x64__scalar;
-        f16_gemm_config->pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_x16_packw_gemm_goi_ukernel_x64__avx512skx_u16_prfm;
+        f16_gemm_config->pack_gemm_gio = xnn_x16_packw_gemm_gio_ukernel_x64__scalar;
+        f16_gemm_config->pack_gemm_goi = xnn_x16_packw_gemm_goi_ukernel_x64__avx512skx_u16_prfm;
         f16_gemm_config->mr = 5;
         f16_gemm_config->nr = 64;
       } else
@@ -366,8 +370,8 @@ static void init_f16_gemm_config_impl(struct xnn_gemm_config* f16_gemm_config, b
         f16_gemm_config->minmax.igemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_f16_f32acc_igemm_minmax_ukernel_1x16__avx2_broadcast);
         f16_gemm_config->minmax.igemm[XNN_MR_TO_INDEX(4)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_f16_f32acc_igemm_minmax_ukernel_4x16__avx2_broadcast);
         f16_gemm_config->init.f16 = xnn_init_f16_minmax_scalar_params;
-        f16_gemm_config->pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_x16_packw_gemm_gio_ukernel_x16__scalar;
-        f16_gemm_config->pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_x16_packw_gemm_goi_ukernel_x16__avx2_u16_prfm;
+        f16_gemm_config->pack_gemm_gio = xnn_x16_packw_gemm_gio_ukernel_x16__scalar;
+        f16_gemm_config->pack_gemm_goi = xnn_x16_packw_gemm_goi_ukernel_x16__avx2_u16_prfm;
         f16_gemm_config->mr = 4;
         f16_gemm_config->nr = 16;
       } else
@@ -379,8 +383,8 @@ static void init_f16_gemm_config_impl(struct xnn_gemm_config* f16_gemm_config, b
         f16_gemm_config->minmax.igemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_f16_f32acc_igemm_minmax_ukernel_1x16__fma3_broadcast);
         f16_gemm_config->minmax.igemm[XNN_MR_TO_INDEX(4)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_f16_f32acc_igemm_minmax_ukernel_4x16__fma3_broadcast);
         f16_gemm_config->init.f16 = xnn_init_f16_minmax_scalar_params;
-        f16_gemm_config->pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_x16_packw_gemm_gio_ukernel_x16__scalar;
-        f16_gemm_config->pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_x16_packw_gemm_goi_ukernel_x16__scalar_int_u4;
+        f16_gemm_config->pack_gemm_gio = xnn_x16_packw_gemm_gio_ukernel_x16__scalar;
+        f16_gemm_config->pack_gemm_goi = xnn_x16_packw_gemm_goi_ukernel_x16__scalar_int_u4;
         f16_gemm_config->mr = 4;
         f16_gemm_config->nr = 16;
       } else
@@ -392,8 +396,8 @@ static void init_f16_gemm_config_impl(struct xnn_gemm_config* f16_gemm_config, b
         f16_gemm_config->minmax.igemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_f16_f32acc_igemm_minmax_ukernel_1x16__f16c_broadcast);
         f16_gemm_config->minmax.igemm[XNN_MR_TO_INDEX(4)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_f16_f32acc_igemm_minmax_ukernel_4x16__f16c_broadcast);
         f16_gemm_config->init.f16 = xnn_init_f16_minmax_scalar_params;
-        f16_gemm_config->pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_x16_packw_gemm_gio_ukernel_x16__scalar;
-        f16_gemm_config->pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_x16_packw_gemm_goi_ukernel_x16__scalar_int_u4;
+        f16_gemm_config->pack_gemm_gio = xnn_x16_packw_gemm_gio_ukernel_x16__scalar;
+        f16_gemm_config->pack_gemm_goi = xnn_x16_packw_gemm_goi_ukernel_x16__scalar_int_u4;
         f16_gemm_config->mr = 4;
         f16_gemm_config->nr = 16;
       } else
@@ -409,8 +413,8 @@ static void init_f16_gemm_config_impl(struct xnn_gemm_config* f16_gemm_config, b
       f16_gemm_config->minmax.igemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_f16_igemm_minmax_ukernel_1x4v__rvvfp16arith);
       f16_gemm_config->minmax.igemm[XNN_MR_TO_INDEX(7)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_f16_igemm_minmax_ukernel_7x4v__rvvfp16arith);
       f16_gemm_config->init.f16 = xnn_init_f16_minmax_scalar_params;
-      f16_gemm_config->pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_pack_f16_gemm_gio_w;
-      f16_gemm_config->pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_pack_f16_gemm_goi_w;
+      f16_gemm_config->pack_gemm_gio = xnn_pack_f16_gemm_gio_w;
+      f16_gemm_config->pack_gemm_goi = xnn_pack_f16_gemm_goi_w;
       f16_gemm_config->mr = 7;
       f16_gemm_config->nr = 4 * hardware_config->vlenb / sizeof(xnn_float16);
     }
@@ -425,8 +429,8 @@ static void init_f16_gemm_config_impl(struct xnn_gemm_config* f16_gemm_config, b
       f16_gemm_config->minmax.gemm[XNN_MR_TO_INDEX(32)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_f16_gemm_minmax_ukernel_32x64c2__hmx);
       f16_gemm_config->minmax.igemm[XNN_MR_TO_INDEX(32)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_f16_igemm_minmax_ukernel_32x64c2__hmx);
       f16_gemm_config->init.f16 = xnn_init_f16_minmax_scalar_params;
-      f16_gemm_config->pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_x16_packw_gemm_gio_ukernel_x64c2__hvx;
-      f16_gemm_config->pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_x16_packw_gemm_goi_ukernel_x64c2__hvx;
+      f16_gemm_config->pack_gemm_gio = xnn_x16_packw_gemm_gio_ukernel_x64c2__hvx;
+      f16_gemm_config->pack_gemm_goi = xnn_x16_packw_gemm_goi_ukernel_x64c2__hvx;
       f16_gemm_config->mr = 32;
       f16_gemm_config->nr = 64;
       f16_gemm_config->log2_kr = 1;
@@ -472,17 +476,17 @@ static void init_pf16_gemm_config(void) {
     size_t nr = xnn_pf16_gemm_minmax_ukernel_32x32c2__neonsme2_get_nr();
     const size_t nstep_min = 16;
     pf16_gemm_config.arch = xnn_arch_arm_sme2;
-    pf16_gemm_config.minmax.gemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_pf16_gemm_minmax_ukernel_1x32c2__neonsme2);
-    pf16_gemm_config.minmax.gemm[XNN_MR_TO_INDEX(mr)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_pf16_gemm_minmax_ukernel_32x32c2__neonsme2);
+    pf16_gemm_config.minmax.qp8gemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_QP8GEMM_UKERNEL(xnn_pf16_gemm_minmax_ukernel_1x32c2__neonsme2);
+    pf16_gemm_config.minmax.qp8gemm[XNN_MR_TO_INDEX(mr)] = XNN_INIT_HMP_QP8GEMM_UKERNEL(xnn_pf16_gemm_minmax_ukernel_32x32c2__neonsme2);
     pf16_gemm_config.minmax.igemm[XNN_MR_TO_INDEX(mr)] =
         XNN_INIT_HMP_PACKED_IGEMM_UKERNEL(xnn_pf16_f16_igemm_minmax_fp16_ukernel_32x32c2__neonsme2);
     pf16_gemm_config.init.f16 = xnn_init_f16_minmax_scalar_params;
     pf16_gemm_config.pack_weights_and_biases = xnn_pack_kai_f16_weights_and_biases;
     pf16_gemm_config.packed_stride_weights_and_biases = xnn_packed_stride_kai_f16_weights_and_biases;
     pf16_gemm_config.pack_igemm_goki =
-      (xnn_pack_conv_goki_w_fn)xnn_pack_kai_f16_conv_goki_w_sme; // both sme and sme2 use the same packing kernel
+      xnn_pack_kai_f16_conv_goki_w_sme; // both sme and sme2 use the same packing kernel
     pf16_gemm_config.pack_igemm_kgo =
-      (xnn_pack_conv_kgo_w_fn)xnn_pack_f16_conv_kgo_w;
+      xnn_pack_f16_conv_kgo_w;
     pf16_gemm_config.mr = mr;
     pf16_gemm_config.mr_packed = mr;
     pf16_gemm_config.nr = nr < nstep_min ? nstep_min : nr;
@@ -494,8 +498,8 @@ static void init_pf16_gemm_config(void) {
     size_t nr = xnn_pf16_gemm_minmax_ukernel_32x32c2__neonsme_get_nr();
     const size_t nstep_min = 16;
     pf16_gemm_config.arch = xnn_arch_arm_sme;
-    pf16_gemm_config.minmax.gemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_pf16_gemm_minmax_ukernel_1x32c2__neonsme);
-    pf16_gemm_config.minmax.gemm[XNN_MR_TO_INDEX(mr)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_pf16_gemm_minmax_ukernel_32x32c2__neonsme);
+    pf16_gemm_config.minmax.qp8gemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_QP8GEMM_UKERNEL(xnn_pf16_gemm_minmax_ukernel_1x32c2__neonsme);
+    pf16_gemm_config.minmax.qp8gemm[XNN_MR_TO_INDEX(mr)] = XNN_INIT_HMP_QP8GEMM_UKERNEL(xnn_pf16_gemm_minmax_ukernel_32x32c2__neonsme);
     pf16_gemm_config.minmax.igemm[XNN_MR_TO_INDEX(mr)] =
         xnn_init_hmp_packed_igemm_ukernel(
             (xnn_packed_lhs_igemm_ukernel_fn)
@@ -504,9 +508,9 @@ static void init_pf16_gemm_config(void) {
     pf16_gemm_config.pack_weights_and_biases = xnn_pack_kai_f16_weights_and_biases;
     pf16_gemm_config.packed_stride_weights_and_biases = xnn_packed_stride_kai_f16_weights_and_biases;
     pf16_gemm_config.pack_igemm_goki =
-      (xnn_pack_conv_goki_w_fn)xnn_pack_kai_f16_conv_goki_w_sme; // both sme and sme2 use the same packing kernel
+      xnn_pack_kai_f16_conv_goki_w_sme; // both sme and sme2 use the same packing kernel
     pf16_gemm_config.pack_igemm_kgo =
-      (xnn_pack_conv_kgo_w_fn)xnn_pack_f16_conv_kgo_w;
+      xnn_pack_f16_conv_kgo_w;
     pf16_gemm_config.mr = mr;
     pf16_gemm_config.mr_packed = mr;
     pf16_gemm_config.nr = nr < nstep_min ? nstep_min : nr;
@@ -537,8 +541,8 @@ static void init_bf16_f32_gemm_config(void) {
       bf16_f32_gemm_config.minmax.gemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_bf16_f32_gemm_minmax_ukernel_1x8c2__neonbf16_bfdot_lane_ld128);
       bf16_f32_gemm_config.minmax.gemm[XNN_MR_TO_INDEX(6)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_bf16_f32_gemm_minmax_ukernel_6x8c2__neonbf16_bfdot_lane_ld128);
       bf16_f32_gemm_config.init.f32 = xnn_init_f32_minmax_scalar_params;
-      bf16_f32_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_pack_bf16_f32_gemm_goi_w;
-      bf16_f32_gemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_pack_bf16_f32_gemm_gio_w;
+      bf16_f32_gemm_config.pack_gemm_goi = xnn_pack_bf16_f32_gemm_goi_w;
+      bf16_f32_gemm_config.pack_gemm_gio = xnn_pack_bf16_f32_gemm_gio_w;
       bf16_f32_gemm_config.mr = 6;
       bf16_f32_gemm_config.nr = 8;
       bf16_f32_gemm_config.log2_kr = 1;
@@ -548,8 +552,8 @@ static void init_bf16_f32_gemm_config(void) {
     bf16_f32_gemm_config.minmax.gemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_bf16_f32_gemm_minmax_ukernel_1x8__aarch64_neonfma_lane_ld64);
     bf16_f32_gemm_config.minmax.gemm[XNN_MR_TO_INDEX(6)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_bf16_f32_gemm_minmax_ukernel_6x8__aarch64_neonfma_lane_ld64);
     bf16_f32_gemm_config.init.f32 = xnn_init_f32_minmax_scalar_params;
-    bf16_f32_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_pack_bf16_f32_gemm_goi_w;
-    bf16_f32_gemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_pack_bf16_f32_gemm_gio_w;
+    bf16_f32_gemm_config.pack_gemm_goi = xnn_pack_bf16_f32_gemm_goi_w;
+    bf16_f32_gemm_config.pack_gemm_gio = xnn_pack_bf16_f32_gemm_gio_w;
     bf16_f32_gemm_config.mr = 6;
     bf16_f32_gemm_config.nr = 8;
   }
@@ -562,8 +566,8 @@ static void init_bf16_f32_gemm_config(void) {
       bf16_f32_gemm_config.minmax.gemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_bf16_f32_gemm_minmax_ukernel_1x32c2__asm_amd64_avx512bf16_broadcast);
       bf16_f32_gemm_config.minmax.gemm[XNN_MR_TO_INDEX(11)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_bf16_f32_gemm_minmax_ukernel_11x32c2__asm_amd64_avx512bf16_broadcast);
       bf16_f32_gemm_config.init.f32 = xnn_init_f32_minmax_scalar_params;
-      bf16_f32_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_x16_x32_packw_gemm_goi_ukernel_x32c2__scalar;
-      bf16_f32_gemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_x16_x32_packw_gemm_gio_ukernel_x32c2__scalar;
+      bf16_f32_gemm_config.pack_gemm_goi = xnn_x16_x32_packw_gemm_goi_ukernel_x32c2__scalar;
+      bf16_f32_gemm_config.pack_gemm_gio = xnn_x16_x32_packw_gemm_gio_ukernel_x32c2__scalar;
       bf16_f32_gemm_config.mr = 11;
       bf16_f32_gemm_config.nr = 32;
       bf16_f32_gemm_config.log2_kr = 1;
@@ -630,14 +634,14 @@ static void init_pf32_gemm_config(void) {
       const size_t mr = xnn_pf32_gemm_minmax_ukernel_32x32__neonsme2_get_mr();
       const size_t nr = xnn_pf32_gemm_minmax_ukernel_32x32__neonsme2_get_nr();
       pf32_gemm_config.arch = xnn_arch_arm_sme2;
-      pf32_gemm_config.minmax.gemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_pf32_gemm_minmax_ukernel_1x32__neonsme2);
-      pf32_gemm_config.minmax.gemm[XNN_MR_TO_INDEX(mr)] =XNN_INIT_HMP_GEMM_UKERNEL(xnn_pf32_gemm_minmax_ukernel_32x32__neonsme2);
+      pf32_gemm_config.minmax.qp8gemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_QP8GEMM_UKERNEL(xnn_pf32_gemm_minmax_ukernel_1x32__neonsme2);
+      pf32_gemm_config.minmax.qp8gemm[XNN_MR_TO_INDEX(mr)] = XNN_INIT_HMP_QP8GEMM_UKERNEL(xnn_pf32_gemm_minmax_ukernel_32x32__neonsme2);
       pf32_gemm_config.minmax.igemm[XNN_MR_TO_INDEX(mr)] = XNN_INIT_HMP_PACKED_IGEMM_UKERNEL(xnn_pf32_igemm_minmax_ukernel_32x32__neonsme2);
       pf32_gemm_config.init.f32 = xnn_init_f32_minmax_scalar_params;
       pf32_gemm_config.pack_weights_and_biases = xnn_pack_kai_f32_weights_and_biases_sme2;
       pf32_gemm_config.packed_stride_weights_and_biases = xnn_packed_stride_kai_f32_weights_and_biases_sme2;
-      pf32_gemm_config.pack_igemm_goki = (xnn_pack_conv_goki_w_fn) xnn_pack_kai_pf32_conv_goki_w_sme;
-      pf32_gemm_config.pack_igemm_kgo = (xnn_pack_conv_kgo_w_fn) xnn_pack_f32_conv_kgo_w;
+      pf32_gemm_config.pack_igemm_goki = xnn_pack_kai_pf32_conv_goki_w_sme;
+      pf32_gemm_config.pack_igemm_kgo = xnn_pack_f32_conv_kgo_w;
       pf32_gemm_config.mr = mr;
       pf32_gemm_config.mr_packed = mr;
       pf32_gemm_config.nr = nr;
@@ -649,14 +653,14 @@ static void init_pf32_gemm_config(void) {
     const size_t mr = xnn_pf32_gemm_minmax_ukernel_32x32__neonsme_get_mr();
     const size_t nr = xnn_pf32_gemm_minmax_ukernel_32x32__neonsme_get_nr();
     pf32_gemm_config.arch = xnn_arch_arm_sme;
-    pf32_gemm_config.minmax.gemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_pf32_gemm_minmax_ukernel_1x32__neonsme);
-    pf32_gemm_config.minmax.gemm[XNN_MR_TO_INDEX(mr)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_pf32_gemm_minmax_ukernel_32x32__neonsme);
+    pf32_gemm_config.minmax.qp8gemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_QP8GEMM_UKERNEL(xnn_pf32_gemm_minmax_ukernel_1x32__neonsme);
+    pf32_gemm_config.minmax.qp8gemm[XNN_MR_TO_INDEX(mr)] = XNN_INIT_HMP_QP8GEMM_UKERNEL(xnn_pf32_gemm_minmax_ukernel_32x32__neonsme);
     pf32_gemm_config.minmax.igemm[XNN_MR_TO_INDEX(mr)] = XNN_INIT_HMP_PACKED_IGEMM_UKERNEL(xnn_pf32_igemm_minmax_ukernel_32x32__neonsme);
     pf32_gemm_config.init.f32 = xnn_init_f32_minmax_scalar_params;
     pf32_gemm_config.pack_weights_and_biases = xnn_pack_kai_f32_weights_and_biases_sme;
     pf32_gemm_config.packed_stride_weights_and_biases = xnn_packed_stride_kai_f32_weights_and_biases_sme;
-    pf32_gemm_config.pack_igemm_goki = (xnn_pack_conv_goki_w_fn) xnn_pack_kai_pf32_conv_goki_w_sme;
-    pf32_gemm_config.pack_igemm_kgo = (xnn_pack_conv_kgo_w_fn) xnn_pack_f32_conv_kgo_w;
+    pf32_gemm_config.pack_igemm_goki = xnn_pack_kai_pf32_conv_goki_w_sme;
+    pf32_gemm_config.pack_igemm_kgo = xnn_pack_f32_conv_kgo_w;
     pf32_gemm_config.mr = mr;
     pf32_gemm_config.mr_packed = mr;
     pf32_gemm_config.nr = nr;
@@ -689,8 +693,8 @@ static void init_pqs8_qc8w_gemm_config(void) {
     const size_t nr =
         xnn_pqs8_qc8w_gemm_minmax_ukernel_32x32c4__neonsme2_get_nr();
     pqs8_qc8w_gemm_config.arch = xnn_arch_arm_sme2;
-    pqs8_qc8w_gemm_config.minmax.gemm[XNN_MR_TO_INDEX(mr)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_pqs8_qc8w_gemm_minmax_ukernel_32x32c4__neonsme2);
-    pqs8_qc8w_gemm_config.minmax.gemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_pqs8_qc8w_gemm_minmax_ukernel_1x32c4__neonsme2);
+    pqs8_qc8w_gemm_config.minmax.qp8gemm[XNN_MR_TO_INDEX(mr)] = XNN_INIT_HMP_QP8GEMM_UKERNEL(xnn_pqs8_qc8w_gemm_minmax_ukernel_32x32c4__neonsme2);
+    pqs8_qc8w_gemm_config.minmax.qp8gemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_QP8GEMM_UKERNEL(xnn_pqs8_qc8w_gemm_minmax_ukernel_1x32c4__neonsme2);
     pqs8_qc8w_gemm_config.minmax.igemm[XNN_MR_TO_INDEX(mr)] =
         XNN_INIT_HMP_PACKED_IGEMM_UKERNEL(xnn_pqs8_qc8w_igemm_minmax_fp32_ukernel_32x32c4__neonsme2);
     pqs8_qc8w_gemm_config.init.qs8_qc8w =
@@ -700,11 +704,11 @@ static void init_pqs8_qc8w_gemm_config(void) {
     pqs8_qc8w_gemm_config.packed_stride_weights_and_biases =
         xnn_packed_stride_kai_qs8_qc8w_weights_and_biases_sme;
     pqs8_qc8w_gemm_config.pack_igemm_goki =
-        (xnn_pack_conv_goki_w_fn)xnn_pack_kai_qs8_conv_goki_w_sme;
+        xnn_pack_kai_qs8_conv_goki_w_sme;
     pqs8_qc8w_gemm_config.pack_igemm_kgo =
-        (xnn_pack_conv_kgo_w_fn)xnn_pack_qs8_conv_kgo_w;
+        xnn_pack_qs8_conv_kgo_w;
     pqs8_qc8w_gemm_config.pack_deconv_goki =
-        (xnn_pack_deconv_goki_w_fn)xnn_pack_qs8_deconv_goki_w;
+        xnn_pack_qs8_deconv_goki_w;
     pqs8_qc8w_gemm_config.mr = mr;
     pqs8_qc8w_gemm_config.mr_packed = mr;
     pqs8_qc8w_gemm_config.nr = nr;
@@ -717,7 +721,7 @@ static void init_pqs8_qc8w_gemm_config(void) {
     const size_t nr =
         xnn_pqs8_qc8w_gemm_minmax_ukernel_32x32c4__neonsme_get_nr();
     pqs8_qc8w_gemm_config.arch = xnn_arch_arm_sme;
-    pqs8_qc8w_gemm_config.minmax.gemm[XNN_MR_TO_INDEX(mr)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_pqs8_qc8w_gemm_minmax_ukernel_32x32c4__neonsme);
+    pqs8_qc8w_gemm_config.minmax.qp8gemm[XNN_MR_TO_INDEX(mr)] = XNN_INIT_HMP_QP8GEMM_UKERNEL(xnn_pqs8_qc8w_gemm_minmax_ukernel_32x32c4__neonsme);
     pqs8_qc8w_gemm_config.minmax.igemm[XNN_MR_TO_INDEX(mr)] =
         xnn_init_hmp_packed_igemm_ukernel(
             (xnn_packed_lhs_igemm_ukernel_fn)
@@ -729,11 +733,11 @@ static void init_pqs8_qc8w_gemm_config(void) {
     pqs8_qc8w_gemm_config.packed_stride_weights_and_biases =
         xnn_packed_stride_kai_qs8_qc8w_weights_and_biases_sme;
     pqs8_qc8w_gemm_config.pack_igemm_goki =
-        (xnn_pack_conv_goki_w_fn)xnn_pack_kai_qs8_conv_goki_w_sme;
+        xnn_pack_kai_qs8_conv_goki_w_sme;
     pqs8_qc8w_gemm_config.pack_igemm_kgo =
-        (xnn_pack_conv_kgo_w_fn)xnn_pack_qs8_conv_kgo_w;
+        xnn_pack_qs8_conv_kgo_w;
     pqs8_qc8w_gemm_config.pack_deconv_goki =
-        (xnn_pack_deconv_goki_w_fn)xnn_pack_qs8_deconv_goki_w;
+        xnn_pack_qs8_deconv_goki_w;
     pqs8_qc8w_gemm_config.mr = mr;
     pqs8_qc8w_gemm_config.mr_packed = mr;
     pqs8_qc8w_gemm_config.nr = nr;
@@ -769,8 +773,8 @@ static void init_pqs8_qc4w_gemm_config(void) {
       return;
     }
     pqs8_qc4w_gemm_config.arch = xnn_arch_arm_sme2;
-    pqs8_qc4w_gemm_config.minmax.gemm[XNN_MR_TO_INDEX(mr)] =
-        XNN_INIT_HMP_GEMM_UKERNEL(
+    pqs8_qc4w_gemm_config.minmax.qp8gemm[XNN_MR_TO_INDEX(mr)] =
+        XNN_INIT_HMP_QP8GEMM_UKERNEL(
             xnn_pqs8_qc4w_gemm_minmax_fp32_ukernel_32x32c4__neonsme2);
     pqs8_qc4w_gemm_config.init.qs8_qc8w =
         xnn_init_qs8_qc8w_conv_minmax_fp32_scalar_params;
@@ -813,8 +817,8 @@ static void init_f32_gemm_config_impl(struct xnn_gemm_config* f32_gemm_config, b
             f32_gemm_config->minmax.gemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_f32_gemm_minmax_ukernel_1x8__asm_aarch32_neon_cortex_a53_prfm);
             f32_gemm_config->minmax.gemm[XNN_MR_TO_INDEX(4)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_f32_gemm_minmax_ukernel_4x8__asm_aarch32_neon_cortex_a7);
             f32_gemm_config->init.f32 = xnn_init_f32_minmax_scalar_params;
-            f32_gemm_config->pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_x32_packw_gemm_gio_ukernel_x8__neon_u2;
-            f32_gemm_config->pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_x32_packw_gemm_goi_ukernel_x8__neon_ld4lane_u4_prfm;
+            f32_gemm_config->pack_gemm_gio = xnn_x32_packw_gemm_gio_ukernel_x8__neon_u2;
+            f32_gemm_config->pack_gemm_goi = xnn_x32_packw_gemm_goi_ukernel_x8__neon_ld4lane_u4_prfm;
             f32_gemm_config->mr = 4;
             f32_gemm_config->nr = 8;
             break;
@@ -822,8 +826,8 @@ static void init_f32_gemm_config_impl(struct xnn_gemm_config* f32_gemm_config, b
             f32_gemm_config->minmax.gemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_f32_gemm_minmax_ukernel_1x8__asm_aarch32_neon_cortex_a53_prfm);
             f32_gemm_config->minmax.gemm[XNN_MR_TO_INDEX(4)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_f32_gemm_minmax_ukernel_4x8__asm_aarch32_neon_cortex_a53_prfm);
             f32_gemm_config->init.f32 = xnn_init_f32_minmax_scalar_params;
-            f32_gemm_config->pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_x32_packw_gemm_gio_ukernel_x8__neon_u2;
-            f32_gemm_config->pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_x32_packw_gemm_goi_ukernel_x8__neon_ld4lane_u4_prfm;
+            f32_gemm_config->pack_gemm_gio = xnn_x32_packw_gemm_gio_ukernel_x8__neon_u2;
+            f32_gemm_config->pack_gemm_goi = xnn_x32_packw_gemm_goi_ukernel_x8__neon_ld4lane_u4_prfm;
             f32_gemm_config->mr = 4;
             f32_gemm_config->nr = 8;
             break;
@@ -831,8 +835,8 @@ static void init_f32_gemm_config_impl(struct xnn_gemm_config* f32_gemm_config, b
             f32_gemm_config->minmax.gemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_f32_gemm_minmax_ukernel_1x8__asm_aarch32_neon_cortex_a53);
             f32_gemm_config->minmax.gemm[XNN_MR_TO_INDEX(4)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_f32_gemm_minmax_ukernel_4x8__asm_aarch32_neon_cortex_a53);
             f32_gemm_config->init.f32 = xnn_init_f32_minmax_scalar_params;
-            f32_gemm_config->pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_x32_packw_gemm_gio_ukernel_x8__neon_u2;
-            f32_gemm_config->pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_x32_packw_gemm_goi_ukernel_x8__neon_ld4lane_u4_prfm;
+            f32_gemm_config->pack_gemm_gio = xnn_x32_packw_gemm_gio_ukernel_x8__neon_u2;
+            f32_gemm_config->pack_gemm_goi = xnn_x32_packw_gemm_goi_ukernel_x8__neon_ld4lane_u4_prfm;
             f32_gemm_config->mr = 4;
             f32_gemm_config->nr = 8;
             break;
@@ -842,8 +846,8 @@ static void init_f32_gemm_config_impl(struct xnn_gemm_config* f32_gemm_config, b
             f32_gemm_config->minmax.gemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_f32_gemm_minmax_ukernel_1x8__asm_aarch32_neon_cortex_a53);
             f32_gemm_config->minmax.gemm[XNN_MR_TO_INDEX(4)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_f32_gemm_minmax_ukernel_4x8__asm_aarch32_neon_cortex_a55);
             f32_gemm_config->init.f32 = xnn_init_f32_minmax_scalar_params;
-            f32_gemm_config->pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_x32_packw_gemm_gio_ukernel_x8__neon_u2;
-            f32_gemm_config->pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_x32_packw_gemm_goi_ukernel_x8__neon_ld4lane_u4_prfm;
+            f32_gemm_config->pack_gemm_gio = xnn_x32_packw_gemm_gio_ukernel_x8__neon_u2;
+            f32_gemm_config->pack_gemm_goi = xnn_x32_packw_gemm_goi_ukernel_x8__neon_ld4lane_u4_prfm;
             f32_gemm_config->mr = 4;
             f32_gemm_config->nr = 8;
             break;
@@ -854,8 +858,8 @@ static void init_f32_gemm_config_impl(struct xnn_gemm_config* f32_gemm_config, b
             f32_gemm_config->minmax.gemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_f32_gemm_minmax_ukernel_1x8__asm_aarch32_neon_cortex_a53_prfm);
             f32_gemm_config->minmax.gemm[XNN_MR_TO_INDEX(4)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_f32_gemm_minmax_ukernel_4x8__asm_aarch32_neon_cortex_a75_prfm);
             f32_gemm_config->init.f32 = xnn_init_f32_minmax_scalar_params;
-            f32_gemm_config->pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_x32_packw_gemm_gio_ukernel_x8__neon_u2;
-            f32_gemm_config->pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_x32_packw_gemm_goi_ukernel_x8__neon_ld4lane_u4_prfm;
+            f32_gemm_config->pack_gemm_gio = xnn_x32_packw_gemm_gio_ukernel_x8__neon_u2;
+            f32_gemm_config->pack_gemm_goi = xnn_x32_packw_gemm_goi_ukernel_x8__neon_ld4lane_u4_prfm;
             f32_gemm_config->mr = 4;
             f32_gemm_config->nr = 8;
             break;
@@ -864,8 +868,8 @@ static void init_f32_gemm_config_impl(struct xnn_gemm_config* f32_gemm_config, b
             f32_gemm_config->minmax.gemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_f32_gemm_minmax_ukernel_1x8__asm_aarch32_neon_cortex_a53);
             f32_gemm_config->minmax.gemm[XNN_MR_TO_INDEX(4)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_f32_gemm_minmax_ukernel_4x8__asm_aarch32_neon_cortex_a75);
             f32_gemm_config->init.f32 = xnn_init_f32_minmax_scalar_params;
-            f32_gemm_config->pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_x32_packw_gemm_gio_ukernel_x8__neon_u2;
-            f32_gemm_config->pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_x32_packw_gemm_goi_ukernel_x8__neon_ld4lane_u4_prfm;
+            f32_gemm_config->pack_gemm_gio = xnn_x32_packw_gemm_gio_ukernel_x8__neon_u2;
+            f32_gemm_config->pack_gemm_goi = xnn_x32_packw_gemm_goi_ukernel_x8__neon_ld4lane_u4_prfm;
             f32_gemm_config->mr = 4;
             f32_gemm_config->nr = 8;
             break;
@@ -905,8 +909,8 @@ static void init_f32_gemm_config_impl(struct xnn_gemm_config* f32_gemm_config, b
         f32_gemm_config->minmax.gemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_f32_gemm_minmax_ukernel_1x8__neon_lane_ld64);
         f32_gemm_config->minmax.gemm[XNN_MR_TO_INDEX(4)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_f32_gemm_minmax_ukernel_4x8__neon_lane_ld128);
         f32_gemm_config->init.f32 = xnn_init_f32_minmax_scalar_params;
-        f32_gemm_config->pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_x32_packw_gemm_gio_ukernel_x8__neon_u2;
-        f32_gemm_config->pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_x32_packw_gemm_goi_ukernel_x8__neon_ld4lane_u4_prfm;
+        f32_gemm_config->pack_gemm_gio = xnn_x32_packw_gemm_gio_ukernel_x8__neon_u2;
+        f32_gemm_config->pack_gemm_goi = xnn_x32_packw_gemm_goi_ukernel_x8__neon_ld4lane_u4_prfm;
         f32_gemm_config->mr = 4;
         f32_gemm_config->nr = 8;
       #endif  // XNN_ENABLE_ASSEMBLY
@@ -916,8 +920,8 @@ static void init_f32_gemm_config_impl(struct xnn_gemm_config* f32_gemm_config, b
       f32_gemm_config->minmax.gemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_f32_gemm_minmax_ukernel_1x4__scalar);
       f32_gemm_config->minmax.gemm[XNN_MR_TO_INDEX(4)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_f32_gemm_minmax_ukernel_4x4__scalar);
       f32_gemm_config->init.f32 = xnn_init_f32_minmax_scalar_params;
-      f32_gemm_config->pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_x32_packw_gemm_gio_ukernel_x4__scalar;
-      f32_gemm_config->pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_x32_packw_gemm_goi_ukernel_x4__scalar_float_u4;
+      f32_gemm_config->pack_gemm_gio = xnn_x32_packw_gemm_gio_ukernel_x4__scalar;
+      f32_gemm_config->pack_gemm_goi = xnn_x32_packw_gemm_goi_ukernel_x4__scalar_float_u4;
       f32_gemm_config->mr = 4;
       f32_gemm_config->nr = 4;
     }
@@ -930,8 +934,8 @@ static void init_f32_gemm_config_impl(struct xnn_gemm_config* f32_gemm_config, b
             f32_gemm_config->minmax.gemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_f32_gemm_minmax_ukernel_1x8__asm_aarch64_neonfma_cortex_a75_prfm);
             f32_gemm_config->minmax.gemm[XNN_MR_TO_INDEX(4)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_f32_gemm_minmax_ukernel_4x8__asm_aarch64_neonfma_cortex_a75_prfm);
             f32_gemm_config->init.f32 = xnn_init_f32_minmax_scalar_params;
-            f32_gemm_config->pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_x32_packw_gemm_gio_ukernel_x8__neon_u2;
-            f32_gemm_config->pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_x32_packw_gemm_goi_ukernel_x8__neon_ld4lane_u4_prfm;
+            f32_gemm_config->pack_gemm_gio = xnn_x32_packw_gemm_gio_ukernel_x8__neon_u2;
+            f32_gemm_config->pack_gemm_goi = xnn_x32_packw_gemm_goi_ukernel_x8__neon_ld4lane_u4_prfm;
             f32_gemm_config->mr = 4;
             f32_gemm_config->nr = 8;
             break;
@@ -945,8 +949,8 @@ static void init_f32_gemm_config_impl(struct xnn_gemm_config* f32_gemm_config, b
             f32_gemm_config->minmax.gemm[XNN_MR_TO_INDEX(4)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_f32_gemm_minmax_ukernel_4x8__asm_aarch64_neonfma_cortex_a75_prfm);
             f32_gemm_config->minmax.gemm[XNN_MR_TO_INDEX(6)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_f32_gemm_minmax_ukernel_6x8__asm_aarch64_neonfma_cortex_a75_prfm);
             f32_gemm_config->init.f32 = xnn_init_f32_minmax_scalar_params;
-            f32_gemm_config->pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_x32_packw_gemm_gio_ukernel_x8__neon_u2;
-            f32_gemm_config->pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_x32_packw_gemm_goi_ukernel_x8__neon_ld4lane_u4_prfm;
+            f32_gemm_config->pack_gemm_gio = xnn_x32_packw_gemm_gio_ukernel_x8__neon_u2;
+            f32_gemm_config->pack_gemm_goi = xnn_x32_packw_gemm_goi_ukernel_x8__neon_ld4lane_u4_prfm;
             f32_gemm_config->mr = 6;
             f32_gemm_config->nr = 8;
             break;
@@ -956,8 +960,8 @@ static void init_f32_gemm_config_impl(struct xnn_gemm_config* f32_gemm_config, b
             f32_gemm_config->minmax.gemm[XNN_MR_TO_INDEX(4)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_f32_gemm_minmax_ukernel_4x8s4__neonfma);
             f32_gemm_config->minmax.gemm[XNN_MR_TO_INDEX(6)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_f32_gemm_minmax_ukernel_6x8s4__neonfma);
             f32_gemm_config->init.f32 = xnn_init_f32_minmax_scalar_params;
-            f32_gemm_config->pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_pack_f32_gemm_gio_w;
-            f32_gemm_config->pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_x32_packw_gemm_goi_ukernel_x8s4__neon_ld4lane_u4_prfm;
+            f32_gemm_config->pack_gemm_gio = xnn_pack_f32_gemm_gio_w;
+            f32_gemm_config->pack_gemm_goi = xnn_x32_packw_gemm_goi_ukernel_x8s4__neon_ld4lane_u4_prfm;
             f32_gemm_config->mr = 6;
             f32_gemm_config->nr = 8;
             f32_gemm_config->log2_sr = 2;
@@ -967,8 +971,8 @@ static void init_f32_gemm_config_impl(struct xnn_gemm_config* f32_gemm_config, b
             f32_gemm_config->minmax.gemm[XNN_MR_TO_INDEX(4)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_f32_gemm_minmax_ukernel_4x8__asm_aarch64_neonfma_cortex_a53_prfm);
             f32_gemm_config->minmax.gemm[XNN_MR_TO_INDEX(6)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_f32_gemm_minmax_ukernel_6x8__asm_aarch64_neonfma_cortex_a53_prfm);
             f32_gemm_config->init.f32 = xnn_init_f32_minmax_scalar_params;
-            f32_gemm_config->pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_x32_packw_gemm_gio_ukernel_x8__neon_u2;
-            f32_gemm_config->pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_x32_packw_gemm_goi_ukernel_x8__neon_ld4lane_u4_prfm;
+            f32_gemm_config->pack_gemm_gio = xnn_x32_packw_gemm_gio_ukernel_x8__neon_u2;
+            f32_gemm_config->pack_gemm_goi = xnn_x32_packw_gemm_goi_ukernel_x8__neon_ld4lane_u4_prfm;
             f32_gemm_config->mr = 6;
             f32_gemm_config->nr = 8;
             break;
@@ -977,8 +981,8 @@ static void init_f32_gemm_config_impl(struct xnn_gemm_config* f32_gemm_config, b
             f32_gemm_config->minmax.gemm[XNN_MR_TO_INDEX(4)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_f32_gemm_minmax_ukernel_4x8__asm_aarch64_neonfma_cortex_a53);
             f32_gemm_config->minmax.gemm[XNN_MR_TO_INDEX(6)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_f32_gemm_minmax_ukernel_6x8__asm_aarch64_neonfma_cortex_a53);
             f32_gemm_config->init.f32 = xnn_init_f32_minmax_scalar_params;
-            f32_gemm_config->pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_x32_packw_gemm_gio_ukernel_x8__neon_u2;
-            f32_gemm_config->pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_x32_packw_gemm_goi_ukernel_x8__neon_ld4lane_u4_prfm;
+            f32_gemm_config->pack_gemm_gio = xnn_x32_packw_gemm_gio_ukernel_x8__neon_u2;
+            f32_gemm_config->pack_gemm_goi = xnn_x32_packw_gemm_goi_ukernel_x8__neon_ld4lane_u4_prfm;
             f32_gemm_config->mr = 6;
             f32_gemm_config->nr = 8;
             break;
@@ -989,8 +993,8 @@ static void init_f32_gemm_config_impl(struct xnn_gemm_config* f32_gemm_config, b
             f32_gemm_config->minmax.gemm[XNN_MR_TO_INDEX(4)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_f32_gemm_minmax_ukernel_4x8__asm_aarch64_neonfma_cortex_a55);
             f32_gemm_config->minmax.gemm[XNN_MR_TO_INDEX(6)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_f32_gemm_minmax_ukernel_6x8__asm_aarch64_neonfma_cortex_a55);
             f32_gemm_config->init.f32 = xnn_init_f32_minmax_scalar_params;
-            f32_gemm_config->pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_x32_packw_gemm_gio_ukernel_x8__neon_u2;
-            f32_gemm_config->pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_x32_packw_gemm_goi_ukernel_x8__neon_ld4lane_u4_prfm;
+            f32_gemm_config->pack_gemm_gio = xnn_x32_packw_gemm_gio_ukernel_x8__neon_u2;
+            f32_gemm_config->pack_gemm_goi = xnn_x32_packw_gemm_goi_ukernel_x8__neon_ld4lane_u4_prfm;
             f32_gemm_config->mr = 6;
             f32_gemm_config->nr = 8;
             break;
@@ -998,8 +1002,8 @@ static void init_f32_gemm_config_impl(struct xnn_gemm_config* f32_gemm_config, b
             f32_gemm_config->minmax.gemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_f32_gemm_minmax_ukernel_1x8__asm_aarch64_neonfma_cortex_a75_prfm);
             f32_gemm_config->minmax.gemm[XNN_MR_TO_INDEX(6)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_f32_gemm_minmax_ukernel_6x8__asm_aarch64_neonfma_cortex_a73);
             f32_gemm_config->init.f32 = xnn_init_f32_minmax_scalar_params;
-            f32_gemm_config->pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_x32_packw_gemm_gio_ukernel_x8__neon_u2;
-            f32_gemm_config->pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_x32_packw_gemm_goi_ukernel_x8__neon_ld4lane_u4_prfm;
+            f32_gemm_config->pack_gemm_gio = xnn_x32_packw_gemm_gio_ukernel_x8__neon_u2;
+            f32_gemm_config->pack_gemm_goi = xnn_x32_packw_gemm_goi_ukernel_x8__neon_ld4lane_u4_prfm;
             f32_gemm_config->mr = 6;
             f32_gemm_config->nr = 8;
             break;
@@ -1008,8 +1012,8 @@ static void init_f32_gemm_config_impl(struct xnn_gemm_config* f32_gemm_config, b
             f32_gemm_config->minmax.gemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_f32_gemm_minmax_ukernel_1x8__asm_aarch64_neonfma_cortex_a75);
             f32_gemm_config->minmax.gemm[XNN_MR_TO_INDEX(4)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_f32_gemm_minmax_ukernel_4x8__asm_aarch64_neonfma_cortex_a75);
             f32_gemm_config->init.f32 = xnn_init_f32_minmax_scalar_params;
-            f32_gemm_config->pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_x32_packw_gemm_gio_ukernel_x8__neon_u2;
-            f32_gemm_config->pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_x32_packw_gemm_goi_ukernel_x8__neon_ld4lane_u4_prfm;
+            f32_gemm_config->pack_gemm_gio = xnn_x32_packw_gemm_gio_ukernel_x8__neon_u2;
+            f32_gemm_config->pack_gemm_goi = xnn_x32_packw_gemm_goi_ukernel_x8__neon_ld4lane_u4_prfm;
             f32_gemm_config->mr = 4;
             f32_gemm_config->nr = 8;
             break;
@@ -1019,8 +1023,8 @@ static void init_f32_gemm_config_impl(struct xnn_gemm_config* f32_gemm_config, b
             f32_gemm_config->minmax.gemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_f32_gemm_minmax_ukernel_1x8__asm_aarch64_neonfma_ld128_2);
             f32_gemm_config->minmax.gemm[XNN_MR_TO_INDEX(8)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_f32_gemm_minmax_ukernel_8x8__asm_aarch64_neonfma_ld128_2);
             f32_gemm_config->init.f32 = xnn_init_f32_minmax_scalar_params;
-            f32_gemm_config->pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_x32_packw_gemm_gio_ukernel_x8__neon_u2;
-            f32_gemm_config->pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_x32_packw_gemm_goi_ukernel_x8__neon_ld4lane_u4_prfm;
+            f32_gemm_config->pack_gemm_gio = xnn_x32_packw_gemm_gio_ukernel_x8__neon_u2;
+            f32_gemm_config->pack_gemm_goi = xnn_x32_packw_gemm_goi_ukernel_x8__neon_ld4lane_u4_prfm;
             f32_gemm_config->mr = 8;
             f32_gemm_config->nr = 8;
             break;
@@ -1029,8 +1033,8 @@ static void init_f32_gemm_config_impl(struct xnn_gemm_config* f32_gemm_config, b
             f32_gemm_config->minmax.gemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_f32_gemm_minmax_ukernel_1x16__aarch64_neonfma_lane_ld128);
             f32_gemm_config->minmax.gemm[XNN_MR_TO_INDEX(4)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_f32_gemm_minmax_ukernel_4x16__aarch64_neonfma_lane_ld128);
             f32_gemm_config->init.f32 = xnn_init_f32_minmax_scalar_params;
-            f32_gemm_config->pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_x32_packw_gemm_gio_ukernel_x16__neon_u2;
-            f32_gemm_config->pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_x32_packw_gemm_goi_ukernel_x16__neon_ld4lane_u4_prfm;
+            f32_gemm_config->pack_gemm_gio = xnn_x32_packw_gemm_gio_ukernel_x16__neon_u2;
+            f32_gemm_config->pack_gemm_goi = xnn_x32_packw_gemm_goi_ukernel_x16__neon_ld4lane_u4_prfm;
             f32_gemm_config->mr = 4;
             f32_gemm_config->nr = 16;
             break;
@@ -1047,8 +1051,8 @@ static void init_f32_gemm_config_impl(struct xnn_gemm_config* f32_gemm_config, b
             f32_gemm_config->minmax.gemm[XNN_MR_TO_INDEX(4)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_f32_gemm_minmax_ukernel_4x8__asm_aarch64_neonfma_ld128_2);
             f32_gemm_config->minmax.gemm[XNN_MR_TO_INDEX(7)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_f32_gemm_minmax_ukernel_7x8__asm_aarch64_neonfma_ld128_2);
             f32_gemm_config->init.f32 = xnn_init_f32_minmax_scalar_params;
-            f32_gemm_config->pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_x32_packw_gemm_gio_ukernel_x8__neon_u2;
-            f32_gemm_config->pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_x32_packw_gemm_goi_ukernel_x8__neon_ld4lane_u4_prfm;
+            f32_gemm_config->pack_gemm_gio = xnn_x32_packw_gemm_gio_ukernel_x8__neon_u2;
+            f32_gemm_config->pack_gemm_goi = xnn_x32_packw_gemm_goi_ukernel_x8__neon_ld4lane_u4_prfm;
             f32_gemm_config->mr = 7;
             f32_gemm_config->nr = 8;
             break;
@@ -1102,16 +1106,16 @@ static void init_f32_gemm_config_impl(struct xnn_gemm_config* f32_gemm_config, b
         f32_gemm_config->minmax.gemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_f32_gemm_minmax_ukernel_1x8__asm_aarch64_neonfma_ld128_acc4);
         f32_gemm_config->minmax.gemm[XNN_MR_TO_INDEX(6)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_f32_gemm_minmax_ukernel_6x8__asm_aarch64_neonfma_ld128);
         f32_gemm_config->init.f32 = xnn_init_f32_minmax_scalar_params;
-        f32_gemm_config->pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_x32_packw_gemm_gio_ukernel_x8__neon_u2;
-        f32_gemm_config->pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_x32_packw_gemm_goi_ukernel_x8__neon_ld4lane_u4_prfm;
+        f32_gemm_config->pack_gemm_gio = xnn_x32_packw_gemm_gio_ukernel_x8__neon_u2;
+        f32_gemm_config->pack_gemm_goi = xnn_x32_packw_gemm_goi_ukernel_x8__neon_ld4lane_u4_prfm;
         f32_gemm_config->mr = 6;
         f32_gemm_config->nr = 8;
       #else  // !XNN_ENABLE_ASSEMBLY
         f32_gemm_config->minmax.gemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_f32_gemm_minmax_ukernel_1x8__aarch64_neonfma_lane_ld128);
         f32_gemm_config->minmax.gemm[XNN_MR_TO_INDEX(6)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_f32_gemm_minmax_ukernel_6x8__aarch64_neonfma_lane_ld128);
         f32_gemm_config->init.f32 = xnn_init_f32_minmax_scalar_params;
-        f32_gemm_config->pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_x32_packw_gemm_gio_ukernel_x8__neon_u2;
-        f32_gemm_config->pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_x32_packw_gemm_goi_ukernel_x8__neon_ld4lane_u4_prfm;
+        f32_gemm_config->pack_gemm_gio = xnn_x32_packw_gemm_gio_ukernel_x8__neon_u2;
+        f32_gemm_config->pack_gemm_goi = xnn_x32_packw_gemm_goi_ukernel_x8__neon_ld4lane_u4_prfm;
         f32_gemm_config->mr = 6;
         f32_gemm_config->nr = 8;
        #endif  // XNN_ENABLE_ASSEMBLY
@@ -1126,8 +1130,8 @@ static void init_f32_gemm_config_impl(struct xnn_gemm_config* f32_gemm_config, b
         f32_gemm_config->minmax.gemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_f32_gemm_minmax_ukernel_1x32c2__asm_amd64_avx512f_broadcast);
         f32_gemm_config->minmax.gemm[XNN_MR_TO_INDEX(5)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_f32_gemm_minmax_ukernel_5x32c2__asm_amd64_avx512f_broadcast);
         f32_gemm_config->init.f32 = xnn_init_f32_minmax_scalar_params;
-        f32_gemm_config->pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_pack_f32_gemm_gio_w;
-        f32_gemm_config->pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_x32_packw_gemm_goi_ukernel_x32c2__avx512f_u4_prfm;
+        f32_gemm_config->pack_gemm_gio = xnn_pack_f32_gemm_gio_w;
+        f32_gemm_config->pack_gemm_goi = xnn_x32_packw_gemm_goi_ukernel_x32c2__avx512f_u4_prfm;
         f32_gemm_config->mr = 5;
         f32_gemm_config->nr = 32;
         f32_gemm_config->log2_kr = 1;
@@ -1139,8 +1143,8 @@ static void init_f32_gemm_config_impl(struct xnn_gemm_config* f32_gemm_config, b
         f32_gemm_config->minmax.gemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_f32_gemm_minmax_ukernel_1x32__avx512f_broadcast);
         f32_gemm_config->minmax.gemm[XNN_MR_TO_INDEX(7)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_f32_gemm_minmax_ukernel_7x32__avx512f_broadcast);
         f32_gemm_config->init.f32 = xnn_init_f32_minmax_scalar_params;
-        f32_gemm_config->pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_x32_packw_gemm_gio_ukernel_x32__scalar;
-        f32_gemm_config->pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_x32_packw_gemm_goi_ukernel_x32__avx512f_u4_prfm;
+        f32_gemm_config->pack_gemm_gio = xnn_x32_packw_gemm_gio_ukernel_x32__scalar;
+        f32_gemm_config->pack_gemm_goi = xnn_x32_packw_gemm_goi_ukernel_x32__avx512f_u4_prfm;
         f32_gemm_config->mr = 7;
         f32_gemm_config->nr = 32;
       } else
@@ -1154,8 +1158,8 @@ static void init_f32_gemm_config_impl(struct xnn_gemm_config* f32_gemm_config, b
               f32_gemm_config->minmax.gemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_f32_gemm_minmax_ukernel_1x16s4__fma3_broadcast);
               f32_gemm_config->minmax.gemm[XNN_MR_TO_INDEX(4)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_f32_gemm_minmax_ukernel_4x16s4__fma3_broadcast);
               f32_gemm_config->init.f32 = xnn_init_f32_minmax_scalar_params;
-              f32_gemm_config->pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_pack_f32_gemm_gio_w;
-              f32_gemm_config->pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_x32_packw_gemm_goi_ukernel_x16s4__avx_u4;
+              f32_gemm_config->pack_gemm_gio = xnn_pack_f32_gemm_gio_w;
+              f32_gemm_config->pack_gemm_goi = xnn_x32_packw_gemm_goi_ukernel_x16s4__avx_u4;
               f32_gemm_config->mr = 4;
               f32_gemm_config->nr = 16;
               f32_gemm_config->log2_sr = 2;
@@ -1167,8 +1171,8 @@ static void init_f32_gemm_config_impl(struct xnn_gemm_config* f32_gemm_config, b
               f32_gemm_config->minmax.gemm[XNN_MR_TO_INDEX(2)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_f32_gemm_minmax_ukernel_2x16__asm_amd64_fma3_broadcast);
               f32_gemm_config->minmax.gemm[XNN_MR_TO_INDEX(6)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_f32_gemm_minmax_ukernel_6x16__asm_amd64_fma3_broadcast);
               f32_gemm_config->init.f32 = xnn_init_f32_minmax_scalar_params;
-              f32_gemm_config->pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_x32_packw_gemm_gio_ukernel_x16__scalar;
-              f32_gemm_config->pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_x32_packw_gemm_goi_ukernel_x16__avx_u4;
+              f32_gemm_config->pack_gemm_gio = xnn_x32_packw_gemm_gio_ukernel_x16__scalar;
+              f32_gemm_config->pack_gemm_goi = xnn_x32_packw_gemm_goi_ukernel_x16__avx_u4;
               f32_gemm_config->mr = 6;
               f32_gemm_config->nr = 16;
             #elif XNN_ENABLE_FMA3 && XNN_ENABLE_AVX
@@ -1176,8 +1180,8 @@ static void init_f32_gemm_config_impl(struct xnn_gemm_config* f32_gemm_config, b
               f32_gemm_config->minmax.gemm[XNN_MR_TO_INDEX(2)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_f32_gemm_minmax_ukernel_2x16__fma3_broadcast);
               f32_gemm_config->minmax.gemm[XNN_MR_TO_INDEX(5)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_f32_gemm_minmax_ukernel_5x16__fma3_broadcast);
               f32_gemm_config->init.f32 = xnn_init_f32_minmax_scalar_params;
-              f32_gemm_config->pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_x32_packw_gemm_gio_ukernel_x16__scalar;
-              f32_gemm_config->pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_x32_packw_gemm_goi_ukernel_x16__avx_u4;
+              f32_gemm_config->pack_gemm_gio = xnn_x32_packw_gemm_gio_ukernel_x16__scalar;
+              f32_gemm_config->pack_gemm_goi = xnn_x32_packw_gemm_goi_ukernel_x16__avx_u4;
               f32_gemm_config->mr = 5;
               f32_gemm_config->nr = 16;
             #endif
@@ -1190,8 +1194,8 @@ static void init_f32_gemm_config_impl(struct xnn_gemm_config* f32_gemm_config, b
         f32_gemm_config->minmax.gemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_f32_gemm_minmax_ukernel_1x16__avx_broadcast);
         f32_gemm_config->minmax.gemm[XNN_MR_TO_INDEX(5)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_f32_gemm_minmax_ukernel_5x16__avx_broadcast);
         f32_gemm_config->init.f32 = xnn_init_f32_minmax_scalar_params;
-        f32_gemm_config->pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_x32_packw_gemm_gio_ukernel_x16__scalar;
-        f32_gemm_config->pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_x32_packw_gemm_goi_ukernel_x16__avx_u4;
+        f32_gemm_config->pack_gemm_gio = xnn_x32_packw_gemm_gio_ukernel_x16__scalar;
+        f32_gemm_config->pack_gemm_goi = xnn_x32_packw_gemm_goi_ukernel_x16__avx_u4;
         f32_gemm_config->mr = 5;
         f32_gemm_config->nr = 16;
       } else
@@ -1201,8 +1205,8 @@ static void init_f32_gemm_config_impl(struct xnn_gemm_config* f32_gemm_config, b
         f32_gemm_config->minmax.gemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_f32_gemm_minmax_ukernel_1x8__sse_load1);
         f32_gemm_config->minmax.gemm[XNN_MR_TO_INDEX(4)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_f32_gemm_minmax_ukernel_4x8__sse_load1);
         f32_gemm_config->init.f32 = xnn_init_f32_minmax_scalar_params;
-        f32_gemm_config->pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_pack_f32_gemm_gio_w;
-        f32_gemm_config->pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_x32_packw_gemm_goi_ukernel_x8__sse2_u4;
+        f32_gemm_config->pack_gemm_gio = xnn_pack_f32_gemm_gio_w;
+        f32_gemm_config->pack_gemm_goi = xnn_x32_packw_gemm_goi_ukernel_x8__sse2_u4;
         f32_gemm_config->mr = 4;
         f32_gemm_config->nr = 8;
       }
@@ -1220,7 +1224,7 @@ static void init_f32_gemm_config_impl(struct xnn_gemm_config* f32_gemm_config, b
           f32_gemm_config->minmax.gemm[XNN_MR_TO_INDEX(4)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_f32_gemm_minmax_ukernel_4x16__wasmrelaxedsimd_fma_loadsplat_u2);
           f32_gemm_config->mr = 4;
           f32_gemm_config->nr = 16;
-          f32_gemm_config->pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_x32_packw_gemm_goi_ukernel_x16__wasmsimd_u4;
+          f32_gemm_config->pack_gemm_goi = xnn_x32_packw_gemm_goi_ukernel_x16__wasmsimd_u4;
         #else
           f32_gemm_config->linear.gemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_f32_gemm_ukernel_1x8__wasmrelaxedsimd_fma_loadsplat);
           f32_gemm_config->linear.gemm[XNN_MR_TO_INDEX(4)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_f32_gemm_ukernel_4x8__wasmrelaxedsimd_fma_loadsplat);
@@ -1228,7 +1232,7 @@ static void init_f32_gemm_config_impl(struct xnn_gemm_config* f32_gemm_config, b
           f32_gemm_config->minmax.gemm[XNN_MR_TO_INDEX(4)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_f32_gemm_minmax_ukernel_4x8__wasmrelaxedsimd_fma_loadsplat);
           f32_gemm_config->mr = 4;
           f32_gemm_config->nr = 8;
-          f32_gemm_config->pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_x32_packw_gemm_goi_ukernel_x8__wasmsimd_u4;
+          f32_gemm_config->pack_gemm_goi = xnn_x32_packw_gemm_goi_ukernel_x8__wasmsimd_u4;
         #endif
       #else
         if (hardware_concurrency() > kCoreCountThresholdForAdaptiveAvxOptimization) {
@@ -1244,11 +1248,11 @@ static void init_f32_gemm_config_impl(struct xnn_gemm_config* f32_gemm_config, b
         }
         f32_gemm_config->mr = 4;
         f32_gemm_config->nr = 8;
-        f32_gemm_config->pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_x32_packw_gemm_goi_ukernel_x8__wasmsimd_u4;
+        f32_gemm_config->pack_gemm_goi = xnn_x32_packw_gemm_goi_ukernel_x8__wasmsimd_u4;
       #endif
 
       f32_gemm_config->init.f32 = xnn_init_f32_minmax_scalar_params;
-      f32_gemm_config->pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_pack_f32_gemm_gio_w;
+      f32_gemm_config->pack_gemm_gio = xnn_pack_f32_gemm_gio_w;
     } else {
       #if XNN_ARCH_WASMRELAXEDSIMD
         f32_gemm_config->linear.gemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_f32_gemm_ukernel_1x8__wasmrelaxedsimd_fma_splat);
@@ -1256,8 +1260,8 @@ static void init_f32_gemm_config_impl(struct xnn_gemm_config* f32_gemm_config, b
         f32_gemm_config->minmax.gemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_f32_gemm_minmax_ukernel_1x8__wasmrelaxedsimd_fma_splat);
         f32_gemm_config->minmax.gemm[XNN_MR_TO_INDEX(6)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_f32_gemm_minmax_ukernel_6x8__wasmrelaxedsimd_fma_splat);
         f32_gemm_config->init.f32 = xnn_init_f32_minmax_scalar_params;
-        f32_gemm_config->pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_pack_f32_gemm_gio_w;
-        f32_gemm_config->pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_x32_packw_gemm_goi_ukernel_x8__wasmsimd_u4;
+        f32_gemm_config->pack_gemm_gio = xnn_pack_f32_gemm_gio_w;
+        f32_gemm_config->pack_gemm_goi = xnn_x32_packw_gemm_goi_ukernel_x8__wasmsimd_u4;
         f32_gemm_config->mr = 6;
         f32_gemm_config->nr = 8;
       #else
@@ -1266,8 +1270,8 @@ static void init_f32_gemm_config_impl(struct xnn_gemm_config* f32_gemm_config, b
         f32_gemm_config->minmax.gemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_f32_gemm_minmax_ukernel_1x8__wasmsimd_arm_splat);
         f32_gemm_config->minmax.gemm[XNN_MR_TO_INDEX(5)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_f32_gemm_minmax_ukernel_5x8__wasmsimd_arm_splat);
         f32_gemm_config->init.f32 = xnn_init_f32_minmax_scalar_params;
-        f32_gemm_config->pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_pack_f32_gemm_gio_w;
-        f32_gemm_config->pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_x32_packw_gemm_goi_ukernel_x8__wasmsimd_u4;
+        f32_gemm_config->pack_gemm_gio = xnn_pack_f32_gemm_gio_w;
+        f32_gemm_config->pack_gemm_goi = xnn_x32_packw_gemm_goi_ukernel_x8__wasmsimd_u4;
         f32_gemm_config->mr = 5;
         f32_gemm_config->nr = 8;
       #endif
@@ -1280,8 +1284,8 @@ static void init_f32_gemm_config_impl(struct xnn_gemm_config* f32_gemm_config, b
       f32_gemm_config->minmax.gemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_f32_gemm_minmax_ukernel_1x4v__rvv);
       f32_gemm_config->minmax.gemm[XNN_MR_TO_INDEX(7)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_f32_gemm_minmax_ukernel_7x4v__rvv);
       f32_gemm_config->init.f32 = xnn_init_f32_minmax_scalar_params;
-      f32_gemm_config->pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_pack_f32_gemm_gio_w;
-      f32_gemm_config->pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_x32_packw_gemm_goi_ukernel_x4v__rvv_u8;
+      f32_gemm_config->pack_gemm_gio = xnn_pack_f32_gemm_gio_w;
+      f32_gemm_config->pack_gemm_goi = xnn_x32_packw_gemm_goi_ukernel_x4v__rvv_u8;
       f32_gemm_config->mr = 7;
       f32_gemm_config->nr = 4 * hardware_config->vlenb / sizeof(float);
     } else {
@@ -1290,8 +1294,8 @@ static void init_f32_gemm_config_impl(struct xnn_gemm_config* f32_gemm_config, b
       f32_gemm_config->minmax.gemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_f32_gemm_minmax_ukernel_1x4__scalar);
       f32_gemm_config->minmax.gemm[XNN_MR_TO_INDEX(4)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_f32_gemm_minmax_ukernel_4x4__scalar);
       f32_gemm_config->init.f32 = xnn_init_f32_minmax_scalar_params;
-      f32_gemm_config->pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_x32_packw_gemm_gio_ukernel_x4__scalar;
-      f32_gemm_config->pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_x32_packw_gemm_goi_ukernel_x4__scalar_float_u4;
+      f32_gemm_config->pack_gemm_gio = xnn_x32_packw_gemm_gio_ukernel_x4__scalar;
+      f32_gemm_config->pack_gemm_goi = xnn_x32_packw_gemm_goi_ukernel_x4__scalar_float_u4;
       f32_gemm_config->mr = 4;
       f32_gemm_config->nr = 4;
     }
@@ -1302,8 +1306,8 @@ static void init_f32_gemm_config_impl(struct xnn_gemm_config* f32_gemm_config, b
       f32_gemm_config->minmax.gemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_f32_gemm_minmax_ukernel_1x64__hvx_broadcast);
       f32_gemm_config->minmax.gemm[XNN_MR_TO_INDEX(7)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_f32_gemm_minmax_ukernel_7x64__hvx_broadcast);
       f32_gemm_config->init.f32 = xnn_init_f32_minmax_scalar_params;
-      f32_gemm_config->pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_x32_packw_gemm_gio_ukernel_x64__hvx_u2;
-      f32_gemm_config->pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_x32_packw_gemm_goi_ukernel_x64__hvx_u32;
+      f32_gemm_config->pack_gemm_gio = xnn_x32_packw_gemm_gio_ukernel_x64__hvx_u2;
+      f32_gemm_config->pack_gemm_goi = xnn_x32_packw_gemm_goi_ukernel_x64__hvx_u32;
       f32_gemm_config->mr = 7;
       f32_gemm_config->nr = 64;
     }
@@ -1313,8 +1317,8 @@ static void init_f32_gemm_config_impl(struct xnn_gemm_config* f32_gemm_config, b
     f32_gemm_config->minmax.gemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_f32_gemm_minmax_ukernel_1x4__scalar);
     f32_gemm_config->minmax.gemm[XNN_MR_TO_INDEX(4)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_f32_gemm_minmax_ukernel_4x4__scalar);
     f32_gemm_config->init.f32 = xnn_init_f32_minmax_scalar_params;
-    f32_gemm_config->pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_x32_packw_gemm_gio_ukernel_x4__scalar;
-    f32_gemm_config->pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_x32_packw_gemm_goi_ukernel_x4__scalar_float_u4;
+    f32_gemm_config->pack_gemm_gio = xnn_x32_packw_gemm_gio_ukernel_x4__scalar;
+    f32_gemm_config->pack_gemm_goi = xnn_x32_packw_gemm_goi_ukernel_x4__scalar_float_u4;
     f32_gemm_config->mr = 4;
     f32_gemm_config->nr = 4;
   #endif
@@ -1348,8 +1352,8 @@ static void init_f32_igemm_config(void) {
             f32_igemm_config.minmax.igemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_f32_igemm_minmax_ukernel_1x8__asm_aarch32_neon_cortex_a53_prfm);
             f32_igemm_config.minmax.igemm[XNN_MR_TO_INDEX(4)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_f32_igemm_minmax_ukernel_4x8__asm_aarch32_neon_cortex_a7);
             f32_igemm_config.init.f32 = xnn_init_f32_minmax_scalar_params;
-            f32_igemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_x32_packw_gemm_gio_ukernel_x8__neon_u2;
-            f32_igemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_x32_packw_gemm_goi_ukernel_x8__neon_ld4lane_u4_prfm;
+            f32_igemm_config.pack_gemm_gio = xnn_x32_packw_gemm_gio_ukernel_x8__neon_u2;
+            f32_igemm_config.pack_gemm_goi = xnn_x32_packw_gemm_goi_ukernel_x8__neon_ld4lane_u4_prfm;
             f32_igemm_config.mr = 4;
             f32_igemm_config.nr = 8;
             break;
@@ -1357,8 +1361,8 @@ static void init_f32_igemm_config(void) {
             f32_igemm_config.minmax.igemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_f32_igemm_minmax_ukernel_1x8__asm_aarch32_neon_cortex_a53_prfm);
             f32_igemm_config.minmax.igemm[XNN_MR_TO_INDEX(4)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_f32_igemm_minmax_ukernel_4x8__asm_aarch32_neon_cortex_a53_prfm);
             f32_igemm_config.init.f32 = xnn_init_f32_minmax_scalar_params;
-            f32_igemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_x32_packw_gemm_gio_ukernel_x8__neon_u2;
-            f32_igemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_x32_packw_gemm_goi_ukernel_x8__neon_ld4lane_u4_prfm;
+            f32_igemm_config.pack_gemm_gio = xnn_x32_packw_gemm_gio_ukernel_x8__neon_u2;
+            f32_igemm_config.pack_gemm_goi = xnn_x32_packw_gemm_goi_ukernel_x8__neon_ld4lane_u4_prfm;
             f32_igemm_config.mr = 4;
             f32_igemm_config.nr = 8;
             break;
@@ -1366,8 +1370,8 @@ static void init_f32_igemm_config(void) {
             f32_igemm_config.minmax.igemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_f32_igemm_minmax_ukernel_1x8__asm_aarch32_neon_cortex_a53);
             f32_igemm_config.minmax.igemm[XNN_MR_TO_INDEX(4)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_f32_igemm_minmax_ukernel_4x8__asm_aarch32_neon_cortex_a53);
             f32_igemm_config.init.f32 = xnn_init_f32_minmax_scalar_params;
-            f32_igemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_x32_packw_gemm_gio_ukernel_x8__neon_u2;
-            f32_igemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_x32_packw_gemm_goi_ukernel_x8__neon_ld4lane_u4_prfm;
+            f32_igemm_config.pack_gemm_gio = xnn_x32_packw_gemm_gio_ukernel_x8__neon_u2;
+            f32_igemm_config.pack_gemm_goi = xnn_x32_packw_gemm_goi_ukernel_x8__neon_ld4lane_u4_prfm;
             f32_igemm_config.mr = 4;
             f32_igemm_config.nr = 8;
             break;
@@ -1377,8 +1381,8 @@ static void init_f32_igemm_config(void) {
             f32_igemm_config.minmax.igemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_f32_igemm_minmax_ukernel_1x8__asm_aarch32_neon_cortex_a53);
             f32_igemm_config.minmax.igemm[XNN_MR_TO_INDEX(4)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_f32_igemm_minmax_ukernel_4x8__asm_aarch32_neon_cortex_a55);
             f32_igemm_config.init.f32 = xnn_init_f32_minmax_scalar_params;
-            f32_igemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_x32_packw_gemm_gio_ukernel_x8__neon_u2;
-            f32_igemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_x32_packw_gemm_goi_ukernel_x8__neon_ld4lane_u4_prfm;
+            f32_igemm_config.pack_gemm_gio = xnn_x32_packw_gemm_gio_ukernel_x8__neon_u2;
+            f32_igemm_config.pack_gemm_goi = xnn_x32_packw_gemm_goi_ukernel_x8__neon_ld4lane_u4_prfm;
             f32_igemm_config.mr = 4;
             f32_igemm_config.nr = 8;
             break;
@@ -1389,8 +1393,8 @@ static void init_f32_igemm_config(void) {
             f32_igemm_config.minmax.igemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_f32_igemm_minmax_ukernel_1x8__asm_aarch32_neon_cortex_a53_prfm);
             f32_igemm_config.minmax.igemm[XNN_MR_TO_INDEX(4)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_f32_igemm_minmax_ukernel_4x8__asm_aarch32_neon_cortex_a75_prfm);
             f32_igemm_config.init.f32 = xnn_init_f32_minmax_scalar_params;
-            f32_igemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_x32_packw_gemm_gio_ukernel_x8__neon_u2;
-            f32_igemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_x32_packw_gemm_goi_ukernel_x8__neon_ld4lane_u4_prfm;
+            f32_igemm_config.pack_gemm_gio = xnn_x32_packw_gemm_gio_ukernel_x8__neon_u2;
+            f32_igemm_config.pack_gemm_goi = xnn_x32_packw_gemm_goi_ukernel_x8__neon_ld4lane_u4_prfm;
             f32_igemm_config.mr = 4;
             f32_igemm_config.nr = 8;
             break;
@@ -1399,8 +1403,8 @@ static void init_f32_igemm_config(void) {
             f32_igemm_config.minmax.igemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_f32_igemm_minmax_ukernel_1x8__asm_aarch32_neon_cortex_a53);
             f32_igemm_config.minmax.igemm[XNN_MR_TO_INDEX(4)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_f32_igemm_minmax_ukernel_4x8__asm_aarch32_neon_cortex_a75);
             f32_igemm_config.init.f32 = xnn_init_f32_minmax_scalar_params;
-            f32_igemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_x32_packw_gemm_gio_ukernel_x8__neon_u2;
-            f32_igemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_x32_packw_gemm_goi_ukernel_x8__neon_ld4lane_u4_prfm;
+            f32_igemm_config.pack_gemm_gio = xnn_x32_packw_gemm_gio_ukernel_x8__neon_u2;
+            f32_igemm_config.pack_gemm_goi = xnn_x32_packw_gemm_goi_ukernel_x8__neon_ld4lane_u4_prfm;
             f32_igemm_config.mr = 4;
             f32_igemm_config.nr = 8;
             break;
@@ -1440,8 +1444,8 @@ static void init_f32_igemm_config(void) {
         f32_igemm_config.minmax.igemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_f32_igemm_minmax_ukernel_1x8__neon_lane_ld64);
         f32_igemm_config.minmax.igemm[XNN_MR_TO_INDEX(4)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_f32_igemm_minmax_ukernel_4x8__neon_lane_ld128);
         f32_igemm_config.init.f32 = xnn_init_f32_minmax_scalar_params;
-        f32_igemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_x32_packw_gemm_gio_ukernel_x8__neon_u2;
-        f32_igemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_x32_packw_gemm_goi_ukernel_x8__neon_ld4lane_u4_prfm;
+        f32_igemm_config.pack_gemm_gio = xnn_x32_packw_gemm_gio_ukernel_x8__neon_u2;
+        f32_igemm_config.pack_gemm_goi = xnn_x32_packw_gemm_goi_ukernel_x8__neon_ld4lane_u4_prfm;
         f32_igemm_config.mr = 4;
         f32_igemm_config.nr = 8;
       #endif  // XNN_ENABLE_ASSEMBLY
@@ -1451,8 +1455,8 @@ static void init_f32_igemm_config(void) {
       f32_igemm_config.minmax.igemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_f32_igemm_minmax_ukernel_1x4__scalar);
       f32_igemm_config.minmax.igemm[XNN_MR_TO_INDEX(4)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_f32_igemm_minmax_ukernel_4x4__scalar);
       f32_igemm_config.init.f32 = xnn_init_f32_minmax_scalar_params;
-      f32_igemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_x32_packw_gemm_gio_ukernel_x4__scalar;
-      f32_igemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_x32_packw_gemm_goi_ukernel_x4__scalar_float_u4;
+      f32_igemm_config.pack_gemm_gio = xnn_x32_packw_gemm_gio_ukernel_x4__scalar;
+      f32_igemm_config.pack_gemm_goi = xnn_x32_packw_gemm_goi_ukernel_x4__scalar_float_u4;
       f32_igemm_config.mr = 4;
       f32_igemm_config.nr = 4;
     }
@@ -1465,8 +1469,8 @@ static void init_f32_igemm_config(void) {
             f32_igemm_config.minmax.igemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_f32_igemm_minmax_ukernel_1x8__asm_aarch64_neonfma_cortex_a75_prfm);
             f32_igemm_config.minmax.igemm[XNN_MR_TO_INDEX(4)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_f32_igemm_minmax_ukernel_4x8__asm_aarch64_neonfma_cortex_a75_prfm);
             f32_igemm_config.init.f32 = xnn_init_f32_minmax_scalar_params;
-            f32_igemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_x32_packw_gemm_gio_ukernel_x8__neon_u2;
-            f32_igemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_x32_packw_gemm_goi_ukernel_x8__neon_ld4lane_u4_prfm;
+            f32_igemm_config.pack_gemm_gio = xnn_x32_packw_gemm_gio_ukernel_x8__neon_u2;
+            f32_igemm_config.pack_gemm_goi = xnn_x32_packw_gemm_goi_ukernel_x8__neon_ld4lane_u4_prfm;
             f32_igemm_config.mr = 4;
             f32_igemm_config.nr = 8;
             break;
@@ -1480,8 +1484,8 @@ static void init_f32_igemm_config(void) {
             f32_igemm_config.minmax.igemm[XNN_MR_TO_INDEX(4)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_f32_igemm_minmax_ukernel_4x8__asm_aarch64_neonfma_cortex_a75_prfm);
             f32_igemm_config.minmax.igemm[XNN_MR_TO_INDEX(6)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_f32_igemm_minmax_ukernel_6x8__asm_aarch64_neonfma_cortex_a75_prfm);
             f32_igemm_config.init.f32 = xnn_init_f32_minmax_scalar_params;
-            f32_igemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_x32_packw_gemm_gio_ukernel_x8__neon_u2;
-            f32_igemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_x32_packw_gemm_goi_ukernel_x8__neon_ld4lane_u4_prfm;
+            f32_igemm_config.pack_gemm_gio = xnn_x32_packw_gemm_gio_ukernel_x8__neon_u2;
+            f32_igemm_config.pack_gemm_goi = xnn_x32_packw_gemm_goi_ukernel_x8__neon_ld4lane_u4_prfm;
             f32_igemm_config.mr = 6;
             f32_igemm_config.nr = 8;
             break;
@@ -1491,8 +1495,8 @@ static void init_f32_igemm_config(void) {
             f32_igemm_config.minmax.igemm[XNN_MR_TO_INDEX(4)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_f32_igemm_minmax_ukernel_4x8s4__neonfma);
             f32_igemm_config.minmax.igemm[XNN_MR_TO_INDEX(6)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_f32_igemm_minmax_ukernel_6x8s4__neonfma);
             f32_igemm_config.init.f32 = xnn_init_f32_minmax_scalar_params;
-            f32_igemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_pack_f32_gemm_gio_w;
-            f32_igemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_x32_packw_gemm_goi_ukernel_x8s4__neon_ld4lane_u4_prfm;
+            f32_igemm_config.pack_gemm_gio = xnn_pack_f32_gemm_gio_w;
+            f32_igemm_config.pack_gemm_goi = xnn_x32_packw_gemm_goi_ukernel_x8s4__neon_ld4lane_u4_prfm;
             f32_igemm_config.mr = 6;
             f32_igemm_config.nr = 8;
             f32_igemm_config.log2_sr = 2;
@@ -1502,8 +1506,8 @@ static void init_f32_igemm_config(void) {
             f32_igemm_config.minmax.igemm[XNN_MR_TO_INDEX(4)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_f32_igemm_minmax_ukernel_4x8__asm_aarch64_neonfma_cortex_a53_prfm);
             f32_igemm_config.minmax.igemm[XNN_MR_TO_INDEX(6)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_f32_igemm_minmax_ukernel_6x8__asm_aarch64_neonfma_cortex_a53_prfm);
             f32_igemm_config.init.f32 = xnn_init_f32_minmax_scalar_params;
-            f32_igemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_x32_packw_gemm_gio_ukernel_x8__neon_u2;
-            f32_igemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_x32_packw_gemm_goi_ukernel_x8__neon_ld4lane_u4_prfm;
+            f32_igemm_config.pack_gemm_gio = xnn_x32_packw_gemm_gio_ukernel_x8__neon_u2;
+            f32_igemm_config.pack_gemm_goi = xnn_x32_packw_gemm_goi_ukernel_x8__neon_ld4lane_u4_prfm;
             f32_igemm_config.mr = 6;
             f32_igemm_config.nr = 8;
             break;
@@ -1512,8 +1516,8 @@ static void init_f32_igemm_config(void) {
             f32_igemm_config.minmax.igemm[XNN_MR_TO_INDEX(4)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_f32_igemm_minmax_ukernel_4x8__asm_aarch64_neonfma_cortex_a53);
             f32_igemm_config.minmax.igemm[XNN_MR_TO_INDEX(6)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_f32_igemm_minmax_ukernel_6x8__asm_aarch64_neonfma_cortex_a53);
             f32_igemm_config.init.f32 = xnn_init_f32_minmax_scalar_params;
-            f32_igemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_x32_packw_gemm_gio_ukernel_x8__neon_u2;
-            f32_igemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_x32_packw_gemm_goi_ukernel_x8__neon_ld4lane_u4_prfm;
+            f32_igemm_config.pack_gemm_gio = xnn_x32_packw_gemm_gio_ukernel_x8__neon_u2;
+            f32_igemm_config.pack_gemm_goi = xnn_x32_packw_gemm_goi_ukernel_x8__neon_ld4lane_u4_prfm;
             f32_igemm_config.mr = 6;
             f32_igemm_config.nr = 8;
             break;
@@ -1524,8 +1528,8 @@ static void init_f32_igemm_config(void) {
             f32_igemm_config.minmax.igemm[XNN_MR_TO_INDEX(4)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_f32_igemm_minmax_ukernel_4x8__asm_aarch64_neonfma_cortex_a55);
             f32_igemm_config.minmax.igemm[XNN_MR_TO_INDEX(6)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_f32_igemm_minmax_ukernel_6x8__asm_aarch64_neonfma_cortex_a55);
             f32_igemm_config.init.f32 = xnn_init_f32_minmax_scalar_params;
-            f32_igemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_x32_packw_gemm_gio_ukernel_x8__neon_u2;
-            f32_igemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_x32_packw_gemm_goi_ukernel_x8__neon_ld4lane_u4_prfm;
+            f32_igemm_config.pack_gemm_gio = xnn_x32_packw_gemm_gio_ukernel_x8__neon_u2;
+            f32_igemm_config.pack_gemm_goi = xnn_x32_packw_gemm_goi_ukernel_x8__neon_ld4lane_u4_prfm;
             f32_igemm_config.mr = 6;
             f32_igemm_config.nr = 8;
             break;
@@ -1533,8 +1537,8 @@ static void init_f32_igemm_config(void) {
             f32_igemm_config.minmax.igemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_f32_igemm_minmax_ukernel_1x8__asm_aarch64_neonfma_cortex_a75_prfm);
             f32_igemm_config.minmax.igemm[XNN_MR_TO_INDEX(6)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_f32_igemm_minmax_ukernel_6x8__asm_aarch64_neonfma_cortex_a73);
             f32_igemm_config.init.f32 = xnn_init_f32_minmax_scalar_params;
-            f32_igemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_x32_packw_gemm_gio_ukernel_x8__neon_u2;
-            f32_igemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_x32_packw_gemm_goi_ukernel_x8__neon_ld4lane_u4_prfm;
+            f32_igemm_config.pack_gemm_gio = xnn_x32_packw_gemm_gio_ukernel_x8__neon_u2;
+            f32_igemm_config.pack_gemm_goi = xnn_x32_packw_gemm_goi_ukernel_x8__neon_ld4lane_u4_prfm;
             f32_igemm_config.mr = 6;
             f32_igemm_config.nr = 8;
             break;
@@ -1543,8 +1547,8 @@ static void init_f32_igemm_config(void) {
             f32_igemm_config.minmax.igemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_f32_igemm_minmax_ukernel_1x8__asm_aarch64_neonfma_cortex_a75);
             f32_igemm_config.minmax.igemm[XNN_MR_TO_INDEX(4)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_f32_igemm_minmax_ukernel_4x8__asm_aarch64_neonfma_cortex_a75);
             f32_igemm_config.init.f32 = xnn_init_f32_minmax_scalar_params;
-            f32_igemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_x32_packw_gemm_gio_ukernel_x8__neon_u2;
-            f32_igemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_x32_packw_gemm_goi_ukernel_x8__neon_ld4lane_u4_prfm;
+            f32_igemm_config.pack_gemm_gio = xnn_x32_packw_gemm_gio_ukernel_x8__neon_u2;
+            f32_igemm_config.pack_gemm_goi = xnn_x32_packw_gemm_goi_ukernel_x8__neon_ld4lane_u4_prfm;
             f32_igemm_config.mr = 4;
             f32_igemm_config.nr = 8;
             break;
@@ -1554,8 +1558,8 @@ static void init_f32_igemm_config(void) {
             f32_igemm_config.minmax.igemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_f32_igemm_minmax_ukernel_1x8__asm_aarch64_neonfma_ld64);
             f32_igemm_config.minmax.igemm[XNN_MR_TO_INDEX(6)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_f32_igemm_minmax_ukernel_6x8__aarch64_neonfma_lane_ld128);
             f32_igemm_config.init.f32 = xnn_init_f32_minmax_scalar_params;
-            f32_igemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_x32_packw_gemm_gio_ukernel_x8__neon_u2;
-            f32_igemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_x32_packw_gemm_goi_ukernel_x8__neon_ld4lane_u4_prfm;
+            f32_igemm_config.pack_gemm_gio = xnn_x32_packw_gemm_gio_ukernel_x8__neon_u2;
+            f32_igemm_config.pack_gemm_goi = xnn_x32_packw_gemm_goi_ukernel_x8__neon_ld4lane_u4_prfm;
             f32_igemm_config.mr = 6;
             f32_igemm_config.nr = 8;
             break;
@@ -1564,8 +1568,8 @@ static void init_f32_igemm_config(void) {
             f32_igemm_config.minmax.igemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_f32_igemm_minmax_ukernel_1x16__aarch64_neonfma_lane_ld128);
             f32_igemm_config.minmax.igemm[XNN_MR_TO_INDEX(4)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_f32_igemm_minmax_ukernel_4x16__aarch64_neonfma_lane_ld128);
             f32_igemm_config.init.f32 = xnn_init_f32_minmax_scalar_params;
-            f32_igemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_x32_packw_gemm_gio_ukernel_x16__neon_u2;
-            f32_igemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_x32_packw_gemm_goi_ukernel_x16__neon_ld4lane_u4_prfm;
+            f32_igemm_config.pack_gemm_gio = xnn_x32_packw_gemm_gio_ukernel_x16__neon_u2;
+            f32_igemm_config.pack_gemm_goi = xnn_x32_packw_gemm_goi_ukernel_x16__neon_ld4lane_u4_prfm;
             f32_igemm_config.mr = 4;
             f32_igemm_config.nr = 16;
             break;
@@ -1582,8 +1586,8 @@ static void init_f32_igemm_config(void) {
             f32_igemm_config.minmax.igemm[XNN_MR_TO_INDEX(4)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_f32_igemm_minmax_ukernel_4x8__asm_aarch64_neonfma_ld128);
             f32_igemm_config.minmax.igemm[XNN_MR_TO_INDEX(6)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_f32_igemm_minmax_ukernel_6x8__asm_aarch64_neonfma_ld128);
             f32_igemm_config.init.f32 = xnn_init_f32_minmax_scalar_params;
-            f32_igemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_x32_packw_gemm_gio_ukernel_x8__neon_u2;
-            f32_igemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_x32_packw_gemm_goi_ukernel_x8__neon_ld4lane_u4_prfm;
+            f32_igemm_config.pack_gemm_gio = xnn_x32_packw_gemm_gio_ukernel_x8__neon_u2;
+            f32_igemm_config.pack_gemm_goi = xnn_x32_packw_gemm_goi_ukernel_x8__neon_ld4lane_u4_prfm;
             f32_igemm_config.mr = 6;
             f32_igemm_config.nr = 8;
             break;
@@ -1637,16 +1641,16 @@ static void init_f32_igemm_config(void) {
         f32_igemm_config.minmax.igemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_f32_igemm_minmax_ukernel_1x8__asm_aarch64_neonfma_ld64);
         f32_igemm_config.minmax.igemm[XNN_MR_TO_INDEX(6)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_f32_igemm_minmax_ukernel_6x8__asm_aarch64_neonfma_ld128);
         f32_igemm_config.init.f32 = xnn_init_f32_minmax_scalar_params;
-        f32_igemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_x32_packw_gemm_gio_ukernel_x8__neon_u2;
-        f32_igemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_x32_packw_gemm_goi_ukernel_x8__neon_ld4lane_u4_prfm;
+        f32_igemm_config.pack_gemm_gio = xnn_x32_packw_gemm_gio_ukernel_x8__neon_u2;
+        f32_igemm_config.pack_gemm_goi = xnn_x32_packw_gemm_goi_ukernel_x8__neon_ld4lane_u4_prfm;
         f32_igemm_config.mr = 6;
         f32_igemm_config.nr = 8;
       #else  // !XNN_ENABLE_ASSEMBLY
         f32_igemm_config.minmax.igemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_f32_igemm_minmax_ukernel_1x8__aarch64_neonfma_lane_ld128);
         f32_igemm_config.minmax.igemm[XNN_MR_TO_INDEX(6)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_f32_igemm_minmax_ukernel_6x8__aarch64_neonfma_lane_ld128);
         f32_igemm_config.init.f32 = xnn_init_f32_minmax_scalar_params;
-        f32_igemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_x32_packw_gemm_gio_ukernel_x8__neon_u2;
-        f32_igemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_x32_packw_gemm_goi_ukernel_x8__neon_ld4lane_u4_prfm;
+        f32_igemm_config.pack_gemm_gio = xnn_x32_packw_gemm_gio_ukernel_x8__neon_u2;
+        f32_igemm_config.pack_gemm_goi = xnn_x32_packw_gemm_goi_ukernel_x8__neon_ld4lane_u4_prfm;
         f32_igemm_config.mr = 6;
         f32_igemm_config.nr = 8;
        #endif  // XNN_ENABLE_ASSEMBLY
@@ -1660,8 +1664,8 @@ static void init_f32_igemm_config(void) {
         f32_igemm_config.minmax.igemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_f32_igemm_minmax_ukernel_1x32__avx512f_broadcast);
         f32_igemm_config.minmax.igemm[XNN_MR_TO_INDEX(7)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_f32_igemm_minmax_ukernel_7x32__avx512f_broadcast);
         f32_igemm_config.init.f32 = xnn_init_f32_minmax_scalar_params;
-        f32_igemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_x32_packw_gemm_gio_ukernel_x32__scalar;
-        f32_igemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_x32_packw_gemm_goi_ukernel_x32__avx512f_u4_prfm;
+        f32_igemm_config.pack_gemm_gio = xnn_x32_packw_gemm_gio_ukernel_x32__scalar;
+        f32_igemm_config.pack_gemm_goi = xnn_x32_packw_gemm_goi_ukernel_x32__avx512f_u4_prfm;
         f32_igemm_config.mr = 7;
         f32_igemm_config.nr = 32;
       } else
@@ -1675,8 +1679,8 @@ static void init_f32_igemm_config(void) {
               f32_igemm_config.minmax.igemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_f32_igemm_minmax_ukernel_1x16s4__fma3_broadcast);
               f32_igemm_config.minmax.igemm[XNN_MR_TO_INDEX(4)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_f32_igemm_minmax_ukernel_4x16s4__fma3_broadcast);
               f32_igemm_config.init.f32 = xnn_init_f32_minmax_scalar_params;
-              f32_igemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_pack_f32_gemm_gio_w;
-              f32_igemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_x32_packw_gemm_goi_ukernel_x16s4__avx_u4;
+              f32_igemm_config.pack_gemm_gio = xnn_pack_f32_gemm_gio_w;
+              f32_igemm_config.pack_gemm_goi = xnn_x32_packw_gemm_goi_ukernel_x16s4__avx_u4;
               f32_igemm_config.mr = 4;
               f32_igemm_config.nr = 16;
               f32_igemm_config.log2_sr = 2;
@@ -1687,8 +1691,8 @@ static void init_f32_igemm_config(void) {
               f32_igemm_config.minmax.igemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_f32_igemm_minmax_ukernel_1x16__fma3_broadcast);
               f32_igemm_config.minmax.igemm[XNN_MR_TO_INDEX(5)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_f32_igemm_minmax_ukernel_5x16__fma3_broadcast_prfm);
               f32_igemm_config.init.f32 = xnn_init_f32_minmax_scalar_params;
-              f32_igemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_x32_packw_gemm_gio_ukernel_x16__scalar;
-              f32_igemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_x32_packw_gemm_goi_ukernel_x16__avx_u4;
+              f32_igemm_config.pack_gemm_gio = xnn_x32_packw_gemm_gio_ukernel_x16__scalar;
+              f32_igemm_config.pack_gemm_goi = xnn_x32_packw_gemm_goi_ukernel_x16__avx_u4;
               f32_igemm_config.mr = 5;
               f32_igemm_config.nr = 16;
             #endif
@@ -1701,8 +1705,8 @@ static void init_f32_igemm_config(void) {
         f32_igemm_config.minmax.igemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_f32_igemm_minmax_ukernel_1x16__avx_broadcast);
         f32_igemm_config.minmax.igemm[XNN_MR_TO_INDEX(5)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_f32_igemm_minmax_ukernel_5x16__avx_broadcast);
         f32_igemm_config.init.f32 = xnn_init_f32_minmax_scalar_params;
-        f32_igemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_x32_packw_gemm_gio_ukernel_x16__scalar;
-        f32_igemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_x32_packw_gemm_goi_ukernel_x16__avx_u4;
+        f32_igemm_config.pack_gemm_gio = xnn_x32_packw_gemm_gio_ukernel_x16__scalar;
+        f32_igemm_config.pack_gemm_goi = xnn_x32_packw_gemm_goi_ukernel_x16__avx_u4;
         f32_igemm_config.mr = 5;
         f32_igemm_config.nr = 16;
       } else
@@ -1712,8 +1716,8 @@ static void init_f32_igemm_config(void) {
         f32_igemm_config.minmax.igemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_f32_igemm_minmax_ukernel_1x8__sse_load1);
         f32_igemm_config.minmax.igemm[XNN_MR_TO_INDEX(4)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_f32_igemm_minmax_ukernel_4x8__sse_load1);
         f32_igemm_config.init.f32 = xnn_init_f32_minmax_scalar_params;
-        f32_igemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_pack_f32_gemm_gio_w;
-        f32_igemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_x32_packw_gemm_goi_ukernel_x8__sse2_u4;
+        f32_igemm_config.pack_gemm_gio = xnn_pack_f32_gemm_gio_w;
+        f32_igemm_config.pack_gemm_goi = xnn_x32_packw_gemm_goi_ukernel_x8__sse2_u4;
         f32_igemm_config.mr = 4;
         f32_igemm_config.nr = 8;
       }
@@ -1731,7 +1735,7 @@ static void init_f32_igemm_config(void) {
           f32_igemm_config.minmax.igemm[XNN_MR_TO_INDEX(4)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_f32_igemm_minmax_ukernel_4x16__wasmrelaxedsimd_fma_loadsplat_u2);
           f32_igemm_config.mr = 4;
           f32_igemm_config.nr = 16;
-          f32_igemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_x32_packw_gemm_goi_ukernel_x16__wasmsimd_u4;
+          f32_igemm_config.pack_gemm_goi = xnn_x32_packw_gemm_goi_ukernel_x16__wasmsimd_u4;
         #else
           f32_igemm_config.linear.igemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_f32_igemm_ukernel_1x8__wasmrelaxedsimd_fma_loadsplat);
           f32_igemm_config.linear.igemm[XNN_MR_TO_INDEX(4)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_f32_igemm_ukernel_4x8__wasmrelaxedsimd_fma_loadsplat);
@@ -1739,7 +1743,7 @@ static void init_f32_igemm_config(void) {
           f32_igemm_config.minmax.igemm[XNN_MR_TO_INDEX(4)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_f32_igemm_minmax_ukernel_4x8__wasmrelaxedsimd_fma_loadsplat);
           f32_igemm_config.mr = 4;
           f32_igemm_config.nr = 8;
-          f32_igemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_x32_packw_gemm_goi_ukernel_x8__wasmsimd_u4;
+          f32_igemm_config.pack_gemm_goi = xnn_x32_packw_gemm_goi_ukernel_x8__wasmsimd_u4;
         #endif
       #else
         if (hardware_concurrency() > kCoreCountThresholdForAdaptiveAvxOptimization) {
@@ -1755,11 +1759,11 @@ static void init_f32_igemm_config(void) {
         }
         f32_igemm_config.mr = 4;
         f32_igemm_config.nr = 8;
-        f32_igemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_x32_packw_gemm_goi_ukernel_x8__wasmsimd_u4;
+        f32_igemm_config.pack_gemm_goi = xnn_x32_packw_gemm_goi_ukernel_x8__wasmsimd_u4;
       #endif
 
       f32_igemm_config.init.f32 = xnn_init_f32_minmax_scalar_params;
-      f32_igemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_pack_f32_gemm_gio_w;
+      f32_igemm_config.pack_gemm_gio = xnn_pack_f32_gemm_gio_w;
     } else {
       #if XNN_ARCH_WASMRELAXEDSIMD
         f32_igemm_config.linear.igemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_f32_igemm_ukernel_1x8__wasmrelaxedsimd_fma_splat);
@@ -1767,8 +1771,8 @@ static void init_f32_igemm_config(void) {
         f32_igemm_config.minmax.igemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_f32_igemm_minmax_ukernel_1x8__wasmrelaxedsimd_fma_splat);
         f32_igemm_config.minmax.igemm[XNN_MR_TO_INDEX(6)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_f32_igemm_minmax_ukernel_6x8__wasmrelaxedsimd_fma_splat);
         f32_igemm_config.init.f32 = xnn_init_f32_minmax_scalar_params;
-        f32_igemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_pack_f32_gemm_gio_w;
-        f32_igemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_x32_packw_gemm_goi_ukernel_x8__wasmsimd_u4;
+        f32_igemm_config.pack_gemm_gio = xnn_pack_f32_gemm_gio_w;
+        f32_igemm_config.pack_gemm_goi = xnn_x32_packw_gemm_goi_ukernel_x8__wasmsimd_u4;
         f32_igemm_config.mr = 6;
         f32_igemm_config.nr = 8;
       #else
@@ -1777,8 +1781,8 @@ static void init_f32_igemm_config(void) {
         f32_igemm_config.minmax.igemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_f32_igemm_minmax_ukernel_1x8__wasmsimd_arm_splat);
         f32_igemm_config.minmax.igemm[XNN_MR_TO_INDEX(5)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_f32_igemm_minmax_ukernel_5x8__wasmsimd_arm_splat);
         f32_igemm_config.init.f32 = xnn_init_f32_minmax_scalar_params;
-        f32_igemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_pack_f32_gemm_gio_w;
-        f32_igemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_x32_packw_gemm_goi_ukernel_x8__wasmsimd_u4;
+        f32_igemm_config.pack_gemm_gio = xnn_pack_f32_gemm_gio_w;
+        f32_igemm_config.pack_gemm_goi = xnn_x32_packw_gemm_goi_ukernel_x8__wasmsimd_u4;
         f32_igemm_config.mr = 5;
         f32_igemm_config.nr = 8;
       #endif
@@ -1791,8 +1795,8 @@ static void init_f32_igemm_config(void) {
       f32_igemm_config.minmax.igemm[XNN_MR_TO_INDEX(7)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_f32_igemm_minmax_ukernel_7x4v__rvv);
       f32_igemm_config.minmax.igemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_f32_igemm_minmax_ukernel_1x4v__rvv);
       f32_igemm_config.init.f32 = xnn_init_f32_minmax_scalar_params;
-      f32_igemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_pack_f32_gemm_gio_w;
-      f32_igemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_x32_packw_gemm_goi_ukernel_x4v__rvv_u8;
+      f32_igemm_config.pack_gemm_gio = xnn_pack_f32_gemm_gio_w;
+      f32_igemm_config.pack_gemm_goi = xnn_x32_packw_gemm_goi_ukernel_x4v__rvv_u8;
       f32_igemm_config.mr = 7;
       f32_igemm_config.nr = 4 * hardware_config->vlenb / sizeof(float);
     } else {
@@ -1801,8 +1805,8 @@ static void init_f32_igemm_config(void) {
       f32_igemm_config.minmax.igemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_f32_igemm_minmax_ukernel_1x4__scalar);
       f32_igemm_config.minmax.igemm[XNN_MR_TO_INDEX(4)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_f32_igemm_minmax_ukernel_4x4__scalar);
       f32_igemm_config.init.f32 = xnn_init_f32_minmax_scalar_params;
-      f32_igemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_x32_packw_gemm_gio_ukernel_x4__scalar;
-      f32_igemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_x32_packw_gemm_goi_ukernel_x4__scalar_float_u4;
+      f32_igemm_config.pack_gemm_gio = xnn_x32_packw_gemm_gio_ukernel_x4__scalar;
+      f32_igemm_config.pack_gemm_goi = xnn_x32_packw_gemm_goi_ukernel_x4__scalar_float_u4;
       f32_igemm_config.mr = 4;
       f32_igemm_config.nr = 4;
     }
@@ -1813,8 +1817,8 @@ static void init_f32_igemm_config(void) {
       f32_igemm_config.minmax.igemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_f32_igemm_minmax_ukernel_1x64__hvx_broadcast);
       f32_igemm_config.minmax.igemm[XNN_MR_TO_INDEX(7)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_f32_igemm_minmax_ukernel_7x64__hvx_broadcast);
       f32_igemm_config.init.f32 = xnn_init_f32_minmax_scalar_params;
-      f32_igemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_x32_packw_gemm_gio_ukernel_x64__hvx_u2;
-      f32_igemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_x32_packw_gemm_goi_ukernel_x64__hvx_u32;
+      f32_igemm_config.pack_gemm_gio = xnn_x32_packw_gemm_gio_ukernel_x64__hvx_u2;
+      f32_igemm_config.pack_gemm_goi = xnn_x32_packw_gemm_goi_ukernel_x64__hvx_u32;
       f32_igemm_config.mr = 7;
       f32_igemm_config.nr = 64;
     }
@@ -1824,8 +1828,8 @@ static void init_f32_igemm_config(void) {
     f32_igemm_config.minmax.igemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_f32_igemm_minmax_ukernel_1x4__scalar);
     f32_igemm_config.minmax.igemm[XNN_MR_TO_INDEX(4)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_f32_igemm_minmax_ukernel_4x4__scalar);
     f32_igemm_config.init.f32 = xnn_init_f32_minmax_scalar_params;
-    f32_igemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_x32_packw_gemm_gio_ukernel_x4__scalar;
-    f32_igemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_x32_packw_gemm_goi_ukernel_x4__scalar_float_u4;
+    f32_igemm_config.pack_gemm_gio = xnn_x32_packw_gemm_gio_ukernel_x4__scalar;
+    f32_igemm_config.pack_gemm_goi = xnn_x32_packw_gemm_goi_ukernel_x4__scalar_float_u4;
     f32_igemm_config.mr = 4;
     f32_igemm_config.nr = 4;
   #endif
@@ -1848,8 +1852,8 @@ static void init_f32_gemm_nr2_config_impl(struct xnn_gemm_config* f32_gemm_nr2_c
       f32_gemm_nr2_config->minmax.gemm[XNN_MR_TO_INDEX(4)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_f32_gemm_minmax_ukernel_4x2__neon_lane_ld64);
       f32_gemm_nr2_config->minmax.igemm[XNN_MR_TO_INDEX(4)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_f32_igemm_minmax_ukernel_4x2__neon_lane_ld64);
       f32_gemm_nr2_config->init.f32 = xnn_init_f32_minmax_scalar_params;
-      f32_gemm_nr2_config->pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_pack_f32_gemm_gio_w;
-      f32_gemm_nr2_config->pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_x32_packw_gemm_goi_ukernel_x2__neon_ld2lane_u2_prfm;
+      f32_gemm_nr2_config->pack_gemm_gio = xnn_pack_f32_gemm_gio_w;
+      f32_gemm_nr2_config->pack_gemm_goi = xnn_x32_packw_gemm_goi_ukernel_x2__neon_ld2lane_u2_prfm;
       f32_gemm_nr2_config->mr = 4;
       f32_gemm_nr2_config->nr = 2;
     } else {
@@ -1858,8 +1862,8 @@ static void init_f32_gemm_nr2_config_impl(struct xnn_gemm_config* f32_gemm_nr2_c
       f32_gemm_nr2_config->minmax.gemm[XNN_MR_TO_INDEX(4)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_f32_gemm_minmax_ukernel_4x2__scalar);
       f32_gemm_nr2_config->minmax.igemm[XNN_MR_TO_INDEX(4)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_f32_igemm_minmax_ukernel_4x2__scalar);
       f32_gemm_nr2_config->init.f32 = xnn_init_f32_minmax_scalar_params;
-      f32_gemm_nr2_config->pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_x32_packw_gemm_gio_ukernel_x2__scalar;
-      f32_gemm_nr2_config->pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_x32_packw_gemm_goi_ukernel_x2__scalar_float_u4;
+      f32_gemm_nr2_config->pack_gemm_gio = xnn_x32_packw_gemm_gio_ukernel_x2__scalar;
+      f32_gemm_nr2_config->pack_gemm_goi = xnn_x32_packw_gemm_goi_ukernel_x2__scalar_float_u4;
       f32_gemm_nr2_config->mr = 4;
       f32_gemm_nr2_config->nr = 2;
     }
@@ -1868,8 +1872,8 @@ static void init_f32_gemm_nr2_config_impl(struct xnn_gemm_config* f32_gemm_nr2_c
       f32_gemm_nr2_config->minmax.gemm[XNN_MR_TO_INDEX(4)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_f32_gemm_minmax_ukernel_4x2__asm_aarch64_neonfma_ld128);
       f32_gemm_nr2_config->minmax.igemm[XNN_MR_TO_INDEX(4)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_f32_igemm_minmax_ukernel_4x2__asm_aarch64_neonfma_cortex_a75_prfm);
       f32_gemm_nr2_config->init.f32 = xnn_init_f32_minmax_scalar_params;
-      f32_gemm_nr2_config->pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_pack_f32_gemm_gio_w;
-      f32_gemm_nr2_config->pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_x32_packw_gemm_goi_ukernel_x2__neon_ld2lane_u2_prfm;
+      f32_gemm_nr2_config->pack_gemm_gio = xnn_pack_f32_gemm_gio_w;
+      f32_gemm_nr2_config->pack_gemm_goi = xnn_x32_packw_gemm_goi_ukernel_x2__neon_ld2lane_u2_prfm;
       f32_gemm_nr2_config->mr = 4;
       f32_gemm_nr2_config->nr = 2;
     #else  // XNN_ENABLE_ASSEMBLY && !XNN_PLATFORM_IOS && !XNN_PLATFORM_MAC
@@ -1877,16 +1881,16 @@ static void init_f32_gemm_nr2_config_impl(struct xnn_gemm_config* f32_gemm_nr2_c
         f32_gemm_nr2_config->minmax.gemm[XNN_MR_TO_INDEX(4)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_f32_gemm_minmax_ukernel_4x2__asm_aarch64_neonfma_ld128);
         f32_gemm_nr2_config->minmax.igemm[XNN_MR_TO_INDEX(4)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_f32_igemm_minmax_ukernel_4x2__asm_aarch64_neonfma_cortex_a75_prfm);
         f32_gemm_nr2_config->init.f32 = xnn_init_f32_minmax_scalar_params;
-        f32_gemm_nr2_config->pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_pack_f32_gemm_gio_w;
-        f32_gemm_nr2_config->pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_x32_packw_gemm_goi_ukernel_x2__neon_ld2lane_u2_prfm;
+        f32_gemm_nr2_config->pack_gemm_gio = xnn_pack_f32_gemm_gio_w;
+        f32_gemm_nr2_config->pack_gemm_goi = xnn_x32_packw_gemm_goi_ukernel_x2__neon_ld2lane_u2_prfm;
         f32_gemm_nr2_config->mr = 4;
         f32_gemm_nr2_config->nr = 2;
       #else  // !XNN_ENABLE_ASSEMBLY
         f32_gemm_nr2_config->minmax.gemm[XNN_MR_TO_INDEX(4)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_f32_gemm_minmax_ukernel_4x2__aarch64_neonfma_lane_ld64);
         f32_gemm_nr2_config->minmax.igemm[XNN_MR_TO_INDEX(4)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_f32_igemm_minmax_ukernel_4x2__aarch64_neonfma_lane_ld64);
         f32_gemm_nr2_config->init.f32 = xnn_init_f32_minmax_scalar_params;
-        f32_gemm_nr2_config->pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_pack_f32_gemm_gio_w;
-        f32_gemm_nr2_config->pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_x32_packw_gemm_goi_ukernel_x2__neon_ld2lane_u2_prfm;
+        f32_gemm_nr2_config->pack_gemm_gio = xnn_pack_f32_gemm_gio_w;
+        f32_gemm_nr2_config->pack_gemm_goi = xnn_x32_packw_gemm_goi_ukernel_x2__neon_ld2lane_u2_prfm;
         f32_gemm_nr2_config->mr = 4;
         f32_gemm_nr2_config->nr = 2;
        #endif  // XNN_ENABLE_ASSEMBLY
@@ -1901,8 +1905,8 @@ static void init_f32_gemm_nr2_config_impl(struct xnn_gemm_config* f32_gemm_nr2_c
         f32_gemm_nr2_config->minmax.gemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_f32_gemm_minmax_ukernel_1x16c2__asm_amd64_avx512f_broadcast);
         f32_gemm_nr2_config->minmax.gemm[XNN_MR_TO_INDEX(10)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_f32_gemm_minmax_ukernel_10x16c2__asm_amd64_avx512f_broadcast);
         f32_gemm_nr2_config->init.f32 = xnn_init_f32_minmax_scalar_params;
-        f32_gemm_nr2_config->pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_pack_f32_gemm_gio_w;
-        f32_gemm_nr2_config->pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_pack_f32_gemm_goi_w;
+        f32_gemm_nr2_config->pack_gemm_gio = xnn_pack_f32_gemm_gio_w;
+        f32_gemm_nr2_config->pack_gemm_goi = xnn_pack_f32_gemm_goi_w;
         f32_gemm_nr2_config->mr = 10;
         f32_gemm_nr2_config->nr = 16;
         f32_gemm_nr2_config->log2_kr = 1;
@@ -1916,8 +1920,8 @@ static void init_f32_gemm_nr2_config_impl(struct xnn_gemm_config* f32_gemm_nr2_c
         f32_gemm_nr2_config->minmax.igemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_f32_igemm_minmax_ukernel_1x16__avx512f_broadcast);
         f32_gemm_nr2_config->minmax.igemm[XNN_MR_TO_INDEX(7)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_f32_igemm_minmax_ukernel_7x16__avx512f_broadcast);
         f32_gemm_nr2_config->init.f32 = xnn_init_f32_minmax_scalar_params;
-        f32_gemm_nr2_config->pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_x32_packw_gemm_gio_ukernel_x16__scalar;
-        f32_gemm_nr2_config->pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_x32_packw_gemm_goi_ukernel_x16__avx512f_u4_prfm;
+        f32_gemm_nr2_config->pack_gemm_gio = xnn_x32_packw_gemm_gio_ukernel_x16__scalar;
+        f32_gemm_nr2_config->pack_gemm_goi = xnn_x32_packw_gemm_goi_ukernel_x16__avx512f_u4_prfm;
         f32_gemm_nr2_config->mr = 7;
         f32_gemm_nr2_config->nr = 16;
       } else
@@ -1933,8 +1937,8 @@ static void init_f32_gemm_nr2_config_impl(struct xnn_gemm_config* f32_gemm_nr2_c
               f32_gemm_nr2_config->minmax.igemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_f32_igemm_minmax_ukernel_1x8__fma3_broadcast);
               f32_gemm_nr2_config->minmax.igemm[XNN_MR_TO_INDEX(4)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_f32_igemm_minmax_ukernel_4x8__fma3_broadcast);
               f32_gemm_nr2_config->init.f32 = xnn_init_f32_minmax_scalar_params;
-              f32_gemm_nr2_config->pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_pack_f32_gemm_gio_w;
-              f32_gemm_nr2_config->pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_x32_packw_gemm_goi_ukernel_x8__avx_u4;
+              f32_gemm_nr2_config->pack_gemm_gio = xnn_pack_f32_gemm_gio_w;
+              f32_gemm_nr2_config->pack_gemm_goi = xnn_x32_packw_gemm_goi_ukernel_x8__avx_u4;
               f32_gemm_nr2_config->mr = 4;
               f32_gemm_nr2_config->nr = 8;
               break;
@@ -1948,8 +1952,8 @@ static void init_f32_gemm_nr2_config_impl(struct xnn_gemm_config* f32_gemm_nr2_c
               f32_gemm_nr2_config->minmax.igemm[XNN_MR_TO_INDEX(5)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_f32_igemm_minmax_ukernel_5x8__fma3_broadcast);
               f32_gemm_nr2_config->minmax.igemm[XNN_MR_TO_INDEX(10)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_f32_igemm_minmax_ukernel_10x8__fma3_broadcast);
               f32_gemm_nr2_config->init.f32 = xnn_init_f32_minmax_scalar_params;
-              f32_gemm_nr2_config->pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_x32_packw_gemm_gio_ukernel_x8__scalar;
-              f32_gemm_nr2_config->pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_x32_packw_gemm_goi_ukernel_x8__avx_u4;
+              f32_gemm_nr2_config->pack_gemm_gio = xnn_x32_packw_gemm_gio_ukernel_x8__scalar;
+              f32_gemm_nr2_config->pack_gemm_goi = xnn_x32_packw_gemm_goi_ukernel_x8__avx_u4;
               f32_gemm_nr2_config->mr = 10;
               f32_gemm_nr2_config->nr = 8;
             #endif
@@ -1964,8 +1968,8 @@ static void init_f32_gemm_nr2_config_impl(struct xnn_gemm_config* f32_gemm_nr2_c
         f32_gemm_nr2_config->minmax.igemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_f32_igemm_minmax_ukernel_1x8__avx_broadcast);
         f32_gemm_nr2_config->minmax.igemm[XNN_MR_TO_INDEX(5)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_f32_igemm_minmax_ukernel_5x8__avx_broadcast);
         f32_gemm_nr2_config->init.f32 = xnn_init_f32_minmax_scalar_params;
-        f32_gemm_nr2_config->pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_x32_packw_gemm_gio_ukernel_x8__scalar;
-        f32_gemm_nr2_config->pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_x32_packw_gemm_goi_ukernel_x8__avx_u4;
+        f32_gemm_nr2_config->pack_gemm_gio = xnn_x32_packw_gemm_gio_ukernel_x8__scalar;
+        f32_gemm_nr2_config->pack_gemm_goi = xnn_x32_packw_gemm_goi_ukernel_x8__avx_u4;
         f32_gemm_nr2_config->mr = 5;
         f32_gemm_nr2_config->nr = 8;
       } else
@@ -1975,8 +1979,8 @@ static void init_f32_gemm_nr2_config_impl(struct xnn_gemm_config* f32_gemm_nr2_c
         f32_gemm_nr2_config->minmax.gemm[XNN_MR_TO_INDEX(4)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_f32_gemm_minmax_ukernel_4x2c4__sse);
         f32_gemm_nr2_config->minmax.igemm[XNN_MR_TO_INDEX(4)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_f32_igemm_minmax_ukernel_4x2c4__sse);
         f32_gemm_nr2_config->init.f32 = xnn_init_f32_minmax_scalar_params;
-        f32_gemm_nr2_config->pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_pack_f32_gemm_gio_w;
-        f32_gemm_nr2_config->pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_x32_packw_gemm_goi_ukernel_x2c4__sse2_u4;
+        f32_gemm_nr2_config->pack_gemm_gio = xnn_pack_f32_gemm_gio_w;
+        f32_gemm_nr2_config->pack_gemm_goi = xnn_x32_packw_gemm_goi_ukernel_x2c4__sse2_u4;
         f32_gemm_nr2_config->mr = 4;
         f32_gemm_nr2_config->nr = 2;
         f32_gemm_nr2_config->log2_kr = 2;
@@ -1995,7 +1999,7 @@ static void init_f32_gemm_nr2_config_impl(struct xnn_gemm_config* f32_gemm_nr2_c
           f32_gemm_nr2_config->minmax.igemm[XNN_MR_TO_INDEX(4)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_f32_igemm_minmax_ukernel_4x8__wasmrelaxedsimd_fma_loadsplat);
           f32_gemm_nr2_config->mr = 4;
           f32_gemm_nr2_config->nr = 8;
-          f32_gemm_nr2_config->pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_x32_packw_gemm_goi_ukernel_x8__wasmsimd_u4;
+          f32_gemm_nr2_config->pack_gemm_goi = xnn_x32_packw_gemm_goi_ukernel_x8__wasmsimd_u4;
         #else
           f32_gemm_nr2_config->linear.gemm[XNN_MR_TO_INDEX(4)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_f32_gemm_ukernel_4x2c4__wasmrelaxedsimd_fma);
           f32_gemm_nr2_config->linear.igemm[XNN_MR_TO_INDEX(4)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_f32_igemm_ukernel_4x2c4__wasmrelaxedsimd_fma);
@@ -2004,7 +2008,7 @@ static void init_f32_gemm_nr2_config_impl(struct xnn_gemm_config* f32_gemm_nr2_c
           f32_gemm_nr2_config->mr = 4;
           f32_gemm_nr2_config->nr = 2;
           f32_gemm_nr2_config->log2_kr = 2;
-          f32_gemm_nr2_config->pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_x32_packw_gemm_goi_ukernel_x2c4__wasmsimd_u4;
+          f32_gemm_nr2_config->pack_gemm_goi = xnn_x32_packw_gemm_goi_ukernel_x2c4__wasmsimd_u4;
         #endif
       #else
         f32_gemm_nr2_config->linear.gemm[XNN_MR_TO_INDEX(4)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_f32_gemm_ukernel_4x2c4__wasmsimd);
@@ -2014,11 +2018,11 @@ static void init_f32_gemm_nr2_config_impl(struct xnn_gemm_config* f32_gemm_nr2_c
         f32_gemm_nr2_config->mr = 4;
         f32_gemm_nr2_config->nr = 2;
         f32_gemm_nr2_config->log2_kr = 2;
-        f32_gemm_nr2_config->pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_x32_packw_gemm_goi_ukernel_x2c4__wasmsimd_u4;
+        f32_gemm_nr2_config->pack_gemm_goi = xnn_x32_packw_gemm_goi_ukernel_x2c4__wasmsimd_u4;
       #endif
 
       f32_gemm_nr2_config->init.f32 = xnn_init_f32_minmax_scalar_params;
-      f32_gemm_nr2_config->pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_pack_f32_gemm_gio_w;
+      f32_gemm_nr2_config->pack_gemm_gio = xnn_pack_f32_gemm_gio_w;
     } else {
       #if XNN_ARCH_WASMRELAXEDSIMD
         f32_gemm_nr2_config->linear.gemm[XNN_MR_TO_INDEX(4)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_f32_gemm_ukernel_4x2c4__wasmrelaxedsimd_fma);
@@ -2033,8 +2037,8 @@ static void init_f32_gemm_nr2_config_impl(struct xnn_gemm_config* f32_gemm_nr2_c
       #endif
 
       f32_gemm_nr2_config->init.f32 = xnn_init_f32_minmax_scalar_params;
-      f32_gemm_nr2_config->pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_pack_f32_gemm_gio_w;
-      f32_gemm_nr2_config->pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_x32_packw_gemm_goi_ukernel_x2c4__wasmsimd_u4;
+      f32_gemm_nr2_config->pack_gemm_gio = xnn_pack_f32_gemm_gio_w;
+      f32_gemm_nr2_config->pack_gemm_goi = xnn_x32_packw_gemm_goi_ukernel_x2c4__wasmsimd_u4;
       f32_gemm_nr2_config->mr = 4;
       f32_gemm_nr2_config->nr = 2;
       f32_gemm_nr2_config->log2_kr = 2;
@@ -2048,8 +2052,8 @@ static void init_f32_gemm_nr2_config_impl(struct xnn_gemm_config* f32_gemm_nr2_c
       f32_gemm_nr2_config->minmax.igemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_f32_igemm_minmax_ukernel_1x4v__rvv);
       f32_gemm_nr2_config->minmax.igemm[XNN_MR_TO_INDEX(7)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_f32_igemm_minmax_ukernel_7x4v__rvv);
       f32_gemm_nr2_config->init.f32 = xnn_init_f32_minmax_scalar_params;
-      f32_gemm_nr2_config->pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_pack_f32_gemm_gio_w;
-      f32_gemm_nr2_config->pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_x32_packw_gemm_goi_ukernel_x4v__rvv_u8;
+      f32_gemm_nr2_config->pack_gemm_gio = xnn_pack_f32_gemm_gio_w;
+      f32_gemm_nr2_config->pack_gemm_goi = xnn_x32_packw_gemm_goi_ukernel_x4v__rvv_u8;
       f32_gemm_nr2_config->mr = 7;
       f32_gemm_nr2_config->nr = 4 * hardware_config->vlenb / sizeof(float);
     } else {
@@ -2058,8 +2062,8 @@ static void init_f32_gemm_nr2_config_impl(struct xnn_gemm_config* f32_gemm_nr2_c
       f32_gemm_nr2_config->minmax.gemm[XNN_MR_TO_INDEX(4)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_f32_gemm_minmax_ukernel_4x2__scalar);
       f32_gemm_nr2_config->minmax.igemm[XNN_MR_TO_INDEX(4)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_f32_igemm_minmax_ukernel_4x2__scalar);
       f32_gemm_nr2_config->init.f32 = xnn_init_f32_minmax_scalar_params;
-      f32_gemm_nr2_config->pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_x32_packw_gemm_gio_ukernel_x2__scalar;
-      f32_gemm_nr2_config->pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_x32_packw_gemm_goi_ukernel_x2__scalar_float_u4;
+      f32_gemm_nr2_config->pack_gemm_gio = xnn_x32_packw_gemm_gio_ukernel_x2__scalar;
+      f32_gemm_nr2_config->pack_gemm_goi = xnn_x32_packw_gemm_goi_ukernel_x2__scalar_float_u4;
       f32_gemm_nr2_config->mr = 4;
       f32_gemm_nr2_config->nr = 2;
     }
@@ -2072,8 +2076,8 @@ static void init_f32_gemm_nr2_config_impl(struct xnn_gemm_config* f32_gemm_nr2_c
       f32_gemm_nr2_config->minmax.igemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_f32_igemm_minmax_ukernel_1x32__hvx_broadcast);
       f32_gemm_nr2_config->minmax.igemm[XNN_MR_TO_INDEX(8)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_f32_igemm_minmax_ukernel_8x32__hvx_broadcast);
       f32_gemm_nr2_config->init.f32 = xnn_init_f32_minmax_scalar_params;
-      f32_gemm_nr2_config->pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_x32_packw_gemm_gio_ukernel_x32__hvx_u2;
-      f32_gemm_nr2_config->pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_x32_packw_gemm_goi_ukernel_x32__hvx_u32;
+      f32_gemm_nr2_config->pack_gemm_gio = xnn_x32_packw_gemm_gio_ukernel_x32__hvx_u2;
+      f32_gemm_nr2_config->pack_gemm_goi = xnn_x32_packw_gemm_goi_ukernel_x32__hvx_u32;
       f32_gemm_nr2_config->mr = 8;
       f32_gemm_nr2_config->nr = 32;
     }
@@ -2083,8 +2087,8 @@ static void init_f32_gemm_nr2_config_impl(struct xnn_gemm_config* f32_gemm_nr2_c
     f32_gemm_nr2_config->minmax.gemm[XNN_MR_TO_INDEX(4)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_f32_gemm_minmax_ukernel_4x2__scalar);
     f32_gemm_nr2_config->minmax.igemm[XNN_MR_TO_INDEX(4)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_f32_igemm_minmax_ukernel_4x2__scalar);
     f32_gemm_nr2_config->init.f32 = xnn_init_f32_minmax_scalar_params;
-    f32_gemm_nr2_config->pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_x32_packw_gemm_gio_ukernel_x2__scalar;
-    f32_gemm_nr2_config->pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_x32_packw_gemm_goi_ukernel_x2__scalar_float_u4;
+    f32_gemm_nr2_config->pack_gemm_gio = xnn_x32_packw_gemm_gio_ukernel_x2__scalar;
+    f32_gemm_nr2_config->pack_gemm_goi = xnn_x32_packw_gemm_goi_ukernel_x2__scalar_float_u4;
     f32_gemm_nr2_config->mr = 4;
     f32_gemm_nr2_config->nr = 2;
   #endif
@@ -2114,14 +2118,14 @@ static void init_f32_qc4w_gemm_config(void) {
       f32_qc4w_gemm_config.minmax.gemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_f32_qc4w_gemm_minmax_ukernel_1x8__neon_lane_ld64);
       f32_qc4w_gemm_config.minmax.gemm[XNN_MR_TO_INDEX(4)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_f32_qc4w_gemm_minmax_ukernel_4x8__neon_lane_ld64);
       f32_qc4w_gemm_config.init.f32_qc4w = xnn_init_f32_qc4w_minmax_scalar_params;
-      f32_qc4w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_pack_f32_qc4w_gemm_goi_w;
+      f32_qc4w_gemm_config.pack_gemm_goi = xnn_pack_f32_qc4w_gemm_goi_w;
       f32_qc4w_gemm_config.mr = 4;
       f32_qc4w_gemm_config.nr = 8;
     } else {
       f32_qc4w_gemm_config.minmax.gemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_f32_qc4w_gemm_minmax_ukernel_1x4__scalar);
       f32_qc4w_gemm_config.minmax.gemm[XNN_MR_TO_INDEX(4)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_f32_qc4w_gemm_minmax_ukernel_4x4__scalar);
       f32_qc4w_gemm_config.init.f32_qc4w = xnn_init_f32_qc4w_minmax_scalar_params;
-      f32_qc4w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_pack_f32_qc4w_gemm_goi_w;
+      f32_qc4w_gemm_config.pack_gemm_goi = xnn_pack_f32_qc4w_gemm_goi_w;
       f32_qc4w_gemm_config.mr = 4;
       f32_qc4w_gemm_config.nr = 4;
     }
@@ -2154,7 +2158,7 @@ static void init_f32_qc4w_gemm_config(void) {
         break;
     }
     f32_qc4w_gemm_config.init.f32_qc4w = xnn_init_f32_qc4w_minmax_scalar_params;
-    f32_qc4w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_pack_f32_qc4w_gemm_goi_w;
+    f32_qc4w_gemm_config.pack_gemm_goi = xnn_pack_f32_qc4w_gemm_goi_w;
     f32_qc4w_gemm_config.mr = 6;
     f32_qc4w_gemm_config.nr = 8;
     #if XNN_MAX_UARCH_TYPES > 1
@@ -2183,7 +2187,7 @@ static void init_f32_qc4w_gemm_config(void) {
         f32_qc4w_gemm_config.minmax.gemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_f32_qc4w_gemm_minmax_ukernel_1x32__avx512skx_broadcast);
         f32_qc4w_gemm_config.minmax.gemm[XNN_MR_TO_INDEX(7)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_f32_qc4w_gemm_minmax_ukernel_7x32__avx512skx_broadcast);
         f32_qc4w_gemm_config.init.f32_qc4w = xnn_init_f32_qc4w_minmax_scalar_params;
-        f32_qc4w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_pack_f32_qc4w_gemm_goi_w;
+        f32_qc4w_gemm_config.pack_gemm_goi = xnn_pack_f32_qc4w_gemm_goi_w;
         f32_qc4w_gemm_config.mr = 7;
         f32_qc4w_gemm_config.nr = 32;
       } else
@@ -2193,7 +2197,7 @@ static void init_f32_qc4w_gemm_config(void) {
         f32_qc4w_gemm_config.minmax.gemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_f32_qc4w_gemm_minmax_ukernel_1x16__avx2_broadcast);
         f32_qc4w_gemm_config.minmax.gemm[XNN_MR_TO_INDEX(3)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_f32_qc4w_gemm_minmax_ukernel_3x16__avx2_broadcast);
         f32_qc4w_gemm_config.init.f32_qc4w = xnn_init_f32_qc4w_minmax_scalar_params;
-        f32_qc4w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_pack_f32_qc4w_gemm_goi_w;
+        f32_qc4w_gemm_config.pack_gemm_goi = xnn_pack_f32_qc4w_gemm_goi_w;
         f32_qc4w_gemm_config.mr = 3;
         f32_qc4w_gemm_config.nr = 16;
       } else
@@ -2203,7 +2207,7 @@ static void init_f32_qc4w_gemm_config(void) {
         f32_qc4w_gemm_config.minmax.gemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_f32_qc4w_gemm_minmax_ukernel_1x16__fma3_broadcast);
         f32_qc4w_gemm_config.minmax.gemm[XNN_MR_TO_INDEX(3)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_f32_qc4w_gemm_minmax_ukernel_3x16__fma3_broadcast);
         f32_qc4w_gemm_config.init.f32_qc4w = xnn_init_f32_qc4w_minmax_scalar_params;
-        f32_qc4w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_pack_f32_qc4w_gemm_goi_w;
+        f32_qc4w_gemm_config.pack_gemm_goi = xnn_pack_f32_qc4w_gemm_goi_w;
         f32_qc4w_gemm_config.mr = 3;
         f32_qc4w_gemm_config.nr = 16;
       } else
@@ -2213,7 +2217,7 @@ static void init_f32_qc4w_gemm_config(void) {
         f32_qc4w_gemm_config.minmax.gemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_f32_qc4w_gemm_minmax_ukernel_1x16__avx_broadcast);
         f32_qc4w_gemm_config.minmax.gemm[XNN_MR_TO_INDEX(3)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_f32_qc4w_gemm_minmax_ukernel_3x16__avx_broadcast);
         f32_qc4w_gemm_config.init.f32_qc4w = xnn_init_f32_qc4w_minmax_scalar_params;
-        f32_qc4w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_pack_f32_qc4w_gemm_goi_w;
+        f32_qc4w_gemm_config.pack_gemm_goi = xnn_pack_f32_qc4w_gemm_goi_w;
         f32_qc4w_gemm_config.mr = 3;
         f32_qc4w_gemm_config.nr = 16;
       } else
@@ -2223,7 +2227,7 @@ static void init_f32_qc4w_gemm_config(void) {
         f32_qc4w_gemm_config.minmax.gemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_f32_qc4w_gemm_minmax_ukernel_1x8__sse41_dup);
         f32_qc4w_gemm_config.minmax.gemm[XNN_MR_TO_INDEX(4)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_f32_qc4w_gemm_minmax_ukernel_4x8__sse41_dup);
         f32_qc4w_gemm_config.init.f32_qc4w = xnn_init_f32_qc4w_minmax_scalar_params;
-        f32_qc4w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_pack_f32_qc4w_gemm_goi_w;
+        f32_qc4w_gemm_config.pack_gemm_goi = xnn_pack_f32_qc4w_gemm_goi_w;
         f32_qc4w_gemm_config.mr = 4;
         f32_qc4w_gemm_config.nr = 8;
       } else
@@ -2232,7 +2236,7 @@ static void init_f32_qc4w_gemm_config(void) {
       f32_qc4w_gemm_config.minmax.gemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_f32_qc4w_gemm_minmax_ukernel_1x4__scalar);
       f32_qc4w_gemm_config.minmax.gemm[XNN_MR_TO_INDEX(4)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_f32_qc4w_gemm_minmax_ukernel_4x4__scalar);
       f32_qc4w_gemm_config.init.f32_qc4w = xnn_init_f32_qc4w_minmax_scalar_params;
-      f32_qc4w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_pack_f32_qc4w_gemm_goi_w;
+      f32_qc4w_gemm_config.pack_gemm_goi = xnn_pack_f32_qc4w_gemm_goi_w;
       f32_qc4w_gemm_config.mr = 4;
       f32_qc4w_gemm_config.nr = 4;
     }
@@ -2240,7 +2244,7 @@ static void init_f32_qc4w_gemm_config(void) {
     f32_qc4w_gemm_config.minmax.gemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_f32_qc4w_gemm_minmax_ukernel_1x4__scalar);
     f32_qc4w_gemm_config.minmax.gemm[XNN_MR_TO_INDEX(4)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_f32_qc4w_gemm_minmax_ukernel_4x4__scalar);
     f32_qc4w_gemm_config.init.f32_qc4w = xnn_init_f32_qc4w_minmax_scalar_params;
-    f32_qc4w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_pack_f32_qc4w_gemm_goi_w;
+    f32_qc4w_gemm_config.pack_gemm_goi = xnn_pack_f32_qc4w_gemm_goi_w;
     f32_qc4w_gemm_config.mr = 4;
     f32_qc4w_gemm_config.nr = 4;
   #endif
@@ -2263,16 +2267,16 @@ static void init_f32_qc8w_gemm_config(void) {
       f32_qc8w_gemm_config.minmax.gemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_f32_qc8w_gemm_minmax_ukernel_1x8__neon_lane_ld64);
       f32_qc8w_gemm_config.minmax.gemm[XNN_MR_TO_INDEX(4)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_f32_qc8w_gemm_minmax_ukernel_4x8__neon_lane_ld64);
       f32_qc8w_gemm_config.init.f32 = xnn_init_f32_minmax_scalar_params;
-      f32_qc8w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_x8_packw_gemm_goi_ukernel_x8__neon_u16_prfm;
-      f32_qc8w_gemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_x8_packw_gemm_gio_ukernel_x8__scalar;
+      f32_qc8w_gemm_config.pack_gemm_goi = xnn_x8_packw_gemm_goi_ukernel_x8__neon_u16_prfm;
+      f32_qc8w_gemm_config.pack_gemm_gio = xnn_x8_packw_gemm_gio_ukernel_x8__scalar;
       f32_qc8w_gemm_config.mr = 4;
       f32_qc8w_gemm_config.nr = 8;
     } else {
       f32_qc8w_gemm_config.minmax.gemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_f32_qc8w_gemm_minmax_ukernel_1x4__scalar);
       f32_qc8w_gemm_config.minmax.gemm[XNN_MR_TO_INDEX(4)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_f32_qc8w_gemm_minmax_ukernel_4x4__scalar);
       f32_qc8w_gemm_config.init.f32 = xnn_init_f32_minmax_scalar_params;
-      f32_qc8w_gemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_x8_packw_gemm_gio_ukernel_x4__scalar;
-      f32_qc8w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_x8_packw_gemm_goi_ukernel_x4__scalar_u2;
+      f32_qc8w_gemm_config.pack_gemm_gio = xnn_x8_packw_gemm_gio_ukernel_x4__scalar;
+      f32_qc8w_gemm_config.pack_gemm_goi = xnn_x8_packw_gemm_goi_ukernel_x4__scalar_u2;
       f32_qc8w_gemm_config.mr = 4;
       f32_qc8w_gemm_config.nr = 4;
     }
@@ -2293,8 +2297,8 @@ static void init_f32_qc8w_gemm_config(void) {
               break;
           }
           f32_qc8w_gemm_config.init.f32 = xnn_init_f32_minmax_scalar_params;
-          f32_qc8w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_x8_packw_gemm_goi_ukernel_x8__neon_u16_prfm;
-          f32_qc8w_gemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_x8_packw_gemm_gio_ukernel_x8__scalar;
+          f32_qc8w_gemm_config.pack_gemm_goi = xnn_x8_packw_gemm_goi_ukernel_x8__neon_u16_prfm;
+          f32_qc8w_gemm_config.pack_gemm_gio = xnn_x8_packw_gemm_gio_ukernel_x8__scalar;
           f32_qc8w_gemm_config.mr = 8;
           f32_qc8w_gemm_config.nr = 8;
         } else
@@ -2325,8 +2329,8 @@ static void init_f32_qc8w_gemm_config(void) {
           f32_qc8w_gemm_config.minmax.gemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_f32_qc8w_gemm_minmax_ukernel_1x8__asm_aarch64_neonfma_ld128_acc4);
           f32_qc8w_gemm_config.minmax.gemm[XNN_MR_TO_INDEX(6)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_f32_qc8w_gemm_minmax_ukernel_6x8__asm_aarch64_neonfma_ld128);
           f32_qc8w_gemm_config.init.f32 = xnn_init_f32_minmax_scalar_params;
-          f32_qc8w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_x8_packw_gemm_goi_ukernel_x8__neon_u16_prfm;
-          f32_qc8w_gemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_x8_packw_gemm_gio_ukernel_x8__scalar;
+          f32_qc8w_gemm_config.pack_gemm_goi = xnn_x8_packw_gemm_goi_ukernel_x8__neon_u16_prfm;
+          f32_qc8w_gemm_config.pack_gemm_gio = xnn_x8_packw_gemm_gio_ukernel_x8__scalar;
           f32_qc8w_gemm_config.mr = 6;
           f32_qc8w_gemm_config.nr = 8;
       }
@@ -2363,8 +2367,8 @@ static void init_f32_qc8w_gemm_config(void) {
         f32_qc8w_gemm_config.minmax.gemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_f32_qc8w_gemm_minmax_ukernel_1x8__asm_aarch64_neonfma_ld128);
         f32_qc8w_gemm_config.minmax.gemm[XNN_MR_TO_INDEX(6)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_f32_qc8w_gemm_minmax_ukernel_6x8__asm_aarch64_neonfma_ld128);
         f32_qc8w_gemm_config.init.f32 = xnn_init_f32_minmax_scalar_params;
-        f32_qc8w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_x8_packw_gemm_goi_ukernel_x8__neon_u16_prfm;
-        f32_qc8w_gemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_x8_packw_gemm_gio_ukernel_x8__scalar;
+        f32_qc8w_gemm_config.pack_gemm_goi = xnn_x8_packw_gemm_goi_ukernel_x8__neon_u16_prfm;
+        f32_qc8w_gemm_config.pack_gemm_gio = xnn_x8_packw_gemm_gio_ukernel_x8__scalar;
         f32_qc8w_gemm_config.mr = 6;
         f32_qc8w_gemm_config.nr = 8;
       #else  // !XNN_ENABLE_ASSEMBLY
@@ -2406,8 +2410,8 @@ static void init_f32_qc8w_gemm_config(void) {
           f32_qc8w_gemm_config.mr = 6;
         #endif
         f32_qc8w_gemm_config.init.f32 = xnn_init_f32_minmax_scalar_params;
-        f32_qc8w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_x8_packw_gemm_goi_ukernel_x8__neon_u16_prfm;
-        f32_qc8w_gemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_x8_packw_gemm_gio_ukernel_x8__scalar;
+        f32_qc8w_gemm_config.pack_gemm_goi = xnn_x8_packw_gemm_goi_ukernel_x8__neon_u16_prfm;
+        f32_qc8w_gemm_config.pack_gemm_gio = xnn_x8_packw_gemm_gio_ukernel_x8__scalar;
         f32_qc8w_gemm_config.nr = 8;
       #endif  // XNN_ENABLE_ASSEMBLY
     #endif  // XNN_ENABLE_ASSEMBLY && !XNN_PLATFORM_IOS && !XNN_PLATFORM_MAC
@@ -2420,13 +2424,13 @@ static void init_f32_qc8w_gemm_config(void) {
         f32_qc8w_gemm_config.minmax.gemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_f32_qc8w_gemm_minmax_ukernel_1x32__avx512skx_broadcast);
         f32_qc8w_gemm_config.minmax.gemm[XNN_MR_TO_INDEX(7)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_f32_qc8w_gemm_minmax_ukernel_7x32__avx512skx_broadcast);
         f32_qc8w_gemm_config.init.f32 = xnn_init_f32_minmax_scalar_params;
-        f32_qc8w_gemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_x8_packw_gemm_gio_ukernel_x32__scalar;
+        f32_qc8w_gemm_config.pack_gemm_gio = xnn_x8_packw_gemm_gio_ukernel_x32__scalar;
       #if XNN_ENABLE_AVX2
-        f32_qc8w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_x8_packw_gemm_goi_ukernel_x32__avx2_u16;
+        f32_qc8w_gemm_config.pack_gemm_goi = xnn_x8_packw_gemm_goi_ukernel_x32__avx2_u16;
       #elif XNN_ENABLE_AVX256SKX
-        f32_qc8w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_x8_packw_gemm_goi_ukernel_x32__avx256skx_u16;
+        f32_qc8w_gemm_config.pack_gemm_goi = xnn_x8_packw_gemm_goi_ukernel_x32__avx256skx_u16;
       #else
-        f32_qc8w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_pack_f32_qs8w_gemm_goi_w;
+        f32_qc8w_gemm_config.pack_gemm_goi = xnn_pack_f32_qs8w_gemm_goi_w;
       #endif
         f32_qc8w_gemm_config.mr = 7;
         f32_qc8w_gemm_config.nr = 32;
@@ -2437,8 +2441,8 @@ static void init_f32_qc8w_gemm_config(void) {
         f32_qc8w_gemm_config.minmax.gemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_f32_qc8w_gemm_minmax_ukernel_1x16__avx2_broadcast);
         f32_qc8w_gemm_config.minmax.gemm[XNN_MR_TO_INDEX(5)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_f32_qc8w_gemm_minmax_ukernel_5x16__avx2_broadcast);
         f32_qc8w_gemm_config.init.f32 = xnn_init_f32_minmax_scalar_params;
-        f32_qc8w_gemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_x8_packw_gemm_gio_ukernel_x16__scalar;
-        f32_qc8w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_x8_packw_gemm_goi_ukernel_x16__avx2_u16;
+        f32_qc8w_gemm_config.pack_gemm_gio = xnn_x8_packw_gemm_gio_ukernel_x16__scalar;
+        f32_qc8w_gemm_config.pack_gemm_goi = xnn_x8_packw_gemm_goi_ukernel_x16__avx2_u16;
         f32_qc8w_gemm_config.mr = 5;
         f32_qc8w_gemm_config.nr = 16;
       } else
@@ -2448,8 +2452,8 @@ static void init_f32_qc8w_gemm_config(void) {
         f32_qc8w_gemm_config.minmax.gemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_f32_qc8w_gemm_minmax_ukernel_1x16__fma3_broadcast);
         f32_qc8w_gemm_config.minmax.gemm[XNN_MR_TO_INDEX(5)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_f32_qc8w_gemm_minmax_ukernel_5x16__fma3_broadcast);
         f32_qc8w_gemm_config.init.f32 = xnn_init_f32_minmax_scalar_params;
-        f32_qc8w_gemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_x8_packw_gemm_gio_ukernel_x16__scalar;
-        f32_qc8w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_x8_packw_gemm_goi_ukernel_x16__scalar_u2;
+        f32_qc8w_gemm_config.pack_gemm_gio = xnn_x8_packw_gemm_gio_ukernel_x16__scalar;
+        f32_qc8w_gemm_config.pack_gemm_goi = xnn_x8_packw_gemm_goi_ukernel_x16__scalar_u2;
         f32_qc8w_gemm_config.mr = 5;
         f32_qc8w_gemm_config.nr = 16;
       } else
@@ -2459,8 +2463,8 @@ static void init_f32_qc8w_gemm_config(void) {
         f32_qc8w_gemm_config.minmax.gemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_f32_qc8w_gemm_minmax_ukernel_1x16__avx_broadcast);
         f32_qc8w_gemm_config.minmax.gemm[XNN_MR_TO_INDEX(5)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_f32_qc8w_gemm_minmax_ukernel_5x16__avx_broadcast);
         f32_qc8w_gemm_config.init.f32 = xnn_init_f32_minmax_scalar_params;
-        f32_qc8w_gemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_x8_packw_gemm_gio_ukernel_x16__scalar;
-        f32_qc8w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_x8_packw_gemm_goi_ukernel_x16__scalar_u2;
+        f32_qc8w_gemm_config.pack_gemm_gio = xnn_x8_packw_gemm_gio_ukernel_x16__scalar;
+        f32_qc8w_gemm_config.pack_gemm_goi = xnn_x8_packw_gemm_goi_ukernel_x16__scalar_u2;
         f32_qc8w_gemm_config.mr = 5;
         f32_qc8w_gemm_config.nr = 16;
       } else
@@ -2470,8 +2474,8 @@ static void init_f32_qc8w_gemm_config(void) {
         f32_qc8w_gemm_config.minmax.gemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_f32_qc8w_gemm_minmax_ukernel_1x8__sse41_dup);
         f32_qc8w_gemm_config.minmax.gemm[XNN_MR_TO_INDEX(4)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_f32_qc8w_gemm_minmax_ukernel_4x8__sse41_dup);
         f32_qc8w_gemm_config.init.f32 = xnn_init_f32_minmax_scalar_params;
-        f32_qc8w_gemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_x8_packw_gemm_gio_ukernel_x8__scalar;
-        f32_qc8w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_x8_packw_gemm_goi_ukernel_x8__scalar_u2;
+        f32_qc8w_gemm_config.pack_gemm_gio = xnn_x8_packw_gemm_gio_ukernel_x8__scalar;
+        f32_qc8w_gemm_config.pack_gemm_goi = xnn_x8_packw_gemm_goi_ukernel_x8__scalar_u2;
         f32_qc8w_gemm_config.mr = 4;
         f32_qc8w_gemm_config.nr = 8;
       } else
@@ -2480,8 +2484,8 @@ static void init_f32_qc8w_gemm_config(void) {
       f32_qc8w_gemm_config.minmax.gemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_f32_qc8w_gemm_minmax_ukernel_1x4__scalar);
       f32_qc8w_gemm_config.minmax.gemm[XNN_MR_TO_INDEX(4)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_f32_qc8w_gemm_minmax_ukernel_4x4__scalar);
       f32_qc8w_gemm_config.init.f32 = xnn_init_f32_minmax_scalar_params;
-      f32_qc8w_gemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_x8_packw_gemm_gio_ukernel_x4__scalar;
-      f32_qc8w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_x8_packw_gemm_goi_ukernel_x4__scalar_u2;
+      f32_qc8w_gemm_config.pack_gemm_gio = xnn_x8_packw_gemm_gio_ukernel_x4__scalar;
+      f32_qc8w_gemm_config.pack_gemm_goi = xnn_x8_packw_gemm_goi_ukernel_x4__scalar_u2;
       f32_qc8w_gemm_config.mr = 4;
       f32_qc8w_gemm_config.nr = 4;
     }
@@ -2506,16 +2510,16 @@ static void init_f32_qc8w_gemm_config(void) {
     #endif
 
     f32_qc8w_gemm_config.init.f32 = xnn_init_f32_minmax_scalar_params;
-    f32_qc8w_gemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_x8_packw_gemm_gio_ukernel_x8__scalar;
-    f32_qc8w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_x8_packw_gemm_goi_ukernel_x8__scalar_u2;
+    f32_qc8w_gemm_config.pack_gemm_gio = xnn_x8_packw_gemm_gio_ukernel_x8__scalar;
+    f32_qc8w_gemm_config.pack_gemm_goi = xnn_x8_packw_gemm_goi_ukernel_x8__scalar_u2;
     f32_qc8w_gemm_config.mr = 4;
     f32_qc8w_gemm_config.nr = 8;
   #else
     f32_qc8w_gemm_config.minmax.gemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_f32_qc8w_gemm_minmax_ukernel_1x4__scalar);
     f32_qc8w_gemm_config.minmax.gemm[XNN_MR_TO_INDEX(4)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_f32_qc8w_gemm_minmax_ukernel_4x4__scalar);
     f32_qc8w_gemm_config.init.f32 = xnn_init_f32_minmax_scalar_params;
-    f32_qc8w_gemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_x8_packw_gemm_gio_ukernel_x4__scalar;
-    f32_qc8w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_x8_packw_gemm_goi_ukernel_x4__scalar_u2;
+    f32_qc8w_gemm_config.pack_gemm_gio = xnn_x8_packw_gemm_gio_ukernel_x4__scalar;
+    f32_qc8w_gemm_config.pack_gemm_goi = xnn_x8_packw_gemm_goi_ukernel_x4__scalar_u2;
     f32_qc8w_gemm_config.mr = 4;
     f32_qc8w_gemm_config.nr = 4;
   #endif
@@ -2530,12 +2534,11 @@ static void init_qdu8_f16_qc4w_gemm_config(void) {
   qdu8_f16_qc4w_gemm_config.bias_element_size = sizeof(float);
   // Use the same packing function throughout.
   qdu8_f16_qc4w_gemm_config.pack_weights_and_biases =
-      (xnn_pack_weights_and_biases_fn)xnn_pack_qs4_weights_and_biases;
+      xnn_pack_qs4_weights_and_biases;
   qdu8_f16_qc4w_gemm_config.packed_stride_weights_and_biases =
-      (xnn_packed_stride_weights_and_biases_fn)
-          xnn_packed_stride_qs4_weights_and_biases;
-  qdu8_f16_qc4w_gemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_pack_qs8_qc4w_gemm_gio_w;
-  qdu8_f16_qc4w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_pack_qs8_qc4w_gemm_goi_w;
+      xnn_packed_stride_qs4_weights_and_biases;
+  qdu8_f16_qc4w_gemm_config.pack_gemm_gio = xnn_pack_qs8_qc4w_gemm_gio_w;
+  qdu8_f16_qc4w_gemm_config.pack_gemm_goi = xnn_pack_qs8_qc4w_gemm_goi_w;
 
   // Arch-specific parameters.
   #if XNN_ARCH_X86 || XNN_ARCH_X86_64
@@ -2549,7 +2552,7 @@ static void init_qdu8_f16_qc4w_gemm_config(void) {
         qdu8_f16_qc4w_gemm_config.minmax.dqgemm[XNN_MR_TO_INDEX(8)] = XNN_INIT_HMP_DQGEMM_UKERNEL(xnn_qd8_f16_qc4w_gemm_minmax_ukernel_8x8c8__avx256vnni);
         qdu8_f16_qc4w_gemm_config.pack_weights_and_biases = NULL;  // Override the default packing function.
         qdu8_f16_qc4w_gemm_config.packed_stride_weights_and_biases = NULL;  // Override the default packing function.
-        qdu8_f16_qc4w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_qs8_qc4w_packw_gemm_goi_ukernel_x8c8__avx256vnni;
+        qdu8_f16_qc4w_gemm_config.pack_gemm_goi = xnn_qs8_qc4w_packw_gemm_goi_ukernel_x8c8__avx256vnni;
         qdu8_f16_qc4w_gemm_config.init.f16_qc4w = xnn_init_f16_qc4w_minmax_scalar_params;
         qdu8_f16_qc4w_gemm_config.mr = 8;
         qdu8_f16_qc4w_gemm_config.nr = 8;
@@ -2564,7 +2567,7 @@ static void init_qdu8_f16_qc4w_gemm_config(void) {
         qdu8_f16_qc4w_gemm_config.minmax.dqgemm[XNN_MR_TO_INDEX(5)] = XNN_INIT_HMP_DQGEMM_UKERNEL(xnn_qd8_f16_qc4w_gemm_minmax_ukernel_5x8c8__avxvnni_prfm);
         qdu8_f16_qc4w_gemm_config.pack_weights_and_biases = NULL;  // Override the default packing function.
         qdu8_f16_qc4w_gemm_config.packed_stride_weights_and_biases = NULL;  // Override the default packing function.
-        qdu8_f16_qc4w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_qs8_qc4w_packw_gemm_goi_ukernel_x8c8__avxvnni;
+        qdu8_f16_qc4w_gemm_config.pack_gemm_goi = xnn_qs8_qc4w_packw_gemm_goi_ukernel_x8c8__avxvnni;
         qdu8_f16_qc4w_gemm_config.init.f16_qc4w = xnn_init_f16_qc4w_minmax_scalar_params;
         qdu8_f16_qc4w_gemm_config.mr = 5;
         qdu8_f16_qc4w_gemm_config.nr = 8;
@@ -2579,9 +2582,9 @@ static void init_qdu8_f16_qc4w_gemm_config(void) {
         qdu8_f16_qc4w_gemm_config.minmax.dqgemm[XNN_MR_TO_INDEX(8)] = XNN_INIT_HMP_DQGEMM_UKERNEL(xnn_qd8_f16_qc4w_gemm_minmax_ukernel_8x8c8__avx256skx_madd_prfm);
         qdu8_f16_qc4w_gemm_config.pack_weights_and_biases = NULL;  // Override the default packing function.
         qdu8_f16_qc4w_gemm_config.packed_stride_weights_and_biases = NULL;  // Override the default packing function.
-        qdu8_f16_qc4w_gemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_pack_qs8_qc4uw_gemm_gio_w;
+        qdu8_f16_qc4w_gemm_config.pack_gemm_gio = xnn_pack_qs8_qc4uw_gemm_gio_w;
         // TODO(fbarchard): generate avx2 packw instead of sse2 in future
-        qdu8_f16_qc4w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_qs8_qc4uw_packw_gemm_goi_ukernel_x8c8__sse2;
+        qdu8_f16_qc4w_gemm_config.pack_gemm_goi = xnn_qs8_qc4uw_packw_gemm_goi_ukernel_x8c8__sse2;
         qdu8_f16_qc4w_gemm_config.init.f16_qc4w = xnn_init_f16_qc4w_minmax_scalar_params;
         qdu8_f16_qc4w_gemm_config.mr = 8;
         qdu8_f16_qc4w_gemm_config.nr = 8;
@@ -2596,9 +2599,9 @@ static void init_qdu8_f16_qc4w_gemm_config(void) {
         qdu8_f16_qc4w_gemm_config.minmax.dqgemm[XNN_MR_TO_INDEX(4)] = XNN_INIT_HMP_DQGEMM_UKERNEL(xnn_qd8_f16_qc4w_gemm_minmax_ukernel_4x8c8__avx2_madd_prfm);
         qdu8_f16_qc4w_gemm_config.pack_weights_and_biases = NULL;  // Override the default packing function.
         qdu8_f16_qc4w_gemm_config.packed_stride_weights_and_biases = NULL;  // Override the default packing function.
-        qdu8_f16_qc4w_gemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_pack_qs8_qc4uw_gemm_gio_w;
+        qdu8_f16_qc4w_gemm_config.pack_gemm_gio = xnn_pack_qs8_qc4uw_gemm_gio_w;
         // TODO(fbarchard): generate avx2 packw instead of sse2 in future
-        qdu8_f16_qc4w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_qs8_qc4uw_packw_gemm_goi_ukernel_x8c8__sse2;
+        qdu8_f16_qc4w_gemm_config.pack_gemm_goi = xnn_qs8_qc4uw_packw_gemm_goi_ukernel_x8c8__sse2;
         qdu8_f16_qc4w_gemm_config.init.f16_qc4w = xnn_init_f16_qc4w_minmax_scalar_params;
         qdu8_f16_qc4w_gemm_config.mr = 4;
         qdu8_f16_qc4w_gemm_config.nr = 8;
@@ -2619,12 +2622,11 @@ static void init_qd8_f16_qc4w_gemm_config(void) {
   qd8_f16_qc4w_gemm_config.bias_element_size = sizeof(float);
   // Use the same packing function throughout.
   qd8_f16_qc4w_gemm_config.pack_weights_and_biases =
-      (xnn_pack_weights_and_biases_fn)xnn_pack_qs4_weights_and_biases;
+      xnn_pack_qs4_weights_and_biases;
   qd8_f16_qc4w_gemm_config.packed_stride_weights_and_biases =
-      (xnn_packed_stride_weights_and_biases_fn)
-          xnn_packed_stride_qs4_weights_and_biases;
-  qd8_f16_qc4w_gemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_pack_qs8_qc4w_gemm_gio_w;
-  qd8_f16_qc4w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_pack_qs8_qc4w_gemm_goi_w;
+      xnn_packed_stride_qs4_weights_and_biases;
+  qd8_f16_qc4w_gemm_config.pack_gemm_gio = xnn_pack_qs8_qc4w_gemm_gio_w;
+  qd8_f16_qc4w_gemm_config.pack_gemm_goi = xnn_pack_qs8_qc4w_gemm_goi_w;
 
   // Arch-specific parameters.
   #if XNN_ENABLE_ARM_FP16_SCALAR && XNN_ENABLE_ARM_FP16_VECTOR && XNN_ARCH_ARM
@@ -2662,7 +2664,7 @@ static void init_qd8_f16_qc4w_gemm_config(void) {
         qd8_f16_qc4w_gemm_config.minmax.dqgemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_DQGEMM_UKERNEL(xnn_qd8_f16_qc4w_gemm_minmax_ukernel_1x16c8__neoni8mm);
         qd8_f16_qc4w_gemm_config.minmax.dqgemm[XNN_MR_TO_INDEX(4)] = XNN_INIT_HMP_DQGEMM_UKERNEL(xnn_qd8_f16_qc4w_gemm_minmax_ukernel_4x16c8__neoni8mm);
         qd8_f16_qc4w_gemm_config.init.f16_qc4w = xnn_init_f16_qc4w_minmax_scalar_params;
-        qd8_f16_qc4w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_qs8_qc4w_packw_gemm_goi_ukernel_x16c8__neon_prfm;
+        qd8_f16_qc4w_gemm_config.pack_gemm_goi = xnn_qs8_qc4w_packw_gemm_goi_ukernel_x16c8__neon_prfm;
         qd8_f16_qc4w_gemm_config.pack_weights_and_biases = NULL;  // Override the default packing function.
         qd8_f16_qc4w_gemm_config.packed_stride_weights_and_biases = NULL;  // Override the default packing function.
         qd8_f16_qc4w_gemm_config.mr = 4;
@@ -2719,14 +2721,13 @@ static void init_qd8_f16_qc2w_gemm_config(void) {
   qd8_f16_qc2w_gemm_config.init.f16 = xnn_init_f16_minmax_scalar_params;
   // Use the same packing function throughout.
   qd8_f16_qc2w_gemm_config.pack_weights_and_biases =
-      (xnn_pack_weights_and_biases_fn)xnn_pack_qd8_qc2w_weights_and_biases;
+      xnn_pack_qd8_qc2w_weights_and_biases;
   qd8_f16_qc2w_gemm_config.packed_stride_weights_and_biases =
-      (xnn_packed_stride_weights_and_biases_fn)
-          xnn_packed_stride_qc2w_weights_and_biases;
+      xnn_packed_stride_qc2w_weights_and_biases;
   qd8_f16_qc2w_gemm_config.pack_gemm_gio =
-      (xnn_packw_gemm_gio_ukernel_fn) xnn_pack_qd8_qc2w_gemm_gio_w;  // Ignored
+      xnn_pack_qd8_qc2w_gemm_gio_w;  // Ignored
   qd8_f16_qc2w_gemm_config.pack_gemm_goi =
-      (xnn_packw_gemm_goi_ukernel_fn) xnn_pack_qd8_qc2w_gemm_goi_w;  // Overridden by arch-specific packw
+      xnn_pack_qd8_qc2w_gemm_goi_w;  // Overridden by arch-specific packw
 
   #if XNN_ENABLE_ARM_FP16_VECTOR && (XNN_ARCH_ARM || XNN_ARCH_ARM64)
     const struct xnn_hardware_config* hardware_config = xnn_init_hardware_config();
@@ -2745,24 +2746,24 @@ static void init_qd8_f16_qc2w_gemm_config(void) {
     #endif  // XNN_ARCH_ARM64 && XNN_ENABLE_ARM_I8MM
     #if XNN_ENABLE_ARM_DOTPROD
       if (hardware_config->arch_flags & xnn_arch_arm_neon_dot) {
-          qd8_f16_qc2w_gemm_config.minmax.dqgemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_DQGEMM_UKERNEL(xnn_qd8_f16_qc2w_gemm_minmax_ukernel_1x8c4__neondotfp16arith);
+          qd8_f16_qc2w_gemm_config.minmax.dqgemm_qc2w[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_DQGEMM_QC2W_UKERNEL(xnn_qd8_f16_qc2w_gemm_minmax_ukernel_1x8c4__neondotfp16arith);
           #if XNN_ARCH_ARM64
-            qd8_f16_qc2w_gemm_config.minmax.dqgemm[XNN_MR_TO_INDEX(8)] = XNN_INIT_HMP_DQGEMM_UKERNEL(xnn_qd8_f16_qc2w_gemm_minmax_ukernel_8x8c4__neondotfp16arith);
+            qd8_f16_qc2w_gemm_config.minmax.dqgemm_qc2w[XNN_MR_TO_INDEX(8)] = XNN_INIT_HMP_DQGEMM_QC2W_UKERNEL(xnn_qd8_f16_qc2w_gemm_minmax_ukernel_8x8c4__neondotfp16arith);
             qd8_f16_qc2w_gemm_config.mr = 8;
           #else
             // TODO: fix sdot lane intrinsic bug that causes dup and register spill
-            qd8_f16_qc2w_gemm_config.minmax.dqgemm[XNN_MR_TO_INDEX(2)] = XNN_INIT_HMP_DQGEMM_UKERNEL(xnn_qd8_f16_qc2w_gemm_minmax_ukernel_2x8c4__neondotfp16arith);
+            qd8_f16_qc2w_gemm_config.minmax.dqgemm_qc2w[XNN_MR_TO_INDEX(2)] = XNN_INIT_HMP_DQGEMM_QC2W_UKERNEL(xnn_qd8_f16_qc2w_gemm_minmax_ukernel_2x8c4__neondotfp16arith);
             qd8_f16_qc2w_gemm_config.mr = 2;
           #endif
           qd8_f16_qc2w_gemm_config.pack_gemm_goi =
-              (xnn_packw_gemm_goi_ukernel_fn) xnn_qd8_qc2w_packw_gemm_goi_ukernel_x8c4__neon_prfm;
+              xnn_qd8_qc2w_packw_gemm_goi_ukernel_x8c4__neon_prfm;
           qd8_f16_qc2w_gemm_config.nr = 8;
           qd8_f16_qc2w_gemm_config.log2_kr = 2;
       } else
     #endif  // XNN_ENABLE_ARM_DOTPROD
     {
-      qd8_f16_qc2w_gemm_config.minmax.dqgemm[XNN_MR_TO_INDEX(1)] =
-          XNN_INIT_HMP_DQGEMM_UKERNEL(xnn_qd8_f16_qc2w_gemm_minmax_ukernel_1x2__scalar);
+      qd8_f16_qc2w_gemm_config.minmax.dqgemm_qc2w[XNN_MR_TO_INDEX(1)] =
+          XNN_INIT_HMP_DQGEMM_QC2W_UKERNEL(xnn_qd8_f16_qc2w_gemm_minmax_ukernel_1x2__scalar);
       qd8_f16_qc2w_gemm_config.mr = 1;
       qd8_f16_qc2w_gemm_config.nr = 2;
     }
@@ -2774,16 +2775,16 @@ static void init_qd8_f16_qc2w_gemm_config(void) {
       if (hardware_config->arch_flags & xnn_arch_x86_avx512amx) {
         qd8_f16_qc2w_gemm_config.arch = xnn_arch_x86_avx512amx;
         #if XNN_ENABLE_AVX512VNNI
-        qd8_f16_qc2w_gemm_config.minmax.dqgemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_DQGEMM_UKERNEL(xnn_qd8_f16_qc2w_gemm_minmax_ukernel_1x64c4__avx512vnni_prfm);
+        qd8_f16_qc2w_gemm_config.minmax.dqgemm_qc2w[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_DQGEMM_QC2W_UKERNEL(xnn_qd8_f16_qc2w_gemm_minmax_ukernel_1x64c4__avx512vnni_prfm);
         #else
-        qd8_f16_qc2w_gemm_config.minmax.dqgemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_DQGEMM_UKERNEL(xnn_qd8_f16_qc2w_gemm_minmax_ukernel_1x64c4__avx512amx);
+        qd8_f16_qc2w_gemm_config.minmax.dqgemm_qc2w[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_DQGEMM_QC2W_UKERNEL(xnn_qd8_f16_qc2w_gemm_minmax_ukernel_1x64c4__avx512amx);
         #endif
-        qd8_f16_qc2w_gemm_config.minmax.dqgemm[XNN_MR_TO_INDEX(16)] = XNN_INIT_HMP_DQGEMM_UKERNEL(xnn_qd8_f16_qc2w_gemm_minmax_ukernel_16x64c4__avx512amx_prfm);
+        qd8_f16_qc2w_gemm_config.minmax.dqgemm_qc2w[XNN_MR_TO_INDEX(16)] = XNN_INIT_HMP_DQGEMM_QC2W_UKERNEL(xnn_qd8_f16_qc2w_gemm_minmax_ukernel_16x64c4__avx512amx_prfm);
         qd8_f16_qc2w_gemm_config.mr = 16;
         qd8_f16_qc2w_gemm_config.nr = 64;
         qd8_f16_qc2w_gemm_config.log2_kr = 2;
         #if XNN_ENABLE_AVX256VNNI
-        qd8_f16_qc2w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_qd8_qc2w_packw_gemm_goi_ukernel_x64c4__avx256vnni_prfm;
+        qd8_f16_qc2w_gemm_config.pack_gemm_goi = xnn_qd8_qc2w_packw_gemm_goi_ukernel_x64c4__avx256vnni_prfm;
         #endif
       } else
     #endif
@@ -2791,10 +2792,10 @@ static void init_qd8_f16_qc2w_gemm_config(void) {
       // AMD Zen4 and Zen5 have gfni but it is slow.
       if ((hardware_config->arch_flags & xnn_arch_x86_avx512vnnigfni) && hardware_config->uarch[XNN_UARCH_INDEX] != xnn_uarch_zen4 && hardware_config->uarch[XNN_UARCH_INDEX] != xnn_uarch_zen5) {
         qd8_f16_qc2w_gemm_config.arch = xnn_arch_x86_avx512vnnigfni;
-        qd8_f16_qc2w_gemm_config.minmax.dqgemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_DQGEMM_UKERNEL(xnn_qd8_f16_qc2w_gemm_minmax_ukernel_1x16c8__avx512vnnigfni_prfm);
-        qd8_f16_qc2w_gemm_config.minmax.dqgemm[XNN_MR_TO_INDEX(8)] = XNN_INIT_HMP_DQGEMM_UKERNEL(xnn_qd8_f16_qc2w_gemm_minmax_ukernel_8x16c8__avx512vnnigfni_prfm);
+        qd8_f16_qc2w_gemm_config.minmax.dqgemm_qc2w[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_DQGEMM_QC2W_UKERNEL(xnn_qd8_f16_qc2w_gemm_minmax_ukernel_1x16c8__avx512vnnigfni_prfm);
+        qd8_f16_qc2w_gemm_config.minmax.dqgemm_qc2w[XNN_MR_TO_INDEX(8)] = XNN_INIT_HMP_DQGEMM_QC2W_UKERNEL(xnn_qd8_f16_qc2w_gemm_minmax_ukernel_8x16c8__avx512vnnigfni_prfm);
         #if XNN_ENABLE_AVX256SKX
-        qd8_f16_qc2w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_qd8_qc2w_packw_gemm_goi_ukernel_x16c8__avx256skx_prfm;
+        qd8_f16_qc2w_gemm_config.pack_gemm_goi = xnn_qd8_qc2w_packw_gemm_goi_ukernel_x16c8__avx256skx_prfm;
         #endif
         qd8_f16_qc2w_gemm_config.mr = 8;
         qd8_f16_qc2w_gemm_config.nr = 16;
@@ -2804,10 +2805,10 @@ static void init_qd8_f16_qc2w_gemm_config(void) {
     #if XNN_ENABLE_AVX512VNNI
       if (hardware_config->arch_flags & xnn_arch_x86_avx512vnni) {
         qd8_f16_qc2w_gemm_config.arch = xnn_arch_x86_avx512vnni;
-        qd8_f16_qc2w_gemm_config.minmax.dqgemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_DQGEMM_UKERNEL(xnn_qd8_f16_qc2w_gemm_minmax_ukernel_1x16c8__avx512vnni_prfm);
-        qd8_f16_qc2w_gemm_config.minmax.dqgemm[XNN_MR_TO_INDEX(8)] = XNN_INIT_HMP_DQGEMM_UKERNEL(xnn_qd8_f16_qc2w_gemm_minmax_ukernel_8x16c8__avx512vnni_prfm);
+        qd8_f16_qc2w_gemm_config.minmax.dqgemm_qc2w[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_DQGEMM_QC2W_UKERNEL(xnn_qd8_f16_qc2w_gemm_minmax_ukernel_1x16c8__avx512vnni_prfm);
+        qd8_f16_qc2w_gemm_config.minmax.dqgemm_qc2w[XNN_MR_TO_INDEX(8)] = XNN_INIT_HMP_DQGEMM_QC2W_UKERNEL(xnn_qd8_f16_qc2w_gemm_minmax_ukernel_8x16c8__avx512vnni_prfm);
         #if XNN_ENABLE_AVX256SKX
-        qd8_f16_qc2w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_qd8_qc2w_packw_gemm_goi_ukernel_x16c8__avx256skx_prfm;
+        qd8_f16_qc2w_gemm_config.pack_gemm_goi = xnn_qd8_qc2w_packw_gemm_goi_ukernel_x16c8__avx256skx_prfm;
         #endif
         qd8_f16_qc2w_gemm_config.mr = 8;
         qd8_f16_qc2w_gemm_config.nr = 16;
@@ -2817,10 +2818,10 @@ static void init_qd8_f16_qc2w_gemm_config(void) {
     #if XNN_ENABLE_AVXVNNI
       if (hardware_config->arch_flags & xnn_arch_x86_avxvnni) {
         qd8_f16_qc2w_gemm_config.arch = xnn_arch_x86_avxvnni;
-        qd8_f16_qc2w_gemm_config.minmax.dqgemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_DQGEMM_UKERNEL(xnn_qd8_f16_qc2w_gemm_minmax_ukernel_1x8c8__avxvnni);
-        qd8_f16_qc2w_gemm_config.minmax.dqgemm[XNN_MR_TO_INDEX(5)] = XNN_INIT_HMP_DQGEMM_UKERNEL(xnn_qd8_f16_qc2w_gemm_minmax_ukernel_5x8c8__avxvnni);
+        qd8_f16_qc2w_gemm_config.minmax.dqgemm_qc2w[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_DQGEMM_QC2W_UKERNEL(xnn_qd8_f16_qc2w_gemm_minmax_ukernel_1x8c8__avxvnni);
+        qd8_f16_qc2w_gemm_config.minmax.dqgemm_qc2w[XNN_MR_TO_INDEX(5)] = XNN_INIT_HMP_DQGEMM_QC2W_UKERNEL(xnn_qd8_f16_qc2w_gemm_minmax_ukernel_5x8c8__avxvnni);
         #if XNN_ENABLE_AVX2
-        qd8_f16_qc2w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_qd8_qc2w_packw_gemm_goi_ukernel_x8c8__avx2_prfm;
+        qd8_f16_qc2w_gemm_config.pack_gemm_goi = xnn_qd8_qc2w_packw_gemm_goi_ukernel_x8c8__avx2_prfm;
         #endif
         qd8_f16_qc2w_gemm_config.mr = 5;
         qd8_f16_qc2w_gemm_config.nr = 8;
@@ -2830,10 +2831,10 @@ static void init_qd8_f16_qc2w_gemm_config(void) {
     #if XNN_ENABLE_AVX512SKX
       if (hardware_config->arch_flags & xnn_arch_x86_avx512skx) {
         qd8_f16_qc2w_gemm_config.arch = xnn_arch_x86_avx512skx;
-        qd8_f16_qc2w_gemm_config.minmax.dqgemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_DQGEMM_UKERNEL(xnn_qd8_f16_qc2w_gemm_minmax_ukernel_1x16c8__avx512skx_madd_prfm);
-        qd8_f16_qc2w_gemm_config.minmax.dqgemm[XNN_MR_TO_INDEX(8)] = XNN_INIT_HMP_DQGEMM_UKERNEL(xnn_qd8_f16_qc2w_gemm_minmax_ukernel_8x16c8__avx512skx_madd_prfm);
+        qd8_f16_qc2w_gemm_config.minmax.dqgemm_qc2w[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_DQGEMM_QC2W_UKERNEL(xnn_qd8_f16_qc2w_gemm_minmax_ukernel_1x16c8__avx512skx_madd_prfm);
+        qd8_f16_qc2w_gemm_config.minmax.dqgemm_qc2w[XNN_MR_TO_INDEX(8)] = XNN_INIT_HMP_DQGEMM_QC2W_UKERNEL(xnn_qd8_f16_qc2w_gemm_minmax_ukernel_8x16c8__avx512skx_madd_prfm);
         #if XNN_ENABLE_AVX256SKX
-        qd8_f16_qc2w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_qd8_qc2w_packw_gemm_goi_ukernel_x16c8__avx256skx_prfm;
+        qd8_f16_qc2w_gemm_config.pack_gemm_goi = xnn_qd8_qc2w_packw_gemm_goi_ukernel_x16c8__avx256skx_prfm;
         #endif
         qd8_f16_qc2w_gemm_config.mr = 8;
         qd8_f16_qc2w_gemm_config.nr = 16;
@@ -2843,10 +2844,10 @@ static void init_qd8_f16_qc2w_gemm_config(void) {
     #if XNN_ENABLE_AVX2
       if (hardware_config->arch_flags & xnn_arch_x86_avx2) {
         qd8_f16_qc2w_gemm_config.arch = xnn_arch_x86_avx2;
-        qd8_f16_qc2w_gemm_config.minmax.dqgemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_DQGEMM_UKERNEL(xnn_qd8_f16_qc2w_gemm_minmax_ukernel_1x8c8__avx2_madd);
-        qd8_f16_qc2w_gemm_config.minmax.dqgemm[XNN_MR_TO_INDEX(8)] = XNN_INIT_HMP_DQGEMM_UKERNEL(xnn_qd8_f16_qc2w_gemm_minmax_ukernel_8x8c8__avx2_madd);
+        qd8_f16_qc2w_gemm_config.minmax.dqgemm_qc2w[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_DQGEMM_QC2W_UKERNEL(xnn_qd8_f16_qc2w_gemm_minmax_ukernel_1x8c8__avx2_madd);
+        qd8_f16_qc2w_gemm_config.minmax.dqgemm_qc2w[XNN_MR_TO_INDEX(8)] = XNN_INIT_HMP_DQGEMM_QC2W_UKERNEL(xnn_qd8_f16_qc2w_gemm_minmax_ukernel_8x8c8__avx2_madd);
         #if XNN_ENABLE_AVX2
-        qd8_f16_qc2w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_qd8_qc2w_packw_gemm_goi_ukernel_x8c8__avx2_prfm;
+        qd8_f16_qc2w_gemm_config.pack_gemm_goi = xnn_qd8_qc2w_packw_gemm_goi_ukernel_x8c8__avx2_prfm;
         #endif
         qd8_f16_qc2w_gemm_config.mr = 8;
         qd8_f16_qc2w_gemm_config.nr = 8;
@@ -2856,16 +2857,16 @@ static void init_qd8_f16_qc2w_gemm_config(void) {
     #if XNN_ENABLE_F16C
       if (hardware_config->arch_flags & xnn_arch_x86_f16c) {
         qd8_f16_qc2w_gemm_config.arch = xnn_arch_x86_f16c;
-        qd8_f16_qc2w_gemm_config.minmax.dqgemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_DQGEMM_UKERNEL(xnn_qd8_f16_qc2w_gemm_minmax_ukernel_1x4c8__f16c_madd_prfm);
-        qd8_f16_qc2w_gemm_config.minmax.dqgemm[XNN_MR_TO_INDEX(4)] = XNN_INIT_HMP_DQGEMM_UKERNEL(xnn_qd8_f16_qc2w_gemm_minmax_ukernel_4x4c8__f16c_madd_prfm);
+        qd8_f16_qc2w_gemm_config.minmax.dqgemm_qc2w[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_DQGEMM_QC2W_UKERNEL(xnn_qd8_f16_qc2w_gemm_minmax_ukernel_1x4c8__f16c_madd_prfm);
+        qd8_f16_qc2w_gemm_config.minmax.dqgemm_qc2w[XNN_MR_TO_INDEX(4)] = XNN_INIT_HMP_DQGEMM_QC2W_UKERNEL(xnn_qd8_f16_qc2w_gemm_minmax_ukernel_4x4c8__f16c_madd_prfm);
         qd8_f16_qc2w_gemm_config.mr = 4;
         qd8_f16_qc2w_gemm_config.nr = 4;
         qd8_f16_qc2w_gemm_config.log2_kr = 3;
       } else
     #endif
     {
-      qd8_f16_qc2w_gemm_config.minmax.dqgemm[XNN_MR_TO_INDEX(1)] =
-          XNN_INIT_HMP_DQGEMM_UKERNEL(xnn_qd8_f16_qc2w_gemm_minmax_ukernel_1x2__scalar);
+      qd8_f16_qc2w_gemm_config.minmax.dqgemm_qc2w[XNN_MR_TO_INDEX(1)] =
+          XNN_INIT_HMP_DQGEMM_QC2W_UKERNEL(xnn_qd8_f16_qc2w_gemm_minmax_ukernel_1x2__scalar);
       qd8_f16_qc2w_gemm_config.mr = 1;
       qd8_f16_qc2w_gemm_config.nr = 2;
     }
@@ -2874,24 +2875,24 @@ static void init_qd8_f16_qc2w_gemm_config(void) {
     assert(hardware_config != NULL);
     if (hardware_config->arch_flags & xnn_arch_hvx) {
       qd8_f16_qc2w_gemm_config.arch = xnn_arch_hvx;
-      qd8_f16_qc2w_gemm_config.minmax.dqgemm[XNN_MR_TO_INDEX(1)] =
-          XNN_INIT_HMP_DQGEMM_UKERNEL(xnn_qd8_f16_qc2w_gemm_minmax_ukernel_1x128c4__hvx);
-      qd8_f16_qc2w_gemm_config.minmax.dqgemm[XNN_MR_TO_INDEX(4)] =
-          XNN_INIT_HMP_DQGEMM_UKERNEL(xnn_qd8_f16_qc2w_gemm_minmax_ukernel_4x128c4__hvx);
+      qd8_f16_qc2w_gemm_config.minmax.dqgemm_qc2w[XNN_MR_TO_INDEX(1)] =
+          XNN_INIT_HMP_DQGEMM_QC2W_UKERNEL(xnn_qd8_f16_qc2w_gemm_minmax_ukernel_1x128c4__hvx);
+      qd8_f16_qc2w_gemm_config.minmax.dqgemm_qc2w[XNN_MR_TO_INDEX(4)] =
+          XNN_INIT_HMP_DQGEMM_QC2W_UKERNEL(xnn_qd8_f16_qc2w_gemm_minmax_ukernel_4x128c4__hvx);
       qd8_f16_qc2w_gemm_config.pack_gemm_goi =
-          (xnn_packw_gemm_goi_ukernel_fn) xnn_qd8_qc2w_packw_gemm_goi_ukernel_x128c4__hvx_prfm;
+          xnn_qd8_qc2w_packw_gemm_goi_ukernel_x128c4__hvx_prfm;
       qd8_f16_qc2w_gemm_config.mr = 4;
       qd8_f16_qc2w_gemm_config.nr = 128;
       qd8_f16_qc2w_gemm_config.log2_kr = 2;
     } else {
-      qd8_f16_qc2w_gemm_config.minmax.dqgemm[XNN_MR_TO_INDEX(1)] =
-          XNN_INIT_HMP_DQGEMM_UKERNEL(xnn_qd8_f16_qc2w_gemm_minmax_ukernel_1x2__scalar);
+      qd8_f16_qc2w_gemm_config.minmax.dqgemm_qc2w[XNN_MR_TO_INDEX(1)] =
+          XNN_INIT_HMP_DQGEMM_QC2W_UKERNEL(xnn_qd8_f16_qc2w_gemm_minmax_ukernel_1x2__scalar);
       qd8_f16_qc2w_gemm_config.mr = 1;
       qd8_f16_qc2w_gemm_config.nr = 2;
     }
   #else
-    qd8_f16_qc2w_gemm_config.minmax.dqgemm[XNN_MR_TO_INDEX(1)] =
-        XNN_INIT_HMP_DQGEMM_UKERNEL(xnn_qd8_f16_qc2w_gemm_minmax_ukernel_1x2__scalar);
+    qd8_f16_qc2w_gemm_config.minmax.dqgemm_qc2w[XNN_MR_TO_INDEX(1)] =
+        XNN_INIT_HMP_DQGEMM_QC2W_UKERNEL(xnn_qd8_f16_qc2w_gemm_minmax_ukernel_1x2__scalar);
     qd8_f16_qc2w_gemm_config.mr = 1;
     qd8_f16_qc2w_gemm_config.nr = 2;
   #endif
@@ -3102,14 +3103,13 @@ static void init_qd8_f32_qc2w_gemm_config(void) {
   qd8_f32_qc2w_gemm_config.init.f32 = xnn_init_f32_minmax_scalar_params;
   // Use the same packing function throughout.
   qd8_f32_qc2w_gemm_config.pack_weights_and_biases =
-      (xnn_pack_weights_and_biases_fn)xnn_pack_qd8_qc2w_weights_and_biases;
+      xnn_pack_qd8_qc2w_weights_and_biases;
   qd8_f32_qc2w_gemm_config.packed_stride_weights_and_biases =
-      (xnn_packed_stride_weights_and_biases_fn)
-          xnn_packed_stride_qc2w_weights_and_biases;
+      xnn_packed_stride_qc2w_weights_and_biases;
   qd8_f32_qc2w_gemm_config.pack_gemm_gio =
-      (xnn_packw_gemm_gio_ukernel_fn) xnn_pack_qd8_qc2w_gemm_gio_w;  // Ignored
+      xnn_pack_qd8_qc2w_gemm_gio_w;  // Ignored
   qd8_f32_qc2w_gemm_config.pack_gemm_goi =
-      (xnn_packw_gemm_goi_ukernel_fn) xnn_pack_qd8_qc2w_gemm_goi_w;  // Overridden by arch-specific packw
+      xnn_pack_qd8_qc2w_gemm_goi_w;  // Overridden by arch-specific packw
   #if XNN_ARCH_ARM || XNN_ARCH_ARM64
       const struct xnn_hardware_config* hardware_config =
           xnn_init_hardware_config();
@@ -3130,27 +3130,27 @@ static void init_qd8_f32_qc2w_gemm_config(void) {
     #if XNN_ENABLE_ARM_DOTPROD
       if (hardware_config->arch_flags & xnn_arch_arm_neon_dot) {
         qd8_f32_qc2w_gemm_config.arch = xnn_arch_arm_neon_dot;
-        qd8_f32_qc2w_gemm_config.minmax.dqgemm[XNN_MR_TO_INDEX(1)] =
-            XNN_INIT_HMP_DQGEMM_UKERNEL(xnn_qd8_f32_qc2w_gemm_minmax_ukernel_1x8c4__neondot);
+        qd8_f32_qc2w_gemm_config.minmax.dqgemm_qc2w[XNN_MR_TO_INDEX(1)] =
+            XNN_INIT_HMP_DQGEMM_QC2W_UKERNEL(xnn_qd8_f32_qc2w_gemm_minmax_ukernel_1x8c4__neondot);
         #if XNN_ARCH_ARM64
-          qd8_f32_qc2w_gemm_config.minmax.dqgemm[XNN_MR_TO_INDEX(8)] =
-              XNN_INIT_HMP_DQGEMM_UKERNEL(xnn_qd8_f32_qc2w_gemm_minmax_ukernel_8x8c4__neondot);
+          qd8_f32_qc2w_gemm_config.minmax.dqgemm_qc2w[XNN_MR_TO_INDEX(8)] =
+              XNN_INIT_HMP_DQGEMM_QC2W_UKERNEL(xnn_qd8_f32_qc2w_gemm_minmax_ukernel_8x8c4__neondot);
           qd8_f32_qc2w_gemm_config.mr = 8;
         #else
           // TODO: fix sdot lane in clang
-          qd8_f32_qc2w_gemm_config.minmax.dqgemm[XNN_MR_TO_INDEX(2)] =
-              XNN_INIT_HMP_DQGEMM_UKERNEL(xnn_qd8_f32_qc2w_gemm_minmax_ukernel_2x8c4__neondot);
+          qd8_f32_qc2w_gemm_config.minmax.dqgemm_qc2w[XNN_MR_TO_INDEX(2)] =
+              XNN_INIT_HMP_DQGEMM_QC2W_UKERNEL(xnn_qd8_f32_qc2w_gemm_minmax_ukernel_2x8c4__neondot);
           qd8_f32_qc2w_gemm_config.mr = 2;
         #endif
         qd8_f32_qc2w_gemm_config.pack_gemm_goi =
-            (xnn_packw_gemm_goi_ukernel_fn) xnn_qd8_qc2w_packw_gemm_goi_ukernel_x8c4__neon_prfm;
+            xnn_qd8_qc2w_packw_gemm_goi_ukernel_x8c4__neon_prfm;
         qd8_f32_qc2w_gemm_config.nr = 8;
         qd8_f32_qc2w_gemm_config.log2_kr = 2;
       } else
     #endif  // XNN_ENABLE_ARM_DOTPROD
     {
-      qd8_f32_qc2w_gemm_config.minmax.dqgemm[XNN_MR_TO_INDEX(1)] =
-          XNN_INIT_HMP_DQGEMM_UKERNEL(xnn_qd8_f32_qc2w_gemm_minmax_ukernel_1x2__scalar);
+      qd8_f32_qc2w_gemm_config.minmax.dqgemm_qc2w[XNN_MR_TO_INDEX(1)] =
+          XNN_INIT_HMP_DQGEMM_QC2W_UKERNEL(xnn_qd8_f32_qc2w_gemm_minmax_ukernel_1x2__scalar);
       qd8_f32_qc2w_gemm_config.mr = 1;
       qd8_f32_qc2w_gemm_config.nr = 2;
     }
@@ -3162,16 +3162,16 @@ static void init_qd8_f32_qc2w_gemm_config(void) {
       if (hardware_config->arch_flags & xnn_arch_x86_avx512amx) {
         qd8_f32_qc2w_gemm_config.arch = xnn_arch_x86_avx512amx;
         #if XNN_ENABLE_AVX512VNNI
-        qd8_f32_qc2w_gemm_config.minmax.dqgemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_DQGEMM_UKERNEL(xnn_qd8_f32_qc2w_gemm_minmax_ukernel_1x64c4__avx512vnni_prfm);
+        qd8_f32_qc2w_gemm_config.minmax.dqgemm_qc2w[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_DQGEMM_QC2W_UKERNEL(xnn_qd8_f32_qc2w_gemm_minmax_ukernel_1x64c4__avx512vnni_prfm);
         #else
-        qd8_f32_qc2w_gemm_config.minmax.dqgemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_DQGEMM_UKERNEL(xnn_qd8_f32_qc2w_gemm_minmax_ukernel_1x64c4__avx512amx);
+        qd8_f32_qc2w_gemm_config.minmax.dqgemm_qc2w[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_DQGEMM_QC2W_UKERNEL(xnn_qd8_f32_qc2w_gemm_minmax_ukernel_1x64c4__avx512amx);
         #endif
-        qd8_f32_qc2w_gemm_config.minmax.dqgemm[XNN_MR_TO_INDEX(16)] = XNN_INIT_HMP_DQGEMM_UKERNEL(xnn_qd8_f32_qc2w_gemm_minmax_ukernel_16x64c4__avx512amx_prfm);
+        qd8_f32_qc2w_gemm_config.minmax.dqgemm_qc2w[XNN_MR_TO_INDEX(16)] = XNN_INIT_HMP_DQGEMM_QC2W_UKERNEL(xnn_qd8_f32_qc2w_gemm_minmax_ukernel_16x64c4__avx512amx_prfm);
         qd8_f32_qc2w_gemm_config.mr = 16;
         qd8_f32_qc2w_gemm_config.nr = 64;
         qd8_f32_qc2w_gemm_config.log2_kr = 2;
         #if XNN_ENABLE_AVX256VNNI
-        qd8_f32_qc2w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_qd8_qc2w_packw_gemm_goi_ukernel_x64c4__avx256vnni_prfm;
+        qd8_f32_qc2w_gemm_config.pack_gemm_goi = xnn_qd8_qc2w_packw_gemm_goi_ukernel_x64c4__avx256vnni_prfm;
         #endif
       } else
     #endif
@@ -3179,10 +3179,10 @@ static void init_qd8_f32_qc2w_gemm_config(void) {
       // AMD Zen4 and Zen5 have gfni but it is slow.
       if ((hardware_config->arch_flags & xnn_arch_x86_avx512vnnigfni) && hardware_config->uarch[XNN_UARCH_INDEX] != xnn_uarch_zen4 && hardware_config->uarch[XNN_UARCH_INDEX] != xnn_uarch_zen5) {
         qd8_f32_qc2w_gemm_config.arch = xnn_arch_x86_avx512vnnigfni;
-        qd8_f32_qc2w_gemm_config.minmax.dqgemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_DQGEMM_UKERNEL(xnn_qd8_f32_qc2w_gemm_minmax_ukernel_1x16c8__avx512vnnigfni_prfm);
-        qd8_f32_qc2w_gemm_config.minmax.dqgemm[XNN_MR_TO_INDEX(8)] = XNN_INIT_HMP_DQGEMM_UKERNEL(xnn_qd8_f32_qc2w_gemm_minmax_ukernel_8x16c8__avx512vnnigfni_prfm);
+        qd8_f32_qc2w_gemm_config.minmax.dqgemm_qc2w[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_DQGEMM_QC2W_UKERNEL(xnn_qd8_f32_qc2w_gemm_minmax_ukernel_1x16c8__avx512vnnigfni_prfm);
+        qd8_f32_qc2w_gemm_config.minmax.dqgemm_qc2w[XNN_MR_TO_INDEX(8)] = XNN_INIT_HMP_DQGEMM_QC2W_UKERNEL(xnn_qd8_f32_qc2w_gemm_minmax_ukernel_8x16c8__avx512vnnigfni_prfm);
         #if XNN_ENABLE_AVX256SKX
-        qd8_f32_qc2w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_qd8_qc2w_packw_gemm_goi_ukernel_x16c8__avx256skx_prfm;
+        qd8_f32_qc2w_gemm_config.pack_gemm_goi = xnn_qd8_qc2w_packw_gemm_goi_ukernel_x16c8__avx256skx_prfm;
         #endif
         qd8_f32_qc2w_gemm_config.mr = 8;
         qd8_f32_qc2w_gemm_config.nr = 16;
@@ -3192,10 +3192,10 @@ static void init_qd8_f32_qc2w_gemm_config(void) {
     #if XNN_ENABLE_AVX512VNNI
       if (hardware_config->arch_flags & xnn_arch_x86_avx512vnni) {
         qd8_f32_qc2w_gemm_config.arch = xnn_arch_x86_avx512vnni;
-        qd8_f32_qc2w_gemm_config.minmax.dqgemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_DQGEMM_UKERNEL(xnn_qd8_f32_qc2w_gemm_minmax_ukernel_1x16c8__avx512vnni_prfm);
-        qd8_f32_qc2w_gemm_config.minmax.dqgemm[XNN_MR_TO_INDEX(8)] = XNN_INIT_HMP_DQGEMM_UKERNEL(xnn_qd8_f32_qc2w_gemm_minmax_ukernel_8x16c8__avx512vnni_prfm);
+        qd8_f32_qc2w_gemm_config.minmax.dqgemm_qc2w[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_DQGEMM_QC2W_UKERNEL(xnn_qd8_f32_qc2w_gemm_minmax_ukernel_1x16c8__avx512vnni_prfm);
+        qd8_f32_qc2w_gemm_config.minmax.dqgemm_qc2w[XNN_MR_TO_INDEX(8)] = XNN_INIT_HMP_DQGEMM_QC2W_UKERNEL(xnn_qd8_f32_qc2w_gemm_minmax_ukernel_8x16c8__avx512vnni_prfm);
         #if XNN_ENABLE_AVX256SKX
-        qd8_f32_qc2w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_qd8_qc2w_packw_gemm_goi_ukernel_x16c8__avx256skx_prfm;
+        qd8_f32_qc2w_gemm_config.pack_gemm_goi = xnn_qd8_qc2w_packw_gemm_goi_ukernel_x16c8__avx256skx_prfm;
         #endif
         qd8_f32_qc2w_gemm_config.mr = 8;
         qd8_f32_qc2w_gemm_config.nr = 16;
@@ -3205,10 +3205,10 @@ static void init_qd8_f32_qc2w_gemm_config(void) {
     #if XNN_ENABLE_AVXVNNI
       if (hardware_config->arch_flags & xnn_arch_x86_avxvnni) {
         qd8_f32_qc2w_gemm_config.arch = xnn_arch_x86_avxvnni;
-        qd8_f32_qc2w_gemm_config.minmax.dqgemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_DQGEMM_UKERNEL(xnn_qd8_f32_qc2w_gemm_minmax_ukernel_1x8c8__avxvnni);
-        qd8_f32_qc2w_gemm_config.minmax.dqgemm[XNN_MR_TO_INDEX(5)] = XNN_INIT_HMP_DQGEMM_UKERNEL(xnn_qd8_f32_qc2w_gemm_minmax_ukernel_5x8c8__avxvnni);
+        qd8_f32_qc2w_gemm_config.minmax.dqgemm_qc2w[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_DQGEMM_QC2W_UKERNEL(xnn_qd8_f32_qc2w_gemm_minmax_ukernel_1x8c8__avxvnni);
+        qd8_f32_qc2w_gemm_config.minmax.dqgemm_qc2w[XNN_MR_TO_INDEX(5)] = XNN_INIT_HMP_DQGEMM_QC2W_UKERNEL(xnn_qd8_f32_qc2w_gemm_minmax_ukernel_5x8c8__avxvnni);
         #if XNN_ENABLE_AVX2
-        qd8_f32_qc2w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_qd8_qc2w_packw_gemm_goi_ukernel_x8c8__avx2_prfm;
+        qd8_f32_qc2w_gemm_config.pack_gemm_goi = xnn_qd8_qc2w_packw_gemm_goi_ukernel_x8c8__avx2_prfm;
         #endif
         qd8_f32_qc2w_gemm_config.mr = 5;
         qd8_f32_qc2w_gemm_config.nr = 8;
@@ -3218,10 +3218,10 @@ static void init_qd8_f32_qc2w_gemm_config(void) {
     #if XNN_ENABLE_AVX512SKX
       if (hardware_config->arch_flags & xnn_arch_x86_avx512skx) {
         qd8_f32_qc2w_gemm_config.arch = xnn_arch_x86_avx512skx;
-        qd8_f32_qc2w_gemm_config.minmax.dqgemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_DQGEMM_UKERNEL(xnn_qd8_f32_qc2w_gemm_minmax_ukernel_1x16c8__avx512skx_madd_prfm);
-        qd8_f32_qc2w_gemm_config.minmax.dqgemm[XNN_MR_TO_INDEX(8)] = XNN_INIT_HMP_DQGEMM_UKERNEL(xnn_qd8_f32_qc2w_gemm_minmax_ukernel_8x16c8__avx512skx_madd_prfm);
+        qd8_f32_qc2w_gemm_config.minmax.dqgemm_qc2w[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_DQGEMM_QC2W_UKERNEL(xnn_qd8_f32_qc2w_gemm_minmax_ukernel_1x16c8__avx512skx_madd_prfm);
+        qd8_f32_qc2w_gemm_config.minmax.dqgemm_qc2w[XNN_MR_TO_INDEX(8)] = XNN_INIT_HMP_DQGEMM_QC2W_UKERNEL(xnn_qd8_f32_qc2w_gemm_minmax_ukernel_8x16c8__avx512skx_madd_prfm);
         #if XNN_ENABLE_AVX256SKX
-        qd8_f32_qc2w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_qd8_qc2w_packw_gemm_goi_ukernel_x16c8__avx256skx_prfm;
+        qd8_f32_qc2w_gemm_config.pack_gemm_goi = xnn_qd8_qc2w_packw_gemm_goi_ukernel_x16c8__avx256skx_prfm;
         #endif
         qd8_f32_qc2w_gemm_config.mr = 8;
         qd8_f32_qc2w_gemm_config.nr = 16;
@@ -3231,10 +3231,10 @@ static void init_qd8_f32_qc2w_gemm_config(void) {
     #if XNN_ENABLE_AVX2
       if (hardware_config->arch_flags & xnn_arch_x86_avx2) {
         qd8_f32_qc2w_gemm_config.arch = xnn_arch_x86_avx2;
-        qd8_f32_qc2w_gemm_config.minmax.dqgemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_DQGEMM_UKERNEL(xnn_qd8_f32_qc2w_gemm_minmax_ukernel_1x8c8__avx2_madd);
-        qd8_f32_qc2w_gemm_config.minmax.dqgemm[XNN_MR_TO_INDEX(8)] = XNN_INIT_HMP_DQGEMM_UKERNEL(xnn_qd8_f32_qc2w_gemm_minmax_ukernel_8x8c8__avx2_madd);
+        qd8_f32_qc2w_gemm_config.minmax.dqgemm_qc2w[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_DQGEMM_QC2W_UKERNEL(xnn_qd8_f32_qc2w_gemm_minmax_ukernel_1x8c8__avx2_madd);
+        qd8_f32_qc2w_gemm_config.minmax.dqgemm_qc2w[XNN_MR_TO_INDEX(8)] = XNN_INIT_HMP_DQGEMM_QC2W_UKERNEL(xnn_qd8_f32_qc2w_gemm_minmax_ukernel_8x8c8__avx2_madd);
         #if XNN_ENABLE_AVX2
-        qd8_f32_qc2w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_qd8_qc2w_packw_gemm_goi_ukernel_x8c8__avx2_prfm;
+        qd8_f32_qc2w_gemm_config.pack_gemm_goi = xnn_qd8_qc2w_packw_gemm_goi_ukernel_x8c8__avx2_prfm;
         #endif
         qd8_f32_qc2w_gemm_config.mr = 8;
         qd8_f32_qc2w_gemm_config.nr = 8;
@@ -3244,8 +3244,8 @@ static void init_qd8_f32_qc2w_gemm_config(void) {
     #if XNN_ENABLE_AVX
       if (hardware_config->arch_flags & xnn_arch_x86_avx) {
         qd8_f32_qc2w_gemm_config.arch = xnn_arch_x86_avx;
-        qd8_f32_qc2w_gemm_config.minmax.dqgemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_DQGEMM_UKERNEL(xnn_qd8_f32_qc2w_gemm_minmax_ukernel_1x4c8__avx_madd_prfm);
-        qd8_f32_qc2w_gemm_config.minmax.dqgemm[XNN_MR_TO_INDEX(4)] = XNN_INIT_HMP_DQGEMM_UKERNEL(xnn_qd8_f32_qc2w_gemm_minmax_ukernel_4x4c8__avx_madd_prfm);
+        qd8_f32_qc2w_gemm_config.minmax.dqgemm_qc2w[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_DQGEMM_QC2W_UKERNEL(xnn_qd8_f32_qc2w_gemm_minmax_ukernel_1x4c8__avx_madd_prfm);
+        qd8_f32_qc2w_gemm_config.minmax.dqgemm_qc2w[XNN_MR_TO_INDEX(4)] = XNN_INIT_HMP_DQGEMM_QC2W_UKERNEL(xnn_qd8_f32_qc2w_gemm_minmax_ukernel_4x4c8__avx_madd_prfm);
         qd8_f32_qc2w_gemm_config.mr = 4;
         qd8_f32_qc2w_gemm_config.nr = 4;
         qd8_f32_qc2w_gemm_config.log2_kr = 3;
@@ -3254,16 +3254,16 @@ static void init_qd8_f32_qc2w_gemm_config(void) {
     #if XNN_ENABLE_SSSE3
       if (hardware_config->arch_flags & xnn_arch_x86_ssse3) {
         qd8_f32_qc2w_gemm_config.arch = xnn_arch_x86_ssse3;
-        qd8_f32_qc2w_gemm_config.minmax.dqgemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_DQGEMM_UKERNEL(xnn_qd8_f32_qc2w_gemm_minmax_ukernel_1x4c8__ssse3_madd);
-        qd8_f32_qc2w_gemm_config.minmax.dqgemm[XNN_MR_TO_INDEX(4)] = XNN_INIT_HMP_DQGEMM_UKERNEL(xnn_qd8_f32_qc2w_gemm_minmax_ukernel_4x4c8__ssse3_madd);
+        qd8_f32_qc2w_gemm_config.minmax.dqgemm_qc2w[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_DQGEMM_QC2W_UKERNEL(xnn_qd8_f32_qc2w_gemm_minmax_ukernel_1x4c8__ssse3_madd);
+        qd8_f32_qc2w_gemm_config.minmax.dqgemm_qc2w[XNN_MR_TO_INDEX(4)] = XNN_INIT_HMP_DQGEMM_QC2W_UKERNEL(xnn_qd8_f32_qc2w_gemm_minmax_ukernel_4x4c8__ssse3_madd);
         qd8_f32_qc2w_gemm_config.mr = 4;
         qd8_f32_qc2w_gemm_config.nr = 4;
         qd8_f32_qc2w_gemm_config.log2_kr = 3;
       } else
     #endif
     {
-      qd8_f32_qc2w_gemm_config.minmax.dqgemm[XNN_MR_TO_INDEX(1)] =
-          XNN_INIT_HMP_DQGEMM_UKERNEL(xnn_qd8_f32_qc2w_gemm_minmax_ukernel_1x2__scalar);
+      qd8_f32_qc2w_gemm_config.minmax.dqgemm_qc2w[XNN_MR_TO_INDEX(1)] =
+          XNN_INIT_HMP_DQGEMM_QC2W_UKERNEL(xnn_qd8_f32_qc2w_gemm_minmax_ukernel_1x2__scalar);
       qd8_f32_qc2w_gemm_config.mr = 1;
       qd8_f32_qc2w_gemm_config.nr = 2;
     }
@@ -3272,24 +3272,24 @@ static void init_qd8_f32_qc2w_gemm_config(void) {
     assert(hardware_config != NULL);
     if (hardware_config->arch_flags & xnn_arch_hvx) {
       qd8_f32_qc2w_gemm_config.arch = xnn_arch_hvx;
-      qd8_f32_qc2w_gemm_config.minmax.dqgemm[XNN_MR_TO_INDEX(1)] =
-          XNN_INIT_HMP_DQGEMM_UKERNEL(xnn_qd8_f32_qc2w_gemm_minmax_ukernel_1x128c4__hvx);
-      qd8_f32_qc2w_gemm_config.minmax.dqgemm[XNN_MR_TO_INDEX(4)] =
-          XNN_INIT_HMP_DQGEMM_UKERNEL(xnn_qd8_f32_qc2w_gemm_minmax_ukernel_4x128c4__hvx);
+      qd8_f32_qc2w_gemm_config.minmax.dqgemm_qc2w[XNN_MR_TO_INDEX(1)] =
+          XNN_INIT_HMP_DQGEMM_QC2W_UKERNEL(xnn_qd8_f32_qc2w_gemm_minmax_ukernel_1x128c4__hvx);
+      qd8_f32_qc2w_gemm_config.minmax.dqgemm_qc2w[XNN_MR_TO_INDEX(4)] =
+          XNN_INIT_HMP_DQGEMM_QC2W_UKERNEL(xnn_qd8_f32_qc2w_gemm_minmax_ukernel_4x128c4__hvx);
       qd8_f32_qc2w_gemm_config.pack_gemm_goi =
-          (xnn_packw_gemm_goi_ukernel_fn) xnn_qd8_qc2w_packw_gemm_goi_ukernel_x128c4__hvx_prfm;
+          xnn_qd8_qc2w_packw_gemm_goi_ukernel_x128c4__hvx_prfm;
       qd8_f32_qc2w_gemm_config.mr = 4;
       qd8_f32_qc2w_gemm_config.nr = 128;
       qd8_f32_qc2w_gemm_config.log2_kr = 2;
     } else {
-      qd8_f32_qc2w_gemm_config.minmax.dqgemm[XNN_MR_TO_INDEX(1)] =
-          XNN_INIT_HMP_DQGEMM_UKERNEL(xnn_qd8_f32_qc2w_gemm_minmax_ukernel_1x2__scalar);
+      qd8_f32_qc2w_gemm_config.minmax.dqgemm_qc2w[XNN_MR_TO_INDEX(1)] =
+          XNN_INIT_HMP_DQGEMM_QC2W_UKERNEL(xnn_qd8_f32_qc2w_gemm_minmax_ukernel_1x2__scalar);
       qd8_f32_qc2w_gemm_config.mr = 1;
       qd8_f32_qc2w_gemm_config.nr = 2;
     }
   #else
-    qd8_f32_qc2w_gemm_config.minmax.dqgemm[XNN_MR_TO_INDEX(1)] =
-        XNN_INIT_HMP_DQGEMM_UKERNEL(xnn_qd8_f32_qc2w_gemm_minmax_ukernel_1x2__scalar);
+    qd8_f32_qc2w_gemm_config.minmax.dqgemm_qc2w[XNN_MR_TO_INDEX(1)] =
+        XNN_INIT_HMP_DQGEMM_QC2W_UKERNEL(xnn_qd8_f32_qc2w_gemm_minmax_ukernel_1x2__scalar);
     qd8_f32_qc2w_gemm_config.mr = 1;
     qd8_f32_qc2w_gemm_config.nr = 2;
   #endif
@@ -3304,10 +3304,10 @@ static void init_qd8_f32_qc4w_gemm_config(void) {
   qd8_f32_qc4w_gemm_config.log2_filter_element_bit_size = XNN_LOG2_BIT_SIZEOF_INT4;
   qd8_f32_qc4w_gemm_config.bias_element_size = sizeof(float);
   // Use the same packing function throughout.
-  qd8_f32_qc4w_gemm_config.pack_weights_and_biases = (xnn_pack_weights_and_biases_fn) xnn_pack_qs4_weights_and_biases;
-  qd8_f32_qc4w_gemm_config.packed_stride_weights_and_biases = (xnn_packed_stride_weights_and_biases_fn) xnn_packed_stride_qs4_weights_and_biases;
-  qd8_f32_qc4w_gemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_pack_qs8_qc4w_gemm_gio_w;  // Ignored
-  qd8_f32_qc4w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_pack_qs8_qc4w_gemm_goi_w;  // Ignored
+  qd8_f32_qc4w_gemm_config.pack_weights_and_biases = xnn_pack_qs4_weights_and_biases;
+  qd8_f32_qc4w_gemm_config.packed_stride_weights_and_biases = xnn_packed_stride_qs4_weights_and_biases;
+  qd8_f32_qc4w_gemm_config.pack_gemm_gio = xnn_pack_qs8_qc4w_gemm_gio_w;  // Ignored
+  qd8_f32_qc4w_gemm_config.pack_gemm_goi = xnn_pack_qs8_qc4w_gemm_goi_w;  // Ignored
 
   // Arch-specific parameters.
   #if XNN_ARCH_ARM
@@ -3377,7 +3377,7 @@ static void init_qd8_f32_qc4w_gemm_config(void) {
         qd8_f32_qc4w_gemm_config.minmax.dqgemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_DQGEMM_UKERNEL(xnn_qd8_f32_qc4w_gemm_minmax_ukernel_1x16c8__neoni8mm);
         qd8_f32_qc4w_gemm_config.minmax.dqgemm[XNN_MR_TO_INDEX(4)] = XNN_INIT_HMP_DQGEMM_UKERNEL(xnn_qd8_f32_qc4w_gemm_minmax_ukernel_4x16c8__neoni8mm);
         qd8_f32_qc4w_gemm_config.init.f32_qc4w = xnn_init_f32_qc4w_minmax_scalar_params;
-        qd8_f32_qc4w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_qs8_qc4w_packw_gemm_goi_ukernel_x16c8__neon_prfm;
+        qd8_f32_qc4w_gemm_config.pack_gemm_goi = xnn_qs8_qc4w_packw_gemm_goi_ukernel_x16c8__neon_prfm;
         qd8_f32_qc4w_gemm_config.pack_weights_and_biases = NULL;  // Override the default packing function.
         qd8_f32_qc4w_gemm_config.packed_stride_weights_and_biases = NULL;  // Override the default packing function.
         qd8_f32_qc4w_gemm_config.mr = 4;
@@ -3920,7 +3920,7 @@ static void init_qd8_f32_qb4w_gemm_config(void) {
         qd8_f32_qb4w_gemm_config.nr = 16;
         qd8_f32_qb4w_gemm_config.log2_kr = 3;
         qd8_f32_qb4w_gemm_config.planes = 2;
-        qd8_f32_qb4w_gemm_config.pack_gemm_goi_bl = (xnn_packw_gemm_goi_bl_ukernel_fn) xnn_qb4_packw_gemm_goi_ukernel_x16c8__aarch64_neondot;
+        qd8_f32_qb4w_gemm_config.pack_gemm_goi_bl = xnn_qb4_packw_gemm_goi_ukernel_x16c8__aarch64_neondot;
       #endif  // XNN_ENABLE_ARM_I8MM
     } else if (XNN_ENABLE_ARM_DOTPROD && (hardware_config->arch_flags & xnn_arch_arm_neon_dot)) {
       #if XNN_ENABLE_ARM_DOTPROD
@@ -3931,7 +3931,7 @@ static void init_qd8_f32_qb4w_gemm_config(void) {
         qd8_f32_qb4w_gemm_config.nr = 16;
         qd8_f32_qb4w_gemm_config.log2_kr = 2;
         qd8_f32_qb4w_gemm_config.planes = 2;
-        qd8_f32_qb4w_gemm_config.pack_gemm_goi_bl = (xnn_packw_gemm_goi_bl_ukernel_fn) xnn_qb4_packw_gemm_goi_ukernel_x16c4__aarch64_neondot;
+        qd8_f32_qb4w_gemm_config.pack_gemm_goi_bl = xnn_qb4_packw_gemm_goi_ukernel_x16c4__aarch64_neondot;
       #endif  // XNN_ENABLE_ARM_DOTPROD
     } else {
       qd8_f32_qb4w_gemm_config.minmax.dqgemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_DQGEMM_UKERNEL(xnn_qd8_f32_qb4w_gemm_minmax_ukernel_1x16__neon_mlal_lane);
@@ -4009,10 +4009,10 @@ static void init_qd8_f16_qc8w_gemm_config(void) {
   qd8_f16_qc8w_gemm_config.log2_filter_element_bit_size = XNN_LOG2_SIZEOF_INT8_T + 3;
   qd8_f16_qc8w_gemm_config.bias_element_size = sizeof(float);
   // Use the same packing function throughout.
-  qd8_f16_qc8w_gemm_config.pack_weights_and_biases = (xnn_pack_weights_and_biases_fn)xnn_pack_qs8_weights_and_biases;
-  qd8_f16_qc8w_gemm_config.packed_stride_weights_and_biases = (xnn_packed_stride_weights_and_biases_fn) xnn_packed_stride_qs8_weights_and_biases;
-  qd8_f16_qc8w_gemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_pack_qs8_gemm_gio_w;
-  qd8_f16_qc8w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_pack_qs8_gemm_goi_w;
+  qd8_f16_qc8w_gemm_config.pack_weights_and_biases = xnn_pack_qs8_weights_and_biases;
+  qd8_f16_qc8w_gemm_config.packed_stride_weights_and_biases = xnn_packed_stride_qs8_weights_and_biases;
+  qd8_f16_qc8w_gemm_config.pack_gemm_gio = xnn_pack_qs8_gemm_gio_w;
+  qd8_f16_qc8w_gemm_config.pack_gemm_goi = xnn_pack_qs8_gemm_goi_w;
 
   // Arch-specific parameters.
   #if XNN_ENABLE_ARM_FP16_SCALAR && XNN_ENABLE_ARM_FP16_VECTOR && XNN_ARCH_ARM
@@ -4030,8 +4030,8 @@ static void init_qd8_f16_qc8w_gemm_config(void) {
           qd8_f16_qc8w_gemm_config.log2_kr = 2;
           qd8_f16_qc8w_gemm_config.pack_weights_and_biases = NULL;
           qd8_f16_qc8w_gemm_config.packed_stride_weights_and_biases = NULL;
-          qd8_f16_qc8w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_qs8_packw_gemm_goi_ukernel_x8c4__neondot;
-          qd8_f16_qc8w_gemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_qs8_packw_gemm_gio_ukernel_x8c4__scalar;
+          qd8_f16_qc8w_gemm_config.pack_gemm_goi = xnn_qs8_packw_gemm_goi_ukernel_x8c4__neondot;
+          qd8_f16_qc8w_gemm_config.pack_gemm_gio = xnn_qs8_packw_gemm_gio_ukernel_x8c4__scalar;
         } else
       #endif  // XNN_ENABLE_ARM_DOTPROD
         if (hardware_config->arch_flags & xnn_arch_arm_neon_fp16_arith) {
@@ -4090,8 +4090,8 @@ static void init_qd8_f16_qc8w_gemm_config(void) {
           qd8_f16_qc8w_gemm_config.log2_kr = 2;
           qd8_f16_qc8w_gemm_config.pack_weights_and_biases = NULL;
           qd8_f16_qc8w_gemm_config.packed_stride_weights_and_biases = NULL;
-          qd8_f16_qc8w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_qs8_packw_gemm_goi_ukernel_x8c4__neondot;
-          qd8_f16_qc8w_gemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_qs8_packw_gemm_gio_ukernel_x8c4__scalar;
+          qd8_f16_qc8w_gemm_config.pack_gemm_goi = xnn_qs8_packw_gemm_goi_ukernel_x8c4__neondot;
+          qd8_f16_qc8w_gemm_config.pack_gemm_gio = xnn_qs8_packw_gemm_gio_ukernel_x8c4__scalar;
         } else
       #endif  // XNN_ENABLE_ARM_DOTPROD
         if (hardware_config->arch_flags & xnn_arch_arm_neon_fp16_arith) {
@@ -4122,8 +4122,8 @@ static void init_qd8_f16_qc8w_gemm_config(void) {
             qd8_f16_qc8w_gemm_config.log2_kr = 3;
             qd8_f16_qc8w_gemm_config.pack_weights_and_biases = NULL;
             qd8_f16_qc8w_gemm_config.packed_stride_weights_and_biases = NULL;
-            qd8_f16_qc8w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_qs8_packw_gemm_goi_ukernel_x16c8__neon;
-            qd8_f16_qc8w_gemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_qs8_packw_gemm_gio_ukernel_x16c8__scalar;
+            qd8_f16_qc8w_gemm_config.pack_gemm_goi = xnn_qs8_packw_gemm_goi_ukernel_x16c8__neon;
+            qd8_f16_qc8w_gemm_config.pack_gemm_gio = xnn_qs8_packw_gemm_gio_ukernel_x16c8__scalar;
           } else
         #endif  // XNN_ENABLE_ARM_I8MM
         #if XNN_ENABLE_ARM_DOTPROD
@@ -4136,8 +4136,8 @@ static void init_qd8_f16_qc8w_gemm_config(void) {
             qd8_f16_qc8w_gemm_config.log2_kr = 2;
             qd8_f16_qc8w_gemm_config.pack_weights_and_biases = NULL;
             qd8_f16_qc8w_gemm_config.packed_stride_weights_and_biases = NULL;
-            qd8_f16_qc8w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_qs8_packw_gemm_goi_ukernel_x16c4__neondot;
-            qd8_f16_qc8w_gemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_qs8_packw_gemm_gio_ukernel_x16c4__scalar;
+            qd8_f16_qc8w_gemm_config.pack_gemm_goi = xnn_qs8_packw_gemm_goi_ukernel_x16c4__neondot;
+            qd8_f16_qc8w_gemm_config.pack_gemm_gio = xnn_qs8_packw_gemm_gio_ukernel_x16c4__scalar;
           } else
         #endif  // XNN_ENABLE_ARM_DOTPROD
           if (hardware_config->arch_flags & xnn_arch_arm_neon_fp16_arith) {
@@ -4162,8 +4162,8 @@ static void init_qd8_f16_qc8w_gemm_config(void) {
             qd8_f16_qc8w_gemm_config.log2_kr = 3;
             qd8_f16_qc8w_gemm_config.pack_weights_and_biases = NULL;
             qd8_f16_qc8w_gemm_config.packed_stride_weights_and_biases = NULL;
-            qd8_f16_qc8w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_qs8_packw_gemm_goi_ukernel_x16c8__neon;
-            qd8_f16_qc8w_gemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_qs8_packw_gemm_gio_ukernel_x16c8__scalar;
+            qd8_f16_qc8w_gemm_config.pack_gemm_goi = xnn_qs8_packw_gemm_goi_ukernel_x16c8__neon;
+            qd8_f16_qc8w_gemm_config.pack_gemm_gio = xnn_qs8_packw_gemm_gio_ukernel_x16c8__scalar;
           } else
         #endif  // XNN_ENABLE_ARM_I8MM
         #if XNN_ENABLE_ARM_DOTPROD
@@ -4176,8 +4176,8 @@ static void init_qd8_f16_qc8w_gemm_config(void) {
             qd8_f16_qc8w_gemm_config.log2_kr = 2;
             qd8_f16_qc8w_gemm_config.pack_weights_and_biases = NULL;
             qd8_f16_qc8w_gemm_config.packed_stride_weights_and_biases = NULL;
-            qd8_f16_qc8w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_qs8_packw_gemm_goi_ukernel_x16c4__neondot;
-            qd8_f16_qc8w_gemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_qs8_packw_gemm_gio_ukernel_x16c4__scalar;
+            qd8_f16_qc8w_gemm_config.pack_gemm_goi = xnn_qs8_packw_gemm_goi_ukernel_x16c4__neondot;
+            qd8_f16_qc8w_gemm_config.pack_gemm_gio = xnn_qs8_packw_gemm_gio_ukernel_x16c4__scalar;
           } else
         #endif  // XNN_ENABLE_ARM_DOTPROD
           if (hardware_config->arch_flags & xnn_arch_arm_neon_fp16_arith) {
@@ -4204,8 +4204,8 @@ static void init_qd8_f16_qc8w_gemm_config(void) {
             qd8_f16_qc8w_gemm_config.log2_kr = 3;
             qd8_f16_qc8w_gemm_config.pack_weights_and_biases = NULL;
             qd8_f16_qc8w_gemm_config.packed_stride_weights_and_biases = NULL;
-            qd8_f16_qc8w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_qs8_packw_gemm_goi_ukernel_x16c8__neon;
-            qd8_f16_qc8w_gemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_qs8_packw_gemm_gio_ukernel_x16c8__scalar;
+            qd8_f16_qc8w_gemm_config.pack_gemm_goi = xnn_qs8_packw_gemm_goi_ukernel_x16c8__neon;
+            qd8_f16_qc8w_gemm_config.pack_gemm_gio = xnn_qs8_packw_gemm_gio_ukernel_x16c8__scalar;
           } else
         #endif  // XNN_ENABLE_ARM_I8MM
         #if XNN_ENABLE_ARM_DOTPROD
@@ -4225,8 +4225,8 @@ static void init_qd8_f16_qc8w_gemm_config(void) {
             qd8_f16_qc8w_gemm_config.log2_kr = 2;
             qd8_f16_qc8w_gemm_config.pack_weights_and_biases = NULL;
             qd8_f16_qc8w_gemm_config.packed_stride_weights_and_biases = NULL;
-            qd8_f16_qc8w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_qs8_packw_gemm_goi_ukernel_x16c4__neondot;
-            qd8_f16_qc8w_gemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_qs8_packw_gemm_gio_ukernel_x16c4__scalar;
+            qd8_f16_qc8w_gemm_config.pack_gemm_goi = xnn_qs8_packw_gemm_goi_ukernel_x16c4__neondot;
+            qd8_f16_qc8w_gemm_config.pack_gemm_gio = xnn_qs8_packw_gemm_gio_ukernel_x16c4__scalar;
           } else
         #endif  // XNN_ENABLE_ARM_DOTPROD
           if (hardware_config->arch_flags & xnn_arch_arm_neon_fp16_arith) {
@@ -4277,8 +4277,8 @@ static void init_qd8_f16_qc8w_gemm_config(void) {
             qd8_f16_qc8w_gemm_config.log2_kr = 3;
             qd8_f16_qc8w_gemm_config.pack_weights_and_biases = NULL;
             qd8_f16_qc8w_gemm_config.packed_stride_weights_and_biases = NULL;
-            qd8_f16_qc8w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_qs8_packw_gemm_goi_ukernel_x16c8__neon;
-            qd8_f16_qc8w_gemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_qs8_packw_gemm_gio_ukernel_x16c8__scalar;
+            qd8_f16_qc8w_gemm_config.pack_gemm_goi = xnn_qs8_packw_gemm_goi_ukernel_x16c8__neon;
+            qd8_f16_qc8w_gemm_config.pack_gemm_gio = xnn_qs8_packw_gemm_gio_ukernel_x16c8__scalar;
           } else
         #endif  // XNN_ENABLE_ARM_I8MM
         #if XNN_ENABLE_ARM_DOTPROD
@@ -4291,8 +4291,8 @@ static void init_qd8_f16_qc8w_gemm_config(void) {
             qd8_f16_qc8w_gemm_config.log2_kr = 2;
             qd8_f16_qc8w_gemm_config.pack_weights_and_biases = NULL;
             qd8_f16_qc8w_gemm_config.packed_stride_weights_and_biases = NULL;
-            qd8_f16_qc8w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_qs8_packw_gemm_goi_ukernel_x16c4__neondot;
-            qd8_f16_qc8w_gemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_qs8_packw_gemm_gio_ukernel_x16c4__scalar;
+            qd8_f16_qc8w_gemm_config.pack_gemm_goi = xnn_qs8_packw_gemm_goi_ukernel_x16c4__neondot;
+            qd8_f16_qc8w_gemm_config.pack_gemm_gio = xnn_qs8_packw_gemm_gio_ukernel_x16c4__scalar;
           } else
         #endif  // XNN_ENABLE_ARM_DOTPROD
           if (hardware_config->arch_flags & xnn_arch_arm_neon_fp16_arith) {
@@ -4320,11 +4320,11 @@ static void init_qd8_f16_qc8w_gemm_config(void) {
         qd8_f16_qc8w_gemm_config.init.f16 = xnn_init_f16_minmax_scalar_params;
         qd8_f16_qc8w_gemm_config.pack_weights_and_biases = NULL;  // Override the default packing function.
         qd8_f16_qc8w_gemm_config.packed_stride_weights_and_biases = NULL;  // Override the default packing function.
-        qd8_f16_qc8w_gemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_pack_qs8_gemm_gio_w;
+        qd8_f16_qc8w_gemm_config.pack_gemm_gio = xnn_pack_qs8_gemm_gio_w;
         #if XNN_ENABLE_AVX256VNNI
-        qd8_f16_qc8w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_qs8_packw_gemm_goi_ukernel_x64c4__avx256vnni_prfm;
+        qd8_f16_qc8w_gemm_config.pack_gemm_goi = xnn_qs8_packw_gemm_goi_ukernel_x64c4__avx256vnni_prfm;
         #else
-        qd8_f16_qc8w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_pack_qs8_gemm_goi_w;
+        qd8_f16_qc8w_gemm_config.pack_gemm_goi = xnn_pack_qs8_gemm_goi_w;
         #endif
         qd8_f16_qc8w_gemm_config.mr = 16;
         qd8_f16_qc8w_gemm_config.nr = 64;
@@ -4340,13 +4340,13 @@ static void init_qd8_f16_qc8w_gemm_config(void) {
         qd8_f16_qc8w_gemm_config.pack_weights_and_biases = NULL;
         qd8_f16_qc8w_gemm_config.packed_stride_weights_and_biases = NULL;
       #if XNN_ENABLE_AVX2
-        qd8_f16_qc8w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_qs8_packw_gemm_goi_ukernel_x8c8__avx2_madd;
+        qd8_f16_qc8w_gemm_config.pack_gemm_goi = xnn_qs8_packw_gemm_goi_ukernel_x8c8__avx2_madd;
       #elif XNN_ENABLE_AVX256SKX
-        qd8_f16_qc8w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_qs8_packw_gemm_goi_ukernel_x8c8__avx256skx_madd;
+        qd8_f16_qc8w_gemm_config.pack_gemm_goi = xnn_qs8_packw_gemm_goi_ukernel_x8c8__avx256skx_madd;
       #else
-        qd8_f16_qc8w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_pack_qs8_gemm_goi_w;
+        qd8_f16_qc8w_gemm_config.pack_gemm_goi = xnn_pack_qs8_gemm_goi_w;
       #endif
-        qd8_f16_qc8w_gemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_qs8_packw_gemm_gio_ukernel_x8c8__scalar;
+        qd8_f16_qc8w_gemm_config.pack_gemm_gio = xnn_qs8_packw_gemm_gio_ukernel_x8c8__scalar;
         qd8_f16_qc8w_gemm_config.mr = 5;
         qd8_f16_qc8w_gemm_config.nr = 8;
         qd8_f16_qc8w_gemm_config.log2_kr = 3;
@@ -4360,8 +4360,8 @@ static void init_qd8_f16_qc8w_gemm_config(void) {
         qd8_f16_qc8w_gemm_config.init.f16 = xnn_init_f16_minmax_scalar_params;
         qd8_f16_qc8w_gemm_config.pack_weights_and_biases = NULL;
         qd8_f16_qc8w_gemm_config.packed_stride_weights_and_biases = NULL;
-        qd8_f16_qc8w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_qs8_packw_gemm_goi_ukernel_x8c8__avx2_madd;
-        qd8_f16_qc8w_gemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_qs8_packw_gemm_gio_ukernel_x8c8__scalar;
+        qd8_f16_qc8w_gemm_config.pack_gemm_goi = xnn_qs8_packw_gemm_goi_ukernel_x8c8__avx2_madd;
+        qd8_f16_qc8w_gemm_config.pack_gemm_gio = xnn_qs8_packw_gemm_gio_ukernel_x8c8__scalar;
         qd8_f16_qc8w_gemm_config.mr = 3;
         qd8_f16_qc8w_gemm_config.nr = 8;
         qd8_f16_qc8w_gemm_config.log2_kr = 3;
@@ -4390,12 +4390,11 @@ static void init_qdu8_f16_qc8w_gemm_config(void) {
   qdu8_f16_qc8w_gemm_config.bias_element_size = sizeof(float);
   // Use the same packing function throughout.
   qdu8_f16_qc8w_gemm_config.pack_weights_and_biases =
-      (xnn_pack_weights_and_biases_fn)xnn_pack_qs8_weights_and_biases;
+      xnn_pack_qs8_weights_and_biases;
   qdu8_f16_qc8w_gemm_config.packed_stride_weights_and_biases =
-      (xnn_packed_stride_weights_and_biases_fn)
-          xnn_packed_stride_qs8_weights_and_biases;
-  qdu8_f16_qc8w_gemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_pack_qs8_gemm_gio_w;
-  qdu8_f16_qc8w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_pack_qs8_gemm_goi_w;
+      xnn_packed_stride_qs8_weights_and_biases;
+  qdu8_f16_qc8w_gemm_config.pack_gemm_gio = xnn_pack_qs8_gemm_gio_w;
+  qdu8_f16_qc8w_gemm_config.pack_gemm_goi = xnn_pack_qs8_gemm_goi_w;
 
   // Arch-specific parameters.
   #if XNN_ARCH_X86 || XNN_ARCH_X86_64
@@ -4412,8 +4411,8 @@ static void init_qdu8_f16_qc8w_gemm_config(void) {
         qdu8_f16_qc8w_gemm_config.init.f16 = xnn_init_f16_minmax_scalar_params;
         qdu8_f16_qc8w_gemm_config.pack_weights_and_biases = NULL;  // Override the default packing function.
         qdu8_f16_qc8w_gemm_config.packed_stride_weights_and_biases = NULL;  // Override the default packing function.
-        qdu8_f16_qc8w_gemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_pack_qs8_gemm_gio_w;
-        qdu8_f16_qc8w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_qs8_packw_gemm_goi_ukernel_x8c8__avx256vnni_prfm;
+        qdu8_f16_qc8w_gemm_config.pack_gemm_gio = xnn_pack_qs8_gemm_gio_w;
+        qdu8_f16_qc8w_gemm_config.pack_gemm_goi = xnn_qs8_packw_gemm_goi_ukernel_x8c8__avx256vnni_prfm;
         qdu8_f16_qc8w_gemm_config.mr = 8;
         qdu8_f16_qc8w_gemm_config.nr = 8;
         qdu8_f16_qc8w_gemm_config.log2_kr = 3;
@@ -4430,8 +4429,8 @@ static void init_qdu8_f16_qc8w_gemm_config(void) {
         qdu8_f16_qc8w_gemm_config.init.f16 = xnn_init_f16_minmax_scalar_params;
         qdu8_f16_qc8w_gemm_config.pack_weights_and_biases = NULL;  // Override the default packing function.
         qdu8_f16_qc8w_gemm_config.packed_stride_weights_and_biases = NULL;  // Override the default packing function.
-        qdu8_f16_qc8w_gemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_pack_qs8_gemm_gio_w;
-        qdu8_f16_qc8w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_qs8_packw_gemm_goi_ukernel_x8c8__avxvnni_prfm;
+        qdu8_f16_qc8w_gemm_config.pack_gemm_gio = xnn_pack_qs8_gemm_gio_w;
+        qdu8_f16_qc8w_gemm_config.pack_gemm_goi = xnn_qs8_packw_gemm_goi_ukernel_x8c8__avxvnni_prfm;
         qdu8_f16_qc8w_gemm_config.mr = 5;
         qdu8_f16_qc8w_gemm_config.nr = 8;
         qdu8_f16_qc8w_gemm_config.log2_kr = 3;
@@ -4452,10 +4451,10 @@ static void init_qd8_f16_qc8w_igemm_config(void) {
   qd8_f16_qc8w_igemm_config.log2_filter_element_bit_size = XNN_LOG2_SIZEOF_INT8_T + 3;
   qd8_f16_qc8w_igemm_config.bias_element_size = sizeof(float);
   // Use the same packing function throughout.
-  qd8_f16_qc8w_igemm_config.pack_weights_and_biases = (xnn_pack_weights_and_biases_fn)xnn_pack_qs8_weights_and_biases;
-  qd8_f16_qc8w_igemm_config.packed_stride_weights_and_biases = (xnn_packed_stride_weights_and_biases_fn) xnn_packed_stride_qs8_weights_and_biases;
-  qd8_f16_qc8w_igemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_pack_qs8_gemm_gio_w;
-  qd8_f16_qc8w_igemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_pack_qs8_gemm_goi_w;
+  qd8_f16_qc8w_igemm_config.pack_weights_and_biases = xnn_pack_qs8_weights_and_biases;
+  qd8_f16_qc8w_igemm_config.packed_stride_weights_and_biases = xnn_packed_stride_qs8_weights_and_biases;
+  qd8_f16_qc8w_igemm_config.pack_gemm_gio = xnn_pack_qs8_gemm_gio_w;
+  qd8_f16_qc8w_igemm_config.pack_gemm_goi = xnn_pack_qs8_gemm_goi_w;
   #if XNN_ENABLE_ARM_FP16_SCALAR && XNN_ENABLE_ARM_FP16_VECTOR && XNN_ARCH_ARM
     const struct xnn_hardware_config* hardware_config = xnn_init_hardware_config();
     assert(hardware_config != NULL);
@@ -4472,8 +4471,8 @@ static void init_qd8_f16_qc8w_igemm_config(void) {
             qd8_f16_qc8w_igemm_config.log2_kr = 2;
             qd8_f16_qc8w_igemm_config.pack_weights_and_biases = NULL;
             qd8_f16_qc8w_igemm_config.packed_stride_weights_and_biases = NULL;
-            qd8_f16_qc8w_igemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_qs8_packw_gemm_goi_ukernel_x8c4__neondot;
-            qd8_f16_qc8w_igemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_qs8_packw_gemm_gio_ukernel_x8c4__scalar;
+            qd8_f16_qc8w_igemm_config.pack_gemm_goi = xnn_qs8_packw_gemm_goi_ukernel_x8c4__neondot;
+            qd8_f16_qc8w_igemm_config.pack_gemm_gio = xnn_qs8_packw_gemm_gio_ukernel_x8c4__scalar;
           #endif  // XNN_ENABLE_ARM_DOTPROD
         } else if (hardware_config->arch_flags & xnn_arch_arm_neon_fp16_arith) {
           qd8_f16_qc8w_igemm_config.minmax.dqigemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_DQIGEMM_UKERNEL(xnn_qd8_f16_qc8w_igemm_minmax_ukernel_1x8c2s4__neonfp16arith);
@@ -4517,8 +4516,8 @@ static void init_qd8_f16_qc8w_igemm_config(void) {
             qd8_f16_qc8w_igemm_config.log2_kr = 2;
             qd8_f16_qc8w_igemm_config.pack_weights_and_biases = NULL;
             qd8_f16_qc8w_igemm_config.packed_stride_weights_and_biases = NULL;
-            qd8_f16_qc8w_igemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_qs8_packw_gemm_goi_ukernel_x8c4__neondot;
-            qd8_f16_qc8w_igemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_qs8_packw_gemm_gio_ukernel_x8c4__scalar;
+            qd8_f16_qc8w_igemm_config.pack_gemm_goi = xnn_qs8_packw_gemm_goi_ukernel_x8c4__neondot;
+            qd8_f16_qc8w_igemm_config.pack_gemm_gio = xnn_qs8_packw_gemm_gio_ukernel_x8c4__scalar;
           #endif  // XNN_ENABLE_ARM_DOTPROD
         } else if (hardware_config->arch_flags & xnn_arch_arm_neon_fp16_arith) {
           qd8_f16_qc8w_igemm_config.minmax.dqigemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_DQIGEMM_UKERNEL(xnn_qd8_f16_qc8w_igemm_minmax_ukernel_1x8c2s4__neonfp16arith);
@@ -4556,8 +4555,8 @@ static void init_qd8_f16_qc8w_igemm_config(void) {
             qd8_f16_qc8w_igemm_config.log2_kr = 2;
             qd8_f16_qc8w_igemm_config.pack_weights_and_biases = NULL;
             qd8_f16_qc8w_igemm_config.packed_stride_weights_and_biases = NULL;
-            qd8_f16_qc8w_igemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_qs8_packw_gemm_goi_ukernel_x16c4__neondot;
-            qd8_f16_qc8w_igemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_qs8_packw_gemm_gio_ukernel_x16c4__scalar;
+            qd8_f16_qc8w_igemm_config.pack_gemm_goi = xnn_qs8_packw_gemm_goi_ukernel_x16c4__neondot;
+            qd8_f16_qc8w_igemm_config.pack_gemm_gio = xnn_qs8_packw_gemm_gio_ukernel_x16c4__scalar;
           #endif  // XNN_ENABLE_ARM_DOTPROD
         } else if (hardware_config->arch_flags & xnn_arch_arm_neon_fp16_arith) {
           qd8_f16_qc8w_igemm_config.minmax.dqigemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_DQIGEMM_UKERNEL(xnn_qd8_f16_qc8w_igemm_minmax_ukernel_1x8c2s4__neonfp16arith);
@@ -4588,8 +4587,8 @@ static void init_qd8_f16_qc8w_igemm_config(void) {
             qd8_f16_qc8w_igemm_config.log2_kr = 2;
             qd8_f16_qc8w_igemm_config.pack_weights_and_biases = NULL;
             qd8_f16_qc8w_igemm_config.packed_stride_weights_and_biases = NULL;
-            qd8_f16_qc8w_igemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_qs8_packw_gemm_goi_ukernel_x16c4__neondot;
-            qd8_f16_qc8w_igemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_qs8_packw_gemm_gio_ukernel_x16c4__scalar;
+            qd8_f16_qc8w_igemm_config.pack_gemm_goi = xnn_qs8_packw_gemm_goi_ukernel_x16c4__neondot;
+            qd8_f16_qc8w_igemm_config.pack_gemm_gio = xnn_qs8_packw_gemm_gio_ukernel_x16c4__scalar;
           #endif  // XNN_ENABLE_ARM_DOTPROD
         } else if (hardware_config->arch_flags & xnn_arch_arm_neon_fp16_arith) {
           qd8_f16_qc8w_igemm_config.minmax.dqigemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_DQIGEMM_UKERNEL(xnn_qd8_f16_qc8w_igemm_minmax_ukernel_1x8c2s4__neonfp16arith);
@@ -4705,11 +4704,11 @@ static void init_qd8_f16_qc8w_igemm_config(void) {
         qd8_f16_qc8w_igemm_config.init.f16 = xnn_init_f16_minmax_scalar_params;
         qd8_f16_qc8w_igemm_config.pack_weights_and_biases = NULL;  // Override the default packing function.
         qd8_f16_qc8w_igemm_config.packed_stride_weights_and_biases = NULL;  // Override the default packing function.
-        qd8_f16_qc8w_igemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_pack_qs8_gemm_gio_w;
+        qd8_f16_qc8w_igemm_config.pack_gemm_gio = xnn_pack_qs8_gemm_gio_w;
         #if XNN_ENABLE_AVX256VNNI
-        qd8_f16_qc8w_igemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_qs8_packw_gemm_goi_ukernel_x64c4__avx256vnni_prfm;
+        qd8_f16_qc8w_igemm_config.pack_gemm_goi = xnn_qs8_packw_gemm_goi_ukernel_x64c4__avx256vnni_prfm;
         #else
-        qd8_f16_qc8w_igemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_pack_qs8_gemm_goi_w;
+        qd8_f16_qc8w_igemm_config.pack_gemm_goi = xnn_pack_qs8_gemm_goi_w;
         #endif
         qd8_f16_qc8w_igemm_config.mr = 16;
         qd8_f16_qc8w_igemm_config.nr = 64;
@@ -4761,12 +4760,11 @@ static void init_qdu8_f32_qc8w_gemm_config(void) {
   qdu8_f32_qc8w_gemm_config.bias_element_size = sizeof(float);
   // Use the same packing function throughout.
   qdu8_f32_qc8w_gemm_config.pack_weights_and_biases =
-      (xnn_pack_weights_and_biases_fn)xnn_pack_qs8_weights_and_biases;
+      xnn_pack_qs8_weights_and_biases;
   qdu8_f32_qc8w_gemm_config.packed_stride_weights_and_biases =
-      (xnn_packed_stride_weights_and_biases_fn)
-          xnn_packed_stride_qs8_weights_and_biases;
-  qdu8_f32_qc8w_gemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_pack_qs8_gemm_gio_w;
-  qdu8_f32_qc8w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_pack_qs8_gemm_goi_w;
+      xnn_packed_stride_qs8_weights_and_biases;
+  qdu8_f32_qc8w_gemm_config.pack_gemm_gio = xnn_pack_qs8_gemm_gio_w;
+  qdu8_f32_qc8w_gemm_config.pack_gemm_goi = xnn_pack_qs8_gemm_goi_w;
 
   // Arch-specific parameters.
   #if XNN_ARCH_X86 || XNN_ARCH_X86_64
@@ -4781,11 +4779,11 @@ static void init_qdu8_f32_qc8w_gemm_config(void) {
         qdu8_f32_qc8w_gemm_config.init.f32 = xnn_init_f32_minmax_scalar_params;
         qdu8_f32_qc8w_gemm_config.pack_weights_and_biases = NULL;  // Override the default packing function.
         qdu8_f32_qc8w_gemm_config.packed_stride_weights_and_biases = NULL;  // Override the default packing function.
-        qdu8_f32_qc8w_gemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_pack_qs8_gemm_gio_w;
+        qdu8_f32_qc8w_gemm_config.pack_gemm_gio = xnn_pack_qs8_gemm_gio_w;
         #if XNN_ENABLE_AVX256VNNI
-          qdu8_f32_qc8w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_qs8_packw_gemm_goi_ukernel_x64c4__avx256vnni_prfm;
+          qdu8_f32_qc8w_gemm_config.pack_gemm_goi = xnn_qs8_packw_gemm_goi_ukernel_x64c4__avx256vnni_prfm;
         #else
-          qdu8_f32_qc8w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_qs8_packw_gemm_goi_ukernel_x64c4__scalar;
+          qdu8_f32_qc8w_gemm_config.pack_gemm_goi = xnn_qs8_packw_gemm_goi_ukernel_x64c4__scalar;
         #endif
         qdu8_f32_qc8w_gemm_config.mr = 5;
         qdu8_f32_qc8w_gemm_config.nr = 64;
@@ -4800,11 +4798,11 @@ static void init_qdu8_f32_qc8w_gemm_config(void) {
         qdu8_f32_qc8w_gemm_config.init.f32 = xnn_init_f32_minmax_scalar_params;
         qdu8_f32_qc8w_gemm_config.pack_weights_and_biases = NULL;  // Override the default packing function.
         qdu8_f32_qc8w_gemm_config.packed_stride_weights_and_biases = NULL;  // Override the default packing function.
-        qdu8_f32_qc8w_gemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_pack_qs8_gemm_gio_w;
+        qdu8_f32_qc8w_gemm_config.pack_gemm_gio = xnn_pack_qs8_gemm_gio_w;
         #if XNN_ENABLE_AVX256VNNI
-          qdu8_f32_qc8w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_qs8_packw_gemm_goi_ukernel_x16c8__avx256vnni_prfm;
+          qdu8_f32_qc8w_gemm_config.pack_gemm_goi = xnn_qs8_packw_gemm_goi_ukernel_x16c8__avx256vnni_prfm;
         #else
-          qdu8_f32_qc8w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_qs8_packw_gemm_goi_ukernel_x16c8__scalar;
+          qdu8_f32_qc8w_gemm_config.pack_gemm_goi = xnn_qs8_packw_gemm_goi_ukernel_x16c8__scalar;
         #endif
         qdu8_f32_qc8w_gemm_config.mr = 10;
         qdu8_f32_qc8w_gemm_config.nr = 16;
@@ -4819,8 +4817,8 @@ static void init_qdu8_f32_qc8w_gemm_config(void) {
         qdu8_f32_qc8w_gemm_config.init.f32 = xnn_init_f32_minmax_scalar_params;
         qdu8_f32_qc8w_gemm_config.pack_weights_and_biases = NULL;  // Override the default packing function.
         qdu8_f32_qc8w_gemm_config.packed_stride_weights_and_biases = NULL;  // Override the default packing function.
-        qdu8_f32_qc8w_gemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_pack_qs8_gemm_gio_w;
-        qdu8_f32_qc8w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_qs8_packw_gemm_goi_ukernel_x8c8__avxvnni_prfm;
+        qdu8_f32_qc8w_gemm_config.pack_gemm_gio = xnn_pack_qs8_gemm_gio_w;
+        qdu8_f32_qc8w_gemm_config.pack_gemm_goi = xnn_qs8_packw_gemm_goi_ukernel_x8c8__avxvnni_prfm;
         qdu8_f32_qc8w_gemm_config.mr = 5;
         qdu8_f32_qc8w_gemm_config.nr = 8;
         qdu8_f32_qc8w_gemm_config.log2_kr = 3;
@@ -4842,12 +4840,11 @@ static void init_qdu8_f32_qc8w_igemm_config(void) {
   qdu8_f32_qc8w_igemm_config.bias_element_size = sizeof(float);
   // Use the same packing function throughout.
   qdu8_f32_qc8w_igemm_config.pack_weights_and_biases =
-      (xnn_pack_weights_and_biases_fn)xnn_pack_qs8_weights_and_biases;
+      xnn_pack_qs8_weights_and_biases;
   qdu8_f32_qc8w_igemm_config.packed_stride_weights_and_biases =
-      (xnn_packed_stride_weights_and_biases_fn)
-          xnn_packed_stride_qs8_weights_and_biases;
-  qdu8_f32_qc8w_igemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_pack_qs8_gemm_gio_w;
-  qdu8_f32_qc8w_igemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_pack_qs8_gemm_goi_w;
+      xnn_packed_stride_qs8_weights_and_biases;
+  qdu8_f32_qc8w_igemm_config.pack_gemm_gio = xnn_pack_qs8_gemm_gio_w;
+  qdu8_f32_qc8w_igemm_config.pack_gemm_goi = xnn_pack_qs8_gemm_goi_w;
   #if XNN_ARCH_X86 || XNN_ARCH_X86_64
     const struct xnn_hardware_config* hardware_config = xnn_init_hardware_config();
     assert(hardware_config != NULL);
@@ -4860,11 +4857,11 @@ static void init_qdu8_f32_qc8w_igemm_config(void) {
         qdu8_f32_qc8w_igemm_config.init.f32 = xnn_init_f32_minmax_scalar_params;
         qdu8_f32_qc8w_igemm_config.pack_weights_and_biases = NULL;  // Override the default packing function.
         qdu8_f32_qc8w_igemm_config.packed_stride_weights_and_biases = NULL;  // Override the default packing function.
-        qdu8_f32_qc8w_igemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_pack_qs8_gemm_gio_w;
+        qdu8_f32_qc8w_igemm_config.pack_gemm_gio = xnn_pack_qs8_gemm_gio_w;
         #if XNN_ENABLE_AVX256VNNI
-          qdu8_f32_qc8w_igemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_qs8_packw_gemm_goi_ukernel_x16c8__avx256vnni_prfm;
+          qdu8_f32_qc8w_igemm_config.pack_gemm_goi = xnn_qs8_packw_gemm_goi_ukernel_x16c8__avx256vnni_prfm;
         #else
-          qdu8_f32_qc8w_igemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_qs8_packw_gemm_goi_ukernel_x16c8__scalar;
+          qdu8_f32_qc8w_igemm_config.pack_gemm_goi = xnn_qs8_packw_gemm_goi_ukernel_x16c8__scalar;
         #endif
         qdu8_f32_qc8w_igemm_config.mr = 10;
         qdu8_f32_qc8w_igemm_config.nr = 16;
@@ -4879,8 +4876,8 @@ static void init_qdu8_f32_qc8w_igemm_config(void) {
         qdu8_f32_qc8w_igemm_config.init.f32 = xnn_init_f32_minmax_scalar_params;
         qdu8_f32_qc8w_igemm_config.pack_weights_and_biases = NULL;  // Override the default packing function.
         qdu8_f32_qc8w_igemm_config.packed_stride_weights_and_biases = NULL;  // Override the default packing function.
-        qdu8_f32_qc8w_igemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_pack_qs8_gemm_gio_w;
-        qdu8_f32_qc8w_igemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_qs8_packw_gemm_goi_ukernel_x8c8__avxvnni_prfm;
+        qdu8_f32_qc8w_igemm_config.pack_gemm_gio = xnn_pack_qs8_gemm_gio_w;
+        qdu8_f32_qc8w_igemm_config.pack_gemm_goi = xnn_qs8_packw_gemm_goi_ukernel_x8c8__avxvnni_prfm;
         qdu8_f32_qc8w_igemm_config.mr = 5;
         qdu8_f32_qc8w_igemm_config.nr = 8;
         qdu8_f32_qc8w_igemm_config.log2_kr = 3;
@@ -4901,10 +4898,10 @@ static void init_qdu8_f32_qc4w_gemm_config(void) {
   qdu8_f32_qc4w_gemm_config.log2_filter_element_bit_size = XNN_LOG2_BIT_SIZEOF_INT4;
   qdu8_f32_qc4w_gemm_config.bias_element_size = sizeof(float);
   // Use the same packing function throughout.
-  qdu8_f32_qc4w_gemm_config.pack_weights_and_biases = (xnn_pack_weights_and_biases_fn) xnn_pack_qs4_weights_and_biases;
-  qdu8_f32_qc4w_gemm_config.packed_stride_weights_and_biases = (xnn_packed_stride_weights_and_biases_fn) xnn_packed_stride_qs4_weights_and_biases;
-  qdu8_f32_qc4w_gemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_pack_qs8_qc4w_gemm_gio_w;  // Ignored
-  qdu8_f32_qc4w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_pack_qs8_qc4w_gemm_goi_w;  // Ignored
+  qdu8_f32_qc4w_gemm_config.pack_weights_and_biases = xnn_pack_qs4_weights_and_biases;
+  qdu8_f32_qc4w_gemm_config.packed_stride_weights_and_biases = xnn_packed_stride_qs4_weights_and_biases;
+  qdu8_f32_qc4w_gemm_config.pack_gemm_gio = xnn_pack_qs8_qc4w_gemm_gio_w;  // Ignored
+  qdu8_f32_qc4w_gemm_config.pack_gemm_goi = xnn_pack_qs8_qc4w_gemm_goi_w;  // Ignored
 
   // Arch-specific parameters.
   #if XNN_ARCH_X86 || XNN_ARCH_X86_64
@@ -4918,7 +4915,7 @@ static void init_qdu8_f32_qc4w_gemm_config(void) {
         qdu8_f32_qc4w_gemm_config.minmax.dqgemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_DQGEMM_UKERNEL(xnn_qd8_f32_qc4w_gemm_minmax_ukernel_1x16c8__avx512vnnigfni_prfm);
         qdu8_f32_qc4w_gemm_config.minmax.dqgemm[XNN_MR_TO_INDEX(8)] = XNN_INIT_HMP_DQGEMM_UKERNEL(xnn_qd8_f32_qc4w_gemm_minmax_ukernel_8x16c8__avx512vnnigfni_prfm);
         qdu8_f32_qc4w_gemm_config.init.f32_qc4w = xnn_init_f32_qc4w_minmax_scalar_params;
-        qdu8_f32_qc4w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_qs8_qc4w_packw_gemm_goi_ukernel_x16c8__avx256vnni;
+        qdu8_f32_qc4w_gemm_config.pack_gemm_goi = xnn_qs8_qc4w_packw_gemm_goi_ukernel_x16c8__avx256vnni;
         qdu8_f32_qc4w_gemm_config.pack_weights_and_biases = NULL;  // Override the default packing function.
         qdu8_f32_qc4w_gemm_config.packed_stride_weights_and_biases = NULL;  // Override the default packing function.
         qdu8_f32_qc4w_gemm_config.mr = 8;
@@ -4933,7 +4930,7 @@ static void init_qdu8_f32_qc4w_gemm_config(void) {
         qdu8_f32_qc4w_gemm_config.minmax.dqgemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_DQGEMM_UKERNEL(xnn_qd8_f32_qc4w_gemm_minmax_ukernel_1x16c8__avx512vnni_prfm);
         qdu8_f32_qc4w_gemm_config.minmax.dqgemm[XNN_MR_TO_INDEX(8)] = XNN_INIT_HMP_DQGEMM_UKERNEL(xnn_qd8_f32_qc4w_gemm_minmax_ukernel_8x16c8__avx512vnni_prfm);
         qdu8_f32_qc4w_gemm_config.init.f32_qc4w = xnn_init_f32_qc4w_minmax_scalar_params;
-        qdu8_f32_qc4w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_qs8_qc4w_packw_gemm_goi_ukernel_x16c8__avx256vnni;
+        qdu8_f32_qc4w_gemm_config.pack_gemm_goi = xnn_qs8_qc4w_packw_gemm_goi_ukernel_x16c8__avx256vnni;
         qdu8_f32_qc4w_gemm_config.pack_weights_and_biases = NULL;  // Override the default packing function.
         qdu8_f32_qc4w_gemm_config.packed_stride_weights_and_biases = NULL;  // Override the default packing function.
         qdu8_f32_qc4w_gemm_config.mr = 8;
@@ -4948,7 +4945,7 @@ static void init_qdu8_f32_qc4w_gemm_config(void) {
         qdu8_f32_qc4w_gemm_config.minmax.dqgemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_DQGEMM_UKERNEL(xnn_qd8_f32_qc4w_gemm_minmax_ukernel_1x8c8__avxvnni_prfm);
         qdu8_f32_qc4w_gemm_config.minmax.dqgemm[XNN_MR_TO_INDEX(5)] = XNN_INIT_HMP_DQGEMM_UKERNEL(xnn_qd8_f32_qc4w_gemm_minmax_ukernel_5x8c8__avxvnni_prfm);
         qdu8_f32_qc4w_gemm_config.init.f32_qc4w = xnn_init_f32_qc4w_minmax_scalar_params;
-        qdu8_f32_qc4w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_qs8_qc4w_packw_gemm_goi_ukernel_x8c8__avxvnni;
+        qdu8_f32_qc4w_gemm_config.pack_gemm_goi = xnn_qs8_qc4w_packw_gemm_goi_ukernel_x8c8__avxvnni;
         qdu8_f32_qc4w_gemm_config.pack_weights_and_biases = NULL;  // Override the default packing function.
         qdu8_f32_qc4w_gemm_config.packed_stride_weights_and_biases = NULL;  // Override the default packing function.
         qdu8_f32_qc4w_gemm_config.mr = 5;
@@ -4964,9 +4961,9 @@ static void init_qdu8_f32_qc4w_gemm_config(void) {
         qdu8_f32_qc4w_gemm_config.minmax.dqgemm[XNN_MR_TO_INDEX(8)] = XNN_INIT_HMP_DQGEMM_UKERNEL(xnn_qd8_f32_qc4w_gemm_minmax_ukernel_8x16c8__avx512skx_madd_prfm);
         qdu8_f32_qc4w_gemm_config.pack_weights_and_biases = NULL;  // Override the default packing function.
         qdu8_f32_qc4w_gemm_config.packed_stride_weights_and_biases = NULL;  // Override the default packing function.
-        qdu8_f32_qc4w_gemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_pack_qs8_qc4uw_gemm_gio_w;
+        qdu8_f32_qc4w_gemm_config.pack_gemm_gio = xnn_pack_qs8_qc4uw_gemm_gio_w;
         // TODO(fbarchard): generate avx512/avx2 packw instead of sse2 in future
-        qdu8_f32_qc4w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_qs8_qc4uw_packw_gemm_goi_ukernel_x16c8__sse2;
+        qdu8_f32_qc4w_gemm_config.pack_gemm_goi = xnn_qs8_qc4uw_packw_gemm_goi_ukernel_x16c8__sse2;
         qdu8_f32_qc4w_gemm_config.init.f32_qc4w = xnn_init_f32_qc4w_minmax_scalar_params;
         qdu8_f32_qc4w_gemm_config.mr = 8;
         qdu8_f32_qc4w_gemm_config.nr = 16;
@@ -4981,9 +4978,9 @@ static void init_qdu8_f32_qc4w_gemm_config(void) {
         qdu8_f32_qc4w_gemm_config.minmax.dqgemm[XNN_MR_TO_INDEX(8)] = XNN_INIT_HMP_DQGEMM_UKERNEL(xnn_qd8_f32_qc4w_gemm_minmax_ukernel_8x8c8__avx256skx_madd_prfm);
         qdu8_f32_qc4w_gemm_config.pack_weights_and_biases = NULL;  // Override the default packing function.
         qdu8_f32_qc4w_gemm_config.packed_stride_weights_and_biases = NULL;  // Override the default packing function.
-        qdu8_f32_qc4w_gemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_pack_qs8_qc4uw_gemm_gio_w;
+        qdu8_f32_qc4w_gemm_config.pack_gemm_gio = xnn_pack_qs8_qc4uw_gemm_gio_w;
         // TODO(fbarchard): generate avx2 packw instead of sse2 in future
-        qdu8_f32_qc4w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_qs8_qc4uw_packw_gemm_goi_ukernel_x8c8__sse2;
+        qdu8_f32_qc4w_gemm_config.pack_gemm_goi = xnn_qs8_qc4uw_packw_gemm_goi_ukernel_x8c8__sse2;
         qdu8_f32_qc4w_gemm_config.init.f32_qc4w = xnn_init_f32_qc4w_minmax_scalar_params;
         qdu8_f32_qc4w_gemm_config.mr = 8;
         qdu8_f32_qc4w_gemm_config.nr = 8;
@@ -4998,9 +4995,9 @@ static void init_qdu8_f32_qc4w_gemm_config(void) {
         qdu8_f32_qc4w_gemm_config.minmax.dqgemm[XNN_MR_TO_INDEX(4)] = XNN_INIT_HMP_DQGEMM_UKERNEL(xnn_qd8_f32_qc4w_gemm_minmax_ukernel_4x8c8__avx2_madd_prfm);
         qdu8_f32_qc4w_gemm_config.pack_weights_and_biases = NULL;  // Override the default packing function.
         qdu8_f32_qc4w_gemm_config.packed_stride_weights_and_biases = NULL;  // Override the default packing function.
-        qdu8_f32_qc4w_gemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_pack_qs8_qc4uw_gemm_gio_w;
+        qdu8_f32_qc4w_gemm_config.pack_gemm_gio = xnn_pack_qs8_qc4uw_gemm_gio_w;
         // TODO(fbarchard): generate avx2 packw instead of sse2 in future
-        qdu8_f32_qc4w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_qs8_qc4uw_packw_gemm_goi_ukernel_x8c8__sse2;
+        qdu8_f32_qc4w_gemm_config.pack_gemm_goi = xnn_qs8_qc4uw_packw_gemm_goi_ukernel_x8c8__sse2;
         qdu8_f32_qc4w_gemm_config.init.f32_qc4w = xnn_init_f32_qc4w_minmax_scalar_params;
         qdu8_f32_qc4w_gemm_config.mr = 4;
         qdu8_f32_qc4w_gemm_config.nr = 8;
@@ -5015,8 +5012,8 @@ static void init_qdu8_f32_qc4w_gemm_config(void) {
         qdu8_f32_qc4w_gemm_config.minmax.dqgemm[XNN_MR_TO_INDEX(4)] = XNN_INIT_HMP_DQGEMM_UKERNEL(xnn_qd8_f32_qc4w_gemm_minmax_ukernel_4x4c8__avx_madd_prfm);
         qdu8_f32_qc4w_gemm_config.pack_weights_and_biases = NULL;  // Override the default packing function.
         qdu8_f32_qc4w_gemm_config.packed_stride_weights_and_biases = NULL;  // Override the default packing function.
-        qdu8_f32_qc4w_gemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_pack_qs8_qc4uw_gemm_gio_w;
-        qdu8_f32_qc4w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_qs8_qc4uw_packw_gemm_goi_ukernel_x4c8__sse2;
+        qdu8_f32_qc4w_gemm_config.pack_gemm_gio = xnn_pack_qs8_qc4uw_gemm_gio_w;
+        qdu8_f32_qc4w_gemm_config.pack_gemm_goi = xnn_qs8_qc4uw_packw_gemm_goi_ukernel_x4c8__sse2;
         qdu8_f32_qc4w_gemm_config.init.f32_qc4w = xnn_init_f32_qc4w_minmax_scalar_params;
         qdu8_f32_qc4w_gemm_config.mr = 4;
         qdu8_f32_qc4w_gemm_config.nr = 4;
@@ -5031,8 +5028,8 @@ static void init_qdu8_f32_qc4w_gemm_config(void) {
         qdu8_f32_qc4w_gemm_config.minmax.dqgemm[XNN_MR_TO_INDEX(4)] = XNN_INIT_HMP_DQGEMM_UKERNEL(xnn_qd8_f32_qc4w_gemm_minmax_ukernel_4x4c8__ssse3_madd_prfm);
         qdu8_f32_qc4w_gemm_config.pack_weights_and_biases = NULL;  // Override the default packing function.
         qdu8_f32_qc4w_gemm_config.packed_stride_weights_and_biases = NULL;  // Override the default packing function.
-        qdu8_f32_qc4w_gemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_pack_qs8_qc4uw_gemm_gio_w;
-        qdu8_f32_qc4w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_qs8_qc4uw_packw_gemm_goi_ukernel_x4c8__sse2;
+        qdu8_f32_qc4w_gemm_config.pack_gemm_gio = xnn_pack_qs8_qc4uw_gemm_gio_w;
+        qdu8_f32_qc4w_gemm_config.pack_gemm_goi = xnn_qs8_qc4uw_packw_gemm_goi_ukernel_x4c8__sse2;
         qdu8_f32_qc4w_gemm_config.init.f32_qc4w = xnn_init_f32_qc4w_minmax_scalar_params;
         qdu8_f32_qc4w_gemm_config.mr = 4;
         qdu8_f32_qc4w_gemm_config.nr = 4;
@@ -5053,12 +5050,11 @@ static void init_qd8_f32_qc8w_gemm_config(void) {
   qd8_f32_qc8w_gemm_config.bias_element_size = sizeof(float);
   // Use the same packing function throughout.
   qd8_f32_qc8w_gemm_config.pack_weights_and_biases =
-      (xnn_pack_weights_and_biases_fn)xnn_pack_qs8_weights_and_biases;
+      xnn_pack_qs8_weights_and_biases;
   qd8_f32_qc8w_gemm_config.packed_stride_weights_and_biases =
-      (xnn_packed_stride_weights_and_biases_fn)
-          xnn_packed_stride_qs8_weights_and_biases;
-  qd8_f32_qc8w_gemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_pack_qs8_gemm_gio_w;
-  qd8_f32_qc8w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_pack_qs8_gemm_goi_w;
+      xnn_packed_stride_qs8_weights_and_biases;
+  qd8_f32_qc8w_gemm_config.pack_gemm_gio = xnn_pack_qs8_gemm_gio_w;
+  qd8_f32_qc8w_gemm_config.pack_gemm_goi = xnn_pack_qs8_gemm_goi_w;
 
   // Arch-specific parameters.
   #if XNN_ARCH_ARM
@@ -5080,8 +5076,8 @@ static void init_qd8_f32_qc8w_gemm_config(void) {
               qd8_f32_qc8w_gemm_config.log2_kr = 2;
               qd8_f32_qc8w_gemm_config.pack_weights_and_biases = NULL;
               qd8_f32_qc8w_gemm_config.packed_stride_weights_and_biases = NULL;
-              qd8_f32_qc8w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_qs8_packw_gemm_goi_ukernel_x8c4__neondot;
-              qd8_f32_qc8w_gemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_qs8_packw_gemm_gio_ukernel_x8c4__scalar;
+              qd8_f32_qc8w_gemm_config.pack_gemm_goi = xnn_qs8_packw_gemm_goi_ukernel_x8c4__neondot;
+              qd8_f32_qc8w_gemm_config.pack_gemm_gio = xnn_qs8_packw_gemm_gio_ukernel_x8c4__scalar;
               break;
             default:
               qd8_f32_qc8w_gemm_config.minmax.dqgemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_DQGEMM_UKERNEL(xnn_qd8_f32_qc8w_gemm_minmax_ukernel_1x8c4__neondot);
@@ -5094,8 +5090,8 @@ static void init_qd8_f32_qc8w_gemm_config(void) {
               qd8_f32_qc8w_gemm_config.log2_kr = 2;
               qd8_f32_qc8w_gemm_config.pack_weights_and_biases = NULL;
               qd8_f32_qc8w_gemm_config.packed_stride_weights_and_biases = NULL;
-              qd8_f32_qc8w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_qs8_packw_gemm_goi_ukernel_x8c4__neondot;
-              qd8_f32_qc8w_gemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_qs8_packw_gemm_gio_ukernel_x8c4__scalar;
+              qd8_f32_qc8w_gemm_config.pack_gemm_goi = xnn_qs8_packw_gemm_goi_ukernel_x8c4__neondot;
+              qd8_f32_qc8w_gemm_config.pack_gemm_gio = xnn_qs8_packw_gemm_gio_ukernel_x8c4__scalar;
               break;
           }
         } else
@@ -5169,8 +5165,8 @@ static void init_qd8_f32_qc8w_gemm_config(void) {
           qd8_f32_qc8w_gemm_config.log2_kr = 2;
           qd8_f32_qc8w_gemm_config.pack_weights_and_biases = NULL;
           qd8_f32_qc8w_gemm_config.packed_stride_weights_and_biases = NULL;
-          qd8_f32_qc8w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_qs8_packw_gemm_goi_ukernel_x8c4__neondot;
-          qd8_f32_qc8w_gemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_qs8_packw_gemm_gio_ukernel_x8c4__scalar;
+          qd8_f32_qc8w_gemm_config.pack_gemm_goi = xnn_qs8_packw_gemm_goi_ukernel_x8c4__neondot;
+          qd8_f32_qc8w_gemm_config.pack_gemm_gio = xnn_qs8_packw_gemm_gio_ukernel_x8c4__scalar;
         } else
       #endif  // XNN_ENABLE_ARM_DOTPROD
         if (hardware_config->arch_flags & xnn_arch_arm_neon) {
@@ -5210,8 +5206,8 @@ static void init_qd8_f32_qc8w_gemm_config(void) {
             qd8_f32_qc8w_gemm_config.log2_kr = 3;
             qd8_f32_qc8w_gemm_config.pack_weights_and_biases = NULL;
             qd8_f32_qc8w_gemm_config.packed_stride_weights_and_biases = NULL;
-            qd8_f32_qc8w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_qs8_packw_gemm_goi_ukernel_x16c8__neon;
-            qd8_f32_qc8w_gemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_qs8_packw_gemm_gio_ukernel_x16c8__scalar;
+            qd8_f32_qc8w_gemm_config.pack_gemm_goi = xnn_qs8_packw_gemm_goi_ukernel_x16c8__neon;
+            qd8_f32_qc8w_gemm_config.pack_gemm_gio = xnn_qs8_packw_gemm_gio_ukernel_x16c8__scalar;
           } else
         #endif  // XNN_ENABLE_ARM_I8MM
         #if XNN_ENABLE_ARM_DOTPROD
@@ -5226,8 +5222,8 @@ static void init_qd8_f32_qc8w_gemm_config(void) {
             qd8_f32_qc8w_gemm_config.log2_kr = 2;
             qd8_f32_qc8w_gemm_config.pack_weights_and_biases = NULL;
             qd8_f32_qc8w_gemm_config.packed_stride_weights_and_biases = NULL;
-            qd8_f32_qc8w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_qs8_packw_gemm_goi_ukernel_x16c4__neondot;
-            qd8_f32_qc8w_gemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_qs8_packw_gemm_gio_ukernel_x16c4__scalar;
+            qd8_f32_qc8w_gemm_config.pack_gemm_goi = xnn_qs8_packw_gemm_goi_ukernel_x16c4__neondot;
+            qd8_f32_qc8w_gemm_config.pack_gemm_gio = xnn_qs8_packw_gemm_gio_ukernel_x16c4__scalar;
           } else
         #endif  // XNN_ENABLE_ARM_DOTPROD
           if (hardware_config->arch_flags & xnn_arch_arm_neon) {
@@ -5278,8 +5274,8 @@ static void init_qd8_f32_qc8w_gemm_config(void) {
             qd8_f32_qc8w_gemm_config.log2_kr = 3;
             qd8_f32_qc8w_gemm_config.pack_weights_and_biases = NULL;
             qd8_f32_qc8w_gemm_config.packed_stride_weights_and_biases = NULL;
-            qd8_f32_qc8w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_qs8_packw_gemm_goi_ukernel_x16c8__neon;
-            qd8_f32_qc8w_gemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_qs8_packw_gemm_gio_ukernel_x16c8__scalar;
+            qd8_f32_qc8w_gemm_config.pack_gemm_goi = xnn_qs8_packw_gemm_goi_ukernel_x16c8__neon;
+            qd8_f32_qc8w_gemm_config.pack_gemm_gio = xnn_qs8_packw_gemm_gio_ukernel_x16c8__scalar;
           } else
         #endif  // XNN_ENABLE_ARM_I8MM
         #if XNN_ENABLE_ARM_DOTPROD
@@ -5294,8 +5290,8 @@ static void init_qd8_f32_qc8w_gemm_config(void) {
             qd8_f32_qc8w_gemm_config.log2_kr = 2;
             qd8_f32_qc8w_gemm_config.pack_weights_and_biases = NULL;
             qd8_f32_qc8w_gemm_config.packed_stride_weights_and_biases = NULL;
-            qd8_f32_qc8w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_qs8_packw_gemm_goi_ukernel_x16c4__neondot;
-            qd8_f32_qc8w_gemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_qs8_packw_gemm_gio_ukernel_x16c4__scalar;
+            qd8_f32_qc8w_gemm_config.pack_gemm_goi = xnn_qs8_packw_gemm_goi_ukernel_x16c4__neondot;
+            qd8_f32_qc8w_gemm_config.pack_gemm_gio = xnn_qs8_packw_gemm_gio_ukernel_x16c4__scalar;
           } else
         #endif  // XNN_ENABLE_ARM_DOTPROD
           if (hardware_config->arch_flags & xnn_arch_arm_neon) {
@@ -5348,8 +5344,8 @@ static void init_qd8_f32_qc8w_gemm_config(void) {
             qd8_f32_qc8w_gemm_config.log2_kr = 3;
             qd8_f32_qc8w_gemm_config.pack_weights_and_biases = NULL;
             qd8_f32_qc8w_gemm_config.packed_stride_weights_and_biases = NULL;
-            qd8_f32_qc8w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_qs8_packw_gemm_goi_ukernel_x16c8__neon;
-            qd8_f32_qc8w_gemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_qs8_packw_gemm_gio_ukernel_x16c8__scalar;
+            qd8_f32_qc8w_gemm_config.pack_gemm_goi = xnn_qs8_packw_gemm_goi_ukernel_x16c8__neon;
+            qd8_f32_qc8w_gemm_config.pack_gemm_gio = xnn_qs8_packw_gemm_gio_ukernel_x16c8__scalar;
           } else
         #endif  // XNN_ENABLE_ARM_I8MM
         #if XNN_ENABLE_ARM_DOTPROD
@@ -5372,8 +5368,8 @@ static void init_qd8_f32_qc8w_gemm_config(void) {
             qd8_f32_qc8w_gemm_config.log2_kr = 2;
             qd8_f32_qc8w_gemm_config.pack_weights_and_biases = NULL;
             qd8_f32_qc8w_gemm_config.packed_stride_weights_and_biases = NULL;
-            qd8_f32_qc8w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_qs8_packw_gemm_goi_ukernel_x16c4__neondot;
-            qd8_f32_qc8w_gemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_qs8_packw_gemm_gio_ukernel_x16c4__scalar;
+            qd8_f32_qc8w_gemm_config.pack_gemm_goi = xnn_qs8_packw_gemm_goi_ukernel_x16c4__neondot;
+            qd8_f32_qc8w_gemm_config.pack_gemm_gio = xnn_qs8_packw_gemm_gio_ukernel_x16c4__scalar;
           } else
         #endif  // XNN_ENABLE_ARM_DOTPROD
           if (hardware_config->arch_flags & xnn_arch_arm_neon) {
@@ -5452,8 +5448,8 @@ static void init_qd8_f32_qc8w_gemm_config(void) {
             qd8_f32_qc8w_gemm_config.log2_kr = 3;
             qd8_f32_qc8w_gemm_config.pack_weights_and_biases = NULL;
             qd8_f32_qc8w_gemm_config.packed_stride_weights_and_biases = NULL;
-            qd8_f32_qc8w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_qs8_packw_gemm_goi_ukernel_x16c8__neon;
-            qd8_f32_qc8w_gemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_qs8_packw_gemm_gio_ukernel_x16c8__scalar;
+            qd8_f32_qc8w_gemm_config.pack_gemm_goi = xnn_qs8_packw_gemm_goi_ukernel_x16c8__neon;
+            qd8_f32_qc8w_gemm_config.pack_gemm_gio = xnn_qs8_packw_gemm_gio_ukernel_x16c8__scalar;
           } else
         #endif  // XNN_ENABLE_ARM_I8MM
         #if XNN_ENABLE_ARM_DOTPROD
@@ -5468,8 +5464,8 @@ static void init_qd8_f32_qc8w_gemm_config(void) {
             qd8_f32_qc8w_gemm_config.log2_kr = 2;
             qd8_f32_qc8w_gemm_config.pack_weights_and_biases = NULL;
             qd8_f32_qc8w_gemm_config.packed_stride_weights_and_biases = NULL;
-            qd8_f32_qc8w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_qs8_packw_gemm_goi_ukernel_x16c4__neondot;
-            qd8_f32_qc8w_gemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_qs8_packw_gemm_gio_ukernel_x16c4__scalar;
+            qd8_f32_qc8w_gemm_config.pack_gemm_goi = xnn_qs8_packw_gemm_goi_ukernel_x16c4__neondot;
+            qd8_f32_qc8w_gemm_config.pack_gemm_gio = xnn_qs8_packw_gemm_gio_ukernel_x16c4__scalar;
           } else
         #endif  // XNN_ENABLE_ARM_DOTPROD
           if (hardware_config->arch_flags & xnn_arch_arm_neon) {
@@ -5523,8 +5519,8 @@ static void init_qd8_f32_qc8w_gemm_config(void) {
         qd8_f32_qc8w_gemm_config.init.f32 = xnn_init_f32_minmax_scalar_params;
         qd8_f32_qc8w_gemm_config.pack_weights_and_biases = NULL;  // Override the default packing function.
         qd8_f32_qc8w_gemm_config.packed_stride_weights_and_biases = NULL;  // Override the default packing function.
-        qd8_f32_qc8w_gemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_pack_qs8_gemm_gio_w;
-        qd8_f32_qc8w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_pack_qs8_gemm_goi_w;
+        qd8_f32_qc8w_gemm_config.pack_gemm_gio = xnn_pack_qs8_gemm_gio_w;
+        qd8_f32_qc8w_gemm_config.pack_gemm_goi = xnn_pack_qs8_gemm_goi_w;
         qd8_f32_qc8w_gemm_config.mr = 16;
         qd8_f32_qc8w_gemm_config.nr = 32;
         qd8_f32_qc8w_gemm_config.log2_kr = 2;
@@ -5540,11 +5536,11 @@ static void init_qd8_f32_qc8w_gemm_config(void) {
         qd8_f32_qc8w_gemm_config.init.f32 = xnn_init_f32_minmax_scalar_params;
         qd8_f32_qc8w_gemm_config.pack_weights_and_biases = NULL;  // Override the default packing function.
         qd8_f32_qc8w_gemm_config.packed_stride_weights_and_biases = NULL;  // Override the default packing function.
-        qd8_f32_qc8w_gemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_pack_qs8_gemm_gio_w;
+        qd8_f32_qc8w_gemm_config.pack_gemm_gio = xnn_pack_qs8_gemm_gio_w;
         #if XNN_ENABLE_AVX256VNNI
-        qd8_f32_qc8w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_qs8_packw_gemm_goi_ukernel_x64c4__avx256vnni_prfm;
+        qd8_f32_qc8w_gemm_config.pack_gemm_goi = xnn_qs8_packw_gemm_goi_ukernel_x64c4__avx256vnni_prfm;
         #else
-        qd8_f32_qc8w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_pack_qs8_gemm_goi_w;
+        qd8_f32_qc8w_gemm_config.pack_gemm_goi = xnn_pack_qs8_gemm_goi_w;
         #endif
         qd8_f32_qc8w_gemm_config.mr = 16;
         qd8_f32_qc8w_gemm_config.nr = 64;
@@ -5562,13 +5558,13 @@ static void init_qd8_f32_qc8w_gemm_config(void) {
         qd8_f32_qc8w_gemm_config.pack_weights_and_biases = NULL;
         qd8_f32_qc8w_gemm_config.packed_stride_weights_and_biases = NULL;
       #if XNN_ENABLE_AVX2
-        qd8_f32_qc8w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_qs8_packw_gemm_goi_ukernel_x16c8__avx2_madd;
+        qd8_f32_qc8w_gemm_config.pack_gemm_goi = xnn_qs8_packw_gemm_goi_ukernel_x16c8__avx2_madd;
       #elif XNN_ENABLE_AVX256SKX
-        qd8_f32_qc8w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_qs8_packw_gemm_goi_ukernel_x16c8__avx256skx_madd;
+        qd8_f32_qc8w_gemm_config.pack_gemm_goi = xnn_qs8_packw_gemm_goi_ukernel_x16c8__avx256skx_madd;
       #else
-        qd8_f32_qc8w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_pack_qs8_gemm_goi_w;
+        qd8_f32_qc8w_gemm_config.pack_gemm_goi = xnn_pack_qs8_gemm_goi_w;
       #endif
-        qd8_f32_qc8w_gemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_qs8_packw_gemm_gio_ukernel_x16c8__scalar;
+        qd8_f32_qc8w_gemm_config.pack_gemm_gio = xnn_qs8_packw_gemm_gio_ukernel_x16c8__scalar;
         qd8_f32_qc8w_gemm_config.mr = 8;
         qd8_f32_qc8w_gemm_config.nr = 16;
         qd8_f32_qc8w_gemm_config.log2_kr = 3;
@@ -5585,13 +5581,13 @@ static void init_qd8_f32_qc8w_gemm_config(void) {
         qd8_f32_qc8w_gemm_config.pack_weights_and_biases = NULL;
         qd8_f32_qc8w_gemm_config.packed_stride_weights_and_biases = NULL;
       #if XNN_ENABLE_AVX2
-        qd8_f32_qc8w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_qs8_packw_gemm_goi_ukernel_x8c8__avx2_madd;
+        qd8_f32_qc8w_gemm_config.pack_gemm_goi = xnn_qs8_packw_gemm_goi_ukernel_x8c8__avx2_madd;
       #elif XNN_ENABLE_AVX256SKX
-        qd8_f32_qc8w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_qs8_packw_gemm_goi_ukernel_x8c8__avx256skx_madd;
+        qd8_f32_qc8w_gemm_config.pack_gemm_goi = xnn_qs8_packw_gemm_goi_ukernel_x8c8__avx256skx_madd;
       #else
-        qd8_f32_qc8w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_pack_qs8_gemm_goi_w;
+        qd8_f32_qc8w_gemm_config.pack_gemm_goi = xnn_pack_qs8_gemm_goi_w;
       #endif
-        qd8_f32_qc8w_gemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_qs8_packw_gemm_gio_ukernel_x8c8__scalar;
+        qd8_f32_qc8w_gemm_config.pack_gemm_gio = xnn_qs8_packw_gemm_gio_ukernel_x8c8__scalar;
         qd8_f32_qc8w_gemm_config.mr = 8;
         qd8_f32_qc8w_gemm_config.nr = 8;
         qd8_f32_qc8w_gemm_config.log2_kr = 3;
@@ -5607,8 +5603,8 @@ static void init_qd8_f32_qc8w_gemm_config(void) {
         qd8_f32_qc8w_gemm_config.init.f32 = xnn_init_f32_minmax_scalar_params;
         qd8_f32_qc8w_gemm_config.pack_weights_and_biases = NULL;
         qd8_f32_qc8w_gemm_config.packed_stride_weights_and_biases = NULL;
-        qd8_f32_qc8w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_qs8_packw_gemm_goi_ukernel_x8c8__avx2_madd;
-        qd8_f32_qc8w_gemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_qs8_packw_gemm_gio_ukernel_x8c8__scalar;
+        qd8_f32_qc8w_gemm_config.pack_gemm_goi = xnn_qs8_packw_gemm_goi_ukernel_x8c8__avx2_madd;
+        qd8_f32_qc8w_gemm_config.pack_gemm_gio = xnn_qs8_packw_gemm_gio_ukernel_x8c8__scalar;
         qd8_f32_qc8w_gemm_config.mr = 4;
         qd8_f32_qc8w_gemm_config.nr = 8;
         qd8_f32_qc8w_gemm_config.log2_kr = 3;
@@ -5772,8 +5768,8 @@ static void init_qd8_f32_qc8w_gemm_config(void) {
         qd8_f32_qc8w_gemm_config.init.f32 = xnn_init_f32_minmax_scalar_params;
         qd8_f32_qc8w_gemm_config.pack_weights_and_biases = NULL;
         qd8_f32_qc8w_gemm_config.packed_stride_weights_and_biases = NULL;
-        qd8_f32_qc8w_gemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_qs8_packw_gemm_gio_ukernel_x64c4__hvx;
-        qd8_f32_qc8w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_qs8_packw_gemm_goi_ukernel_x64c4__hvx;
+        qd8_f32_qc8w_gemm_config.pack_gemm_gio = xnn_qs8_packw_gemm_gio_ukernel_x64c4__hvx;
+        qd8_f32_qc8w_gemm_config.pack_gemm_goi = xnn_qs8_packw_gemm_goi_ukernel_x64c4__hvx;
         qd8_f32_qc8w_gemm_config.mr = 32;
         qd8_f32_qc8w_gemm_config.nr = 64;
         qd8_f32_qc8w_gemm_config.log2_kr = 2;
@@ -5787,8 +5783,8 @@ static void init_qd8_f32_qc8w_gemm_config(void) {
       qd8_f32_qc8w_gemm_config.init.f32 = xnn_init_f32_minmax_scalar_params;
       qd8_f32_qc8w_gemm_config.pack_weights_and_biases = NULL;
       qd8_f32_qc8w_gemm_config.packed_stride_weights_and_biases = NULL;
-      qd8_f32_qc8w_gemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_qs8_packw_gemm_gio_ukernel_x128c4__hvx;
-      qd8_f32_qc8w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_qs8_packw_gemm_goi_ukernel_x128c4__hvx;
+      qd8_f32_qc8w_gemm_config.pack_gemm_gio = xnn_qs8_packw_gemm_gio_ukernel_x128c4__hvx;
+      qd8_f32_qc8w_gemm_config.pack_gemm_goi = xnn_qs8_packw_gemm_goi_ukernel_x128c4__hvx;
       qd8_f32_qc8w_gemm_config.mr = 4;
       qd8_f32_qc8w_gemm_config.nr = 128;
       qd8_f32_qc8w_gemm_config.log2_kr = 2;
@@ -5834,7 +5830,7 @@ static void init_qs8_qc2w_gemm_config(void) {
         qs8_qc2w_gemm_config.minmax.gemm[XNN_MR_TO_INDEX(8)] =
             XNN_INIT_HMP_GEMM_UKERNEL(xnn_qs8_qc2w_gemm_minmax_fp32_ukernel_8x8c4__neondot);
         qs8_qc2w_gemm_config.pack_gemm_goi =
-            (xnn_packw_gemm_goi_ukernel_fn) xnn_qs8_qc2w_packw_gemm_goi_ukernel_x8c4__neon_prfm;
+            xnn_qs8_qc2w_packw_gemm_goi_ukernel_x8c4__neon_prfm;
         qs8_qc2w_gemm_config.mr = 8;
         qs8_qc2w_gemm_config.nr = 8;
         qs8_qc2w_gemm_config.log2_kr = 2;
@@ -5844,7 +5840,7 @@ static void init_qs8_qc2w_gemm_config(void) {
       qs8_qc2w_gemm_config.init.qs8_qc8w = xnn_init_qs8_qc8w_conv_minmax_fp32_scalar_params;
       qs8_qc2w_gemm_config.minmax.gemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_qs8_qc2w_gemm_minmax_fp32_ukernel_1x4__scalar_fmagic);
       qs8_qc2w_gemm_config.minmax.gemm[XNN_MR_TO_INDEX(3)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_qs8_qc2w_gemm_minmax_fp32_ukernel_3x4__scalar_fmagic);
-      qs8_qc2w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_pack_qs8_qc2w_gemm_goi_w;
+      qs8_qc2w_gemm_config.pack_gemm_goi = xnn_pack_qs8_qc2w_gemm_goi_w;
       qs8_qc2w_gemm_config.mr = 3;
       qs8_qc2w_gemm_config.nr = 4;
     }
@@ -5855,13 +5851,13 @@ static void init_qs8_qc2w_gemm_config(void) {
     #if XNN_ENABLE_AVXVNNI
       if (hardware_config->arch_flags & xnn_arch_x86_avxvnni) {
         qs8_qc2w_gemm_config.arch = xnn_arch_x86_avxvnni;
-        qs8_qc2w_gemm_config.minmax.dqgemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_DQGEMM_UKERNEL(xnn_qs8_qc2w_gemm_minmax_fp32_ukernel_1x8c8__avxvnni);
-        qs8_qc2w_gemm_config.minmax.dqgemm[XNN_MR_TO_INDEX(5)] = XNN_INIT_HMP_DQGEMM_UKERNEL(xnn_qs8_qc2w_gemm_minmax_fp32_ukernel_5x8c8__avxvnni);
+        qs8_qc2w_gemm_config.minmax.gemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_qs8_qc2w_gemm_minmax_fp32_ukernel_1x8c8__avxvnni);
+        qs8_qc2w_gemm_config.minmax.gemm[XNN_MR_TO_INDEX(5)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_qs8_qc2w_gemm_minmax_fp32_ukernel_5x8c8__avxvnni);
         qs8_qc2w_gemm_config.init.qs8_qc8w = xnn_init_qs8_qc8w_conv_minmax_fp32_scalar_params;
         #if XNN_ENABLE_AVX2
-        qs8_qc2w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_qs8_to_qu8_qc2w_packw_gemm_goi_ukernel_x8c8__avx2_prfm;
+        qs8_qc2w_gemm_config.pack_gemm_goi = xnn_qs8_to_qu8_qc2w_packw_gemm_goi_ukernel_x8c8__avx2_prfm;
         #else
-        qs8_qc2w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_pack_qs8_to_qu8_qc2w_gemm_goi_w;
+        qs8_qc2w_gemm_config.pack_gemm_goi = xnn_pack_qs8_to_qu8_qc2w_gemm_goi_w;
         #endif
         qs8_qc2w_gemm_config.mr = 5;
         qs8_qc2w_gemm_config.nr = 8;
@@ -5874,13 +5870,13 @@ static void init_qs8_qc2w_gemm_config(void) {
     #if XNN_ENABLE_AVX256SKX
       if (hardware_config->arch_flags & xnn_arch_x86_avx256skx) {
         qs8_qc2w_gemm_config.arch = xnn_arch_x86_avx256skx;
-        qs8_qc2w_gemm_config.minmax.dqgemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_DQGEMM_UKERNEL(xnn_qs8_qc2w_gemm_minmax_fp32_ukernel_1x8c8__avx256skx_madd);
-        qs8_qc2w_gemm_config.minmax.dqgemm[XNN_MR_TO_INDEX(5)] = XNN_INIT_HMP_DQGEMM_UKERNEL(xnn_qs8_qc2w_gemm_minmax_fp32_ukernel_5x8c8__avx256skx_madd);
+        qs8_qc2w_gemm_config.minmax.gemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_qs8_qc2w_gemm_minmax_fp32_ukernel_1x8c8__avx256skx_madd);
+        qs8_qc2w_gemm_config.minmax.gemm[XNN_MR_TO_INDEX(5)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_qs8_qc2w_gemm_minmax_fp32_ukernel_5x8c8__avx256skx_madd);
         qs8_qc2w_gemm_config.init.qs8_qc8w = xnn_init_qs8_qc8w_conv_minmax_fp32_scalar_params;
         #if XNN_ENABLE_AVX2
-        qs8_qc2w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_qs8_to_qu8_qc2w_packw_gemm_goi_ukernel_x8c8__avx2_prfm;
+        qs8_qc2w_gemm_config.pack_gemm_goi = xnn_qs8_to_qu8_qc2w_packw_gemm_goi_ukernel_x8c8__avx2_prfm;
         #else
-        qs8_qc2w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_pack_qs8_to_qu8_qc2w_gemm_goi_w;
+        qs8_qc2w_gemm_config.pack_gemm_goi = xnn_pack_qs8_to_qu8_qc2w_gemm_goi_w;
         #endif
         qs8_qc2w_gemm_config.mr = 5;
         qs8_qc2w_gemm_config.nr = 8;
@@ -5890,13 +5886,13 @@ static void init_qs8_qc2w_gemm_config(void) {
     #if XNN_ENABLE_AVX2
       if (hardware_config->arch_flags & xnn_arch_x86_avx2) {
         qs8_qc2w_gemm_config.arch = xnn_arch_x86_avx2;
-        qs8_qc2w_gemm_config.minmax.dqgemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_DQGEMM_UKERNEL(xnn_qs8_qc2w_gemm_minmax_fp32_ukernel_1x8c8__avx2_madd);
-        qs8_qc2w_gemm_config.minmax.dqgemm[XNN_MR_TO_INDEX(5)] = XNN_INIT_HMP_DQGEMM_UKERNEL(xnn_qs8_qc2w_gemm_minmax_fp32_ukernel_5x8c8__avx2_madd);
+        qs8_qc2w_gemm_config.minmax.gemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_qs8_qc2w_gemm_minmax_fp32_ukernel_1x8c8__avx2_madd);
+        qs8_qc2w_gemm_config.minmax.gemm[XNN_MR_TO_INDEX(5)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_qs8_qc2w_gemm_minmax_fp32_ukernel_5x8c8__avx2_madd);
         qs8_qc2w_gemm_config.init.qs8_qc8w = xnn_init_qs8_qc8w_conv_minmax_fp32_scalar_params;
         #if XNN_ENABLE_AVX2
-        qs8_qc2w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_qs8_to_qu8_qc2w_packw_gemm_goi_ukernel_x8c8__avx2_prfm;
+        qs8_qc2w_gemm_config.pack_gemm_goi = xnn_qs8_to_qu8_qc2w_packw_gemm_goi_ukernel_x8c8__avx2_prfm;
         #else
-        qs8_qc2w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_pack_qs8_to_qu8_qc2w_gemm_goi_w;
+        qs8_qc2w_gemm_config.pack_gemm_goi = xnn_pack_qs8_to_qu8_qc2w_gemm_goi_w;
         #endif
         qs8_qc2w_gemm_config.planes = 4;
         qs8_qc2w_gemm_config.mr = 5;
@@ -5907,10 +5903,10 @@ static void init_qs8_qc2w_gemm_config(void) {
     #if XNN_ENABLE_SSSE3
       if (hardware_config->arch_flags & xnn_arch_x86_ssse3) {
         qs8_qc2w_gemm_config.arch = xnn_arch_x86_ssse3;
-        qs8_qc2w_gemm_config.minmax.dqgemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_DQGEMM_UKERNEL(xnn_qs8_qc2w_gemm_minmax_fp32_ukernel_1x4c8__ssse3_madd);
-        qs8_qc2w_gemm_config.minmax.dqgemm[XNN_MR_TO_INDEX(5)] = XNN_INIT_HMP_DQGEMM_UKERNEL(xnn_qs8_qc2w_gemm_minmax_fp32_ukernel_5x4c8__ssse3_madd);
+        qs8_qc2w_gemm_config.minmax.gemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_qs8_qc2w_gemm_minmax_fp32_ukernel_1x4c8__ssse3_madd);
+        qs8_qc2w_gemm_config.minmax.gemm[XNN_MR_TO_INDEX(5)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_qs8_qc2w_gemm_minmax_fp32_ukernel_5x4c8__ssse3_madd);
         qs8_qc2w_gemm_config.init.qs8_qc8w = xnn_init_qs8_qc8w_conv_minmax_fp32_scalar_params;
-        qs8_qc2w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_pack_qs8_to_qu8_qc2w_gemm_goi_w;
+        qs8_qc2w_gemm_config.pack_gemm_goi = xnn_pack_qs8_to_qu8_qc2w_gemm_goi_w;
         qs8_qc2w_gemm_config.mr = 5;
         qs8_qc2w_gemm_config.nr = 4;
         qs8_qc2w_gemm_config.log2_kr = 3;
@@ -5920,14 +5916,14 @@ static void init_qs8_qc2w_gemm_config(void) {
       qs8_qc2w_gemm_config.init.qs8_qc8w = xnn_init_qs8_qc8w_conv_minmax_fp32_scalar_params;
       qs8_qc2w_gemm_config.minmax.gemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_qs8_qc2w_gemm_minmax_fp32_ukernel_1x4__scalar_fmagic);
       qs8_qc2w_gemm_config.minmax.gemm[XNN_MR_TO_INDEX(4)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_qs8_qc2w_gemm_minmax_fp32_ukernel_4x4__scalar_fmagic);
-      qs8_qc2w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_pack_qs8_qc2w_gemm_goi_w;
+      qs8_qc2w_gemm_config.pack_gemm_goi = xnn_pack_qs8_qc2w_gemm_goi_w;
       qs8_qc2w_gemm_config.mr = 4;
       qs8_qc2w_gemm_config.nr = 4;
     }
   #else
     qs8_qc2w_gemm_config.init.qs8_qc8w = xnn_init_qs8_qc8w_conv_minmax_fp32_scalar_params;
     qs8_qc2w_gemm_config.minmax.gemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_qs8_qc2w_gemm_minmax_fp32_ukernel_1x2__scalar_fmagic);
-    qs8_qc2w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_pack_qs8_qc2w_gemm_goi_w;
+    qs8_qc2w_gemm_config.pack_gemm_goi = xnn_pack_qs8_qc2w_gemm_goi_w;
     qs8_qc2w_gemm_config.mr = 1;
     qs8_qc2w_gemm_config.nr = 2;
   #endif
@@ -5952,8 +5948,8 @@ static void init_qs8_qc4w_gemm_config(void) {
         qs8_qc4w_gemm_config.minmax.gemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_qs8_qc4w_gemm_minmax_fp32_ukernel_1x16c8__neoni8mm);
         qs8_qc4w_gemm_config.minmax.gemm[XNN_MR_TO_INDEX(4)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_qs8_qc4w_gemm_minmax_fp32_ukernel_4x16c8__neoni8mm);
         qs8_qc4w_gemm_config.init.qs8_qc8w = xnn_init_qs8_qc8w_conv_minmax_fp32_neonv8_params;
-        qs8_qc4w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_qs8_qc4w_packw_gemm_goi_ukernel_x16c8__neon_prfm;
-        qs8_qc4w_gemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_pack_qs8_qc4w_gemm_gio_w;
+        qs8_qc4w_gemm_config.pack_gemm_goi = xnn_qs8_qc4w_packw_gemm_goi_ukernel_x16c8__neon_prfm;
+        qs8_qc4w_gemm_config.pack_gemm_gio = xnn_pack_qs8_qc4w_gemm_gio_w;
         qs8_qc4w_gemm_config.pack_weights_and_biases = NULL;
         qs8_qc4w_gemm_config.packed_stride_weights_and_biases = NULL;
         qs8_qc4w_gemm_config.planes = 2;
@@ -5971,7 +5967,7 @@ static void init_qs8_qc4w_gemm_config(void) {
         qs8_qc4w_gemm_config.nr = 16;
         qs8_qc4w_gemm_config.log2_kr = 2;
         qs8_qc4w_gemm_config.planes = 1;
-        qs8_qc4w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_pack_qs8_qc4w_gemm_goi_w_non_planar_aarch64;
+        qs8_qc4w_gemm_config.pack_gemm_goi = xnn_pack_qs8_qc4w_gemm_goi_w_non_planar_aarch64;
       } else
     #endif  // XNN_ENABLE_ARM_DOTPROD && !XNN_PLATFORM_WINDOWS && XNN_ENABLE_ASSEMBLY
   #elif XNN_ARCH_X86 || XNN_ARCH_X86_64
@@ -5981,10 +5977,10 @@ static void init_qs8_qc4w_gemm_config(void) {
     #if XNN_ENABLE_AVX512VNNIGFNI && XNN_ENABLE_AVX256VNNI
       if (hardware_config->arch_flags & xnn_arch_x86_avx512vnnigfni) {
         qs8_qc4w_gemm_config.arch = xnn_arch_x86_avx512vnnigfni;
-        qs8_qc4w_gemm_config.minmax.dqgemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_DQGEMM_UKERNEL(xnn_qs8_qc4w_gemm_minmax_fp32_ukernel_1x16c8__avx512vnnigfni_prfm);
-        qs8_qc4w_gemm_config.minmax.dqgemm[XNN_MR_TO_INDEX(7)] = XNN_INIT_HMP_DQGEMM_UKERNEL(xnn_qs8_qc4w_gemm_minmax_fp32_ukernel_7x16c8__avx512vnnigfni_prfm);
+        qs8_qc4w_gemm_config.minmax.gemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_qs8_qc4w_gemm_minmax_fp32_ukernel_1x16c8__avx512vnnigfni_prfm);
+        qs8_qc4w_gemm_config.minmax.gemm[XNN_MR_TO_INDEX(7)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_qs8_qc4w_gemm_minmax_fp32_ukernel_7x16c8__avx512vnnigfni_prfm);
         qs8_qc4w_gemm_config.init.qs8_qc8w = xnn_init_qs8_qc8w_conv_minmax_fp32_scalar_params;
-        qs8_qc4w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_qs8_to_qu8_qc4w_packw_gemm_goi_ukernel_x16c8__avx256vnni;
+        qs8_qc4w_gemm_config.pack_gemm_goi = xnn_qs8_to_qu8_qc4w_packw_gemm_goi_ukernel_x16c8__avx256vnni;
         qs8_qc4w_gemm_config.planes = 2;
         qs8_qc4w_gemm_config.mr = 7;
         qs8_qc4w_gemm_config.nr = 16;
@@ -5995,10 +5991,10 @@ static void init_qs8_qc4w_gemm_config(void) {
     #if XNN_ENABLE_AVX512VNNI && XNN_ENABLE_AVX256VNNI && XNN_ARCH_X86_64 && !XNN_PLATFORM_WINDOWS && XNN_ENABLE_ASSEMBLY
       if (hardware_config->arch_flags & xnn_arch_x86_avx512vnni) {
         qs8_qc4w_gemm_config.arch = xnn_arch_x86_avx512vnni;
-        qs8_qc4w_gemm_config.minmax.dqgemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_DQGEMM_UKERNEL(xnn_qs8_qc4w_gemm_minmax_fp32_ukernel_1x16c8__asm_amd64_avx512vnni);
-        qs8_qc4w_gemm_config.minmax.dqgemm[XNN_MR_TO_INDEX(8)] = XNN_INIT_HMP_DQGEMM_UKERNEL(xnn_qs8_qc4w_gemm_minmax_fp32_ukernel_8x16c8__asm_amd64_avx512vnni);
+        qs8_qc4w_gemm_config.minmax.gemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_qs8_qc4w_gemm_minmax_fp32_ukernel_1x16c8__asm_amd64_avx512vnni);
+        qs8_qc4w_gemm_config.minmax.gemm[XNN_MR_TO_INDEX(8)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_qs8_qc4w_gemm_minmax_fp32_ukernel_8x16c8__asm_amd64_avx512vnni);
         qs8_qc4w_gemm_config.init.qs8_qc8w = xnn_init_qs8_qc8w_conv_minmax_fp32_scalar_params;
-        qs8_qc4w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_pack_qs8_to_qu8_qc4w_gemm_goi_w_non_planar_avx512;
+        qs8_qc4w_gemm_config.pack_gemm_goi = xnn_pack_qs8_to_qu8_qc4w_gemm_goi_w_non_planar_avx512;
         qs8_qc4w_gemm_config.planes = 1;
         qs8_qc4w_gemm_config.mr = 8;
         qs8_qc4w_gemm_config.nr = 16;
@@ -6011,7 +6007,7 @@ static void init_qs8_qc4w_gemm_config(void) {
         qs8_qc4w_gemm_config.minmax.gemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_qs8_qc4w_gemm_minmax_fp32_ukernel_1x8c8__avx256vnni_prfm);
         qs8_qc4w_gemm_config.minmax.gemm[XNN_MR_TO_INDEX(7)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_qs8_qc4w_gemm_minmax_fp32_ukernel_7x8c8__avx256vnni_prfm);
         qs8_qc4w_gemm_config.init.qs8_qc8w = xnn_init_qs8_qc8w_conv_minmax_fp32_scalar_params;
-        qs8_qc4w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_qs8_to_qu8_qc4w_packw_gemm_goi_ukernel_x8c8__avx256vnni;
+        qs8_qc4w_gemm_config.pack_gemm_goi = xnn_qs8_to_qu8_qc4w_packw_gemm_goi_ukernel_x8c8__avx256vnni;
         qs8_qc4w_gemm_config.planes = 2;
         qs8_qc4w_gemm_config.mr = 7;
         qs8_qc4w_gemm_config.nr = 8;
@@ -6025,7 +6021,7 @@ static void init_qs8_qc4w_gemm_config(void) {
         qs8_qc4w_gemm_config.minmax.gemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_qs8_qc4w_gemm_minmax_fp32_ukernel_1x8c8__avxvnni_prfm);
         qs8_qc4w_gemm_config.minmax.gemm[XNN_MR_TO_INDEX(5)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_qs8_qc4w_gemm_minmax_fp32_ukernel_5x8c8__avxvnni_prfm);
         qs8_qc4w_gemm_config.init.qs8_qc8w = xnn_init_qs8_qc8w_conv_minmax_fp32_scalar_params;
-        qs8_qc4w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_qs8_to_qu8_qc4w_packw_gemm_goi_ukernel_x8c8__avxvnni;
+        qs8_qc4w_gemm_config.pack_gemm_goi = xnn_qs8_to_qu8_qc4w_packw_gemm_goi_ukernel_x8c8__avxvnni;
         qs8_qc4w_gemm_config.planes = 2;
         qs8_qc4w_gemm_config.mr = 5;
         qs8_qc4w_gemm_config.nr = 8;
@@ -6039,8 +6035,8 @@ static void init_qs8_qc4w_gemm_config(void) {
         qs8_qc4w_gemm_config.minmax.gemm[XNN_MR_TO_INDEX(7)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_qs8_qc4w_gemm_minmax_fp32_ukernel_7x16c8__avx512skx_madd_prfm);
         qs8_qc4w_gemm_config.init.qs8_qc8w = xnn_init_qs8_qc8w_conv_minmax_fp32_scalar_params;
         // TODO(fbarchard): generate avx512/avx2 packw instead of sse2 in future
-        qs8_qc4w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_qs8_to_qu8_qc4uw_packw_gemm_goi_ukernel_x16c8__sse2;
-        qs8_qc4w_gemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_pack_qs8_to_qu8_qc4uw_gemm_gio_w;
+        qs8_qc4w_gemm_config.pack_gemm_goi = xnn_qs8_to_qu8_qc4uw_packw_gemm_goi_ukernel_x16c8__sse2;
+        qs8_qc4w_gemm_config.pack_gemm_gio = xnn_pack_qs8_to_qu8_qc4uw_gemm_gio_w;
         qs8_qc4w_gemm_config.pack_weights_and_biases = NULL;
         qs8_qc4w_gemm_config.packed_stride_weights_and_biases = NULL;
         qs8_qc4w_gemm_config.planes = 2;
@@ -6056,8 +6052,8 @@ static void init_qs8_qc4w_gemm_config(void) {
         qs8_qc4w_gemm_config.minmax.gemm[XNN_MR_TO_INDEX(7)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_qs8_qc4w_gemm_minmax_fp32_ukernel_7x8c8__avx256skx_madd_prfm);
         qs8_qc4w_gemm_config.init.qs8_qc8w = xnn_init_qs8_qc8w_conv_minmax_fp32_scalar_params;
         // TODO(fbarchard): generate avx2 packw instead of sse2 in future
-        qs8_qc4w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_qs8_to_qu8_qc4uw_packw_gemm_goi_ukernel_x8c8__sse2;
-        qs8_qc4w_gemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_pack_qs8_to_qu8_qc4uw_gemm_gio_w;
+        qs8_qc4w_gemm_config.pack_gemm_goi = xnn_qs8_to_qu8_qc4uw_packw_gemm_goi_ukernel_x8c8__sse2;
+        qs8_qc4w_gemm_config.pack_gemm_gio = xnn_pack_qs8_to_qu8_qc4uw_gemm_gio_w;
         qs8_qc4w_gemm_config.pack_weights_and_biases = NULL;
         qs8_qc4w_gemm_config.packed_stride_weights_and_biases = NULL;
         qs8_qc4w_gemm_config.planes = 2;
@@ -6069,12 +6065,12 @@ static void init_qs8_qc4w_gemm_config(void) {
     #if XNN_ENABLE_AVX2 && XNN_ENABLE_SSE2
       if (hardware_config->arch_flags & xnn_arch_x86_avx2) {
         qs8_qc4w_gemm_config.arch = xnn_arch_x86_avx2;
-        qs8_qc4w_gemm_config.minmax.dqgemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_DQGEMM_UKERNEL(xnn_qs8_qc4w_gemm_minmax_fp32_ukernel_1x8c8__avx2_madd_prfm);
-        qs8_qc4w_gemm_config.minmax.dqgemm[XNN_MR_TO_INDEX(7)] = XNN_INIT_HMP_DQGEMM_UKERNEL(xnn_qs8_qc4w_gemm_minmax_fp32_ukernel_7x8c8__avx2_madd_prfm);
+        qs8_qc4w_gemm_config.minmax.gemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_qs8_qc4w_gemm_minmax_fp32_ukernel_1x8c8__avx2_madd_prfm);
+        qs8_qc4w_gemm_config.minmax.gemm[XNN_MR_TO_INDEX(7)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_qs8_qc4w_gemm_minmax_fp32_ukernel_7x8c8__avx2_madd_prfm);
         qs8_qc4w_gemm_config.init.qs8_qc8w = xnn_init_qs8_qc8w_conv_minmax_fp32_scalar_params;
         // TODO(fbarchard): generate avx2 packw instead of sse2 in future
-        qs8_qc4w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_qs8_to_qu8_qc4uw_packw_gemm_goi_ukernel_x8c8__sse2;
-        qs8_qc4w_gemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_pack_qs8_to_qu8_qc4uw_gemm_gio_w;
+        qs8_qc4w_gemm_config.pack_gemm_goi = xnn_qs8_to_qu8_qc4uw_packw_gemm_goi_ukernel_x8c8__sse2;
+        qs8_qc4w_gemm_config.pack_gemm_gio = xnn_pack_qs8_to_qu8_qc4uw_gemm_gio_w;
         qs8_qc4w_gemm_config.pack_weights_and_biases = NULL;
         qs8_qc4w_gemm_config.packed_stride_weights_and_biases = NULL;
         qs8_qc4w_gemm_config.planes = 2;
@@ -6086,10 +6082,10 @@ static void init_qs8_qc4w_gemm_config(void) {
     #if XNN_ENABLE_AVX && XNN_ENABLE_SSE2
       if (hardware_config->arch_flags & xnn_arch_x86_avx) {
         qs8_qc4w_gemm_config.arch = xnn_arch_x86_avx;
-        qs8_qc4w_gemm_config.minmax.dqgemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_DQGEMM_UKERNEL(xnn_qs8_qc4w_gemm_minmax_fp32_ukernel_1x4c8__avx_madd_prfm);
-        qs8_qc4w_gemm_config.minmax.dqgemm[XNN_MR_TO_INDEX(5)] = XNN_INIT_HMP_DQGEMM_UKERNEL(xnn_qs8_qc4w_gemm_minmax_fp32_ukernel_5x4c8__avx_madd_prfm);
+        qs8_qc4w_gemm_config.minmax.gemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_qs8_qc4w_gemm_minmax_fp32_ukernel_1x4c8__avx_madd_prfm);
+        qs8_qc4w_gemm_config.minmax.gemm[XNN_MR_TO_INDEX(5)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_qs8_qc4w_gemm_minmax_fp32_ukernel_5x4c8__avx_madd_prfm);
         qs8_qc4w_gemm_config.init.qs8_qc8w = xnn_init_qs8_qc8w_conv_minmax_fp32_scalar_params;
-        qs8_qc4w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_qs8_to_qu8_qc4uw_packw_gemm_goi_ukernel_x4c8__sse2;
+        qs8_qc4w_gemm_config.pack_gemm_goi = xnn_qs8_to_qu8_qc4uw_packw_gemm_goi_ukernel_x4c8__sse2;
         qs8_qc4w_gemm_config.planes = 2;
         qs8_qc4w_gemm_config.mr = 5;
         qs8_qc4w_gemm_config.nr = 4;
@@ -6099,10 +6095,10 @@ static void init_qs8_qc4w_gemm_config(void) {
     #if XNN_ENABLE_SSSE3 && XNN_ENABLE_SSE2
       if (hardware_config->arch_flags & xnn_arch_x86_ssse3) {
         qs8_qc4w_gemm_config.arch = xnn_arch_x86_ssse3;
-        qs8_qc4w_gemm_config.minmax.dqgemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_DQGEMM_UKERNEL(xnn_qs8_qc4w_gemm_minmax_fp32_ukernel_1x4c8__ssse3_madd_prfm);
-        qs8_qc4w_gemm_config.minmax.dqgemm[XNN_MR_TO_INDEX(5)] = XNN_INIT_HMP_DQGEMM_UKERNEL(xnn_qs8_qc4w_gemm_minmax_fp32_ukernel_5x4c8__ssse3_madd_prfm);
+        qs8_qc4w_gemm_config.minmax.gemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_qs8_qc4w_gemm_minmax_fp32_ukernel_1x4c8__ssse3_madd_prfm);
+        qs8_qc4w_gemm_config.minmax.gemm[XNN_MR_TO_INDEX(5)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_qs8_qc4w_gemm_minmax_fp32_ukernel_5x4c8__ssse3_madd_prfm);
         qs8_qc4w_gemm_config.init.qs8_qc8w = xnn_init_qs8_qc8w_conv_minmax_fp32_scalar_params;
-        qs8_qc4w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_qs8_to_qu8_qc4uw_packw_gemm_goi_ukernel_x4c8__sse2;
+        qs8_qc4w_gemm_config.pack_gemm_goi = xnn_qs8_to_qu8_qc4uw_packw_gemm_goi_ukernel_x4c8__sse2;
         qs8_qc4w_gemm_config.planes = 2;
         qs8_qc4w_gemm_config.mr = 5;
         qs8_qc4w_gemm_config.nr = 4;
@@ -6118,8 +6114,8 @@ static void init_qs8_qc4w_gemm_config(void) {
         qs8_qc4w_gemm_config.minmax.gemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_qs8_qc4w_gemm_minmax_fp32_ukernel_1x64c4__hvx);
         qs8_qc4w_gemm_config.minmax.gemm[XNN_MR_TO_INDEX(4)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_qs8_qc4w_gemm_minmax_fp32_ukernel_4x64c4__hvx);
         qs8_qc4w_gemm_config.minmax.gemm[XNN_MR_TO_INDEX(32)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_qs8_qc4w_gemm_minmax_fp32_ukernel_32x64c4__hmx);
-        qs8_qc4w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_pack_qs8_qc4w_gemm_goi_w;
-        qs8_qc4w_gemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_pack_qs8_qc4w_gemm_gio_w;
+        qs8_qc4w_gemm_config.pack_gemm_goi = xnn_pack_qs8_qc4w_gemm_goi_w;
+        qs8_qc4w_gemm_config.pack_gemm_gio = xnn_pack_qs8_qc4w_gemm_gio_w;
         qs8_qc4w_gemm_config.pack_weights_and_biases = NULL;
         qs8_qc4w_gemm_config.packed_stride_weights_and_biases = NULL;
         qs8_qc4w_gemm_config.planes = 2;
@@ -6132,8 +6128,8 @@ static void init_qs8_qc4w_gemm_config(void) {
       qs8_qc4w_gemm_config.init.qs8_qc8w = xnn_init_qs8_qc8w_conv_minmax_fp32_scalar_params;
       qs8_qc4w_gemm_config.minmax.gemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_qs8_qc4w_gemm_minmax_fp32_ukernel_1x128c4__hvx);
       qs8_qc4w_gemm_config.minmax.gemm[XNN_MR_TO_INDEX(4)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_qs8_qc4w_gemm_minmax_fp32_ukernel_4x128c4__hvx);
-      qs8_qc4w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_pack_qs8_qc4w_gemm_goi_w;
-      qs8_qc4w_gemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_pack_qs8_qc4w_gemm_gio_w;
+      qs8_qc4w_gemm_config.pack_gemm_goi = xnn_pack_qs8_qc4w_gemm_goi_w;
+      qs8_qc4w_gemm_config.pack_gemm_gio = xnn_pack_qs8_qc4w_gemm_gio_w;
       qs8_qc4w_gemm_config.pack_weights_and_biases = NULL;
       qs8_qc4w_gemm_config.packed_stride_weights_and_biases = NULL;
       qs8_qc4w_gemm_config.planes = 2;
@@ -6146,8 +6142,8 @@ static void init_qs8_qc4w_gemm_config(void) {
     qs8_qc4w_gemm_config.init.qs8_qc8w = xnn_init_qs8_qc8w_conv_minmax_fp32_scalar_params;
     qs8_qc4w_gemm_config.minmax.gemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_qs8_qc4w_gemm_minmax_fp32_ukernel_1x4__scalar_fmagic);
     qs8_qc4w_gemm_config.minmax.gemm[XNN_MR_TO_INDEX(3)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_qs8_qc4w_gemm_minmax_fp32_ukernel_3x4__scalar_fmagic);
-    qs8_qc4w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_pack_qs8_qc4w_gemm_goi_w;
-    qs8_qc4w_gemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_pack_qs8_qc4w_gemm_gio_w;
+    qs8_qc4w_gemm_config.pack_gemm_goi = xnn_pack_qs8_qc4w_gemm_goi_w;
+    qs8_qc4w_gemm_config.pack_gemm_gio = xnn_pack_qs8_qc4w_gemm_gio_w;
     qs8_qc4w_gemm_config.pack_weights_and_biases = NULL;
     qs8_qc4w_gemm_config.packed_stride_weights_and_biases = NULL;
     qs8_qc4w_gemm_config.planes = 1;
@@ -6165,12 +6161,11 @@ static void init_qs8_qc8w_gemm_config(void) {
   qs8_qc8w_gemm_config.bias_element_size = sizeof(int32_t);
   // Use the same packing function throughout.
   qs8_qc8w_gemm_config.pack_weights_and_biases =
-      (xnn_pack_weights_and_biases_fn)xnn_pack_qs8_weights_and_biases;
+      xnn_pack_qs8_weights_and_biases;
   qs8_qc8w_gemm_config.packed_stride_weights_and_biases =
-      (xnn_packed_stride_weights_and_biases_fn)
-          xnn_packed_stride_qs8_weights_and_biases;
-  qs8_qc8w_gemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_pack_qs8_gemm_gio_w;
-  qs8_qc8w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_pack_qs8_gemm_goi_w;
+      xnn_packed_stride_qs8_weights_and_biases;
+  qs8_qc8w_gemm_config.pack_gemm_gio = xnn_pack_qs8_gemm_gio_w;
+  qs8_qc8w_gemm_config.pack_gemm_goi = xnn_pack_qs8_gemm_goi_w;
 
   // Arch-specific parameters.
   #if XNN_ARCH_ARM
@@ -6187,13 +6182,13 @@ static void init_qs8_qc8w_gemm_config(void) {
               qs8_qc8w_gemm_config.minmax.igemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_qs8_qc8w_igemm_minmax_fp32_ukernel_1x8c4__neondot);
               qs8_qc8w_gemm_config.minmax.igemm[XNN_MR_TO_INDEX(4)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_qs8_qc8w_igemm_minmax_fp32_ukernel_4x8c4__asm_aarch32_neondot_cortex_a55);
               qs8_qc8w_gemm_config.init.qs8_qc8w = xnn_init_qs8_qc8w_conv_minmax_fp32_neonv8_params;
-              qs8_qc8w_gemm_config.pack_igemm_goki = (xnn_pack_conv_goki_w_fn) xnn_pack_qs8_conv_goki_w;
-              qs8_qc8w_gemm_config.pack_igemm_kgo = (xnn_pack_conv_kgo_w_fn) xnn_pack_qs8_conv_kgo_w;
-              qs8_qc8w_gemm_config.pack_deconv_goki = (xnn_pack_deconv_goki_w_fn) xnn_pack_qs8_deconv_goki_w;
+              qs8_qc8w_gemm_config.pack_igemm_goki = xnn_pack_qs8_conv_goki_w;
+              qs8_qc8w_gemm_config.pack_igemm_kgo = xnn_pack_qs8_conv_kgo_w;
+              qs8_qc8w_gemm_config.pack_deconv_goki = xnn_pack_qs8_deconv_goki_w;
               qs8_qc8w_gemm_config.pack_weights_and_biases = NULL;
               qs8_qc8w_gemm_config.packed_stride_weights_and_biases = NULL;
-              qs8_qc8w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_qs8_packw_gemm_goi_ukernel_x8c4__neondot;
-              qs8_qc8w_gemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_qs8_packw_gemm_gio_ukernel_x8c4__scalar;
+              qs8_qc8w_gemm_config.pack_gemm_goi = xnn_qs8_packw_gemm_goi_ukernel_x8c4__neondot;
+              qs8_qc8w_gemm_config.pack_gemm_gio = xnn_qs8_packw_gemm_gio_ukernel_x8c4__scalar;
               qs8_qc8w_gemm_config.mr = 4;
               qs8_qc8w_gemm_config.nr = 8;
               qs8_qc8w_gemm_config.log2_kr = 2;
@@ -6204,13 +6199,13 @@ static void init_qs8_qc8w_gemm_config(void) {
               qs8_qc8w_gemm_config.minmax.igemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_qs8_qc8w_igemm_minmax_fp32_ukernel_1x8c4__neondot);
               qs8_qc8w_gemm_config.minmax.igemm[XNN_MR_TO_INDEX(4)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_qs8_qc8w_igemm_minmax_fp32_ukernel_4x8c4__asm_aarch32_neondot_ld64);
               qs8_qc8w_gemm_config.init.qs8_qc8w = xnn_init_qs8_qc8w_conv_minmax_fp32_neonv8_params;
-              qs8_qc8w_gemm_config.pack_igemm_goki = (xnn_pack_conv_goki_w_fn) xnn_pack_qs8_conv_goki_w;
-              qs8_qc8w_gemm_config.pack_igemm_kgo = (xnn_pack_conv_kgo_w_fn) xnn_pack_qs8_conv_kgo_w;
-              qs8_qc8w_gemm_config.pack_deconv_goki = (xnn_pack_deconv_goki_w_fn) xnn_pack_qs8_deconv_goki_w;
+              qs8_qc8w_gemm_config.pack_igemm_goki = xnn_pack_qs8_conv_goki_w;
+              qs8_qc8w_gemm_config.pack_igemm_kgo = xnn_pack_qs8_conv_kgo_w;
+              qs8_qc8w_gemm_config.pack_deconv_goki = xnn_pack_qs8_deconv_goki_w;
               qs8_qc8w_gemm_config.pack_weights_and_biases = NULL;
               qs8_qc8w_gemm_config.packed_stride_weights_and_biases = NULL;
-              qs8_qc8w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_qs8_packw_gemm_goi_ukernel_x8c4__neondot;
-              qs8_qc8w_gemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_qs8_packw_gemm_gio_ukernel_x8c4__scalar;
+              qs8_qc8w_gemm_config.pack_gemm_goi = xnn_qs8_packw_gemm_goi_ukernel_x8c4__neondot;
+              qs8_qc8w_gemm_config.pack_gemm_gio = xnn_qs8_packw_gemm_gio_ukernel_x8c4__scalar;
               qs8_qc8w_gemm_config.mr = 4;
               qs8_qc8w_gemm_config.nr = 8;
               qs8_qc8w_gemm_config.log2_kr = 2;
@@ -6229,9 +6224,9 @@ static void init_qs8_qc8w_gemm_config(void) {
               qs8_qc8w_gemm_config.minmax.igemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_qs8_qc8w_igemm_minmax_fp32_ukernel_1x8__asm_aarch32_neon_mlal_lane_cortex_a7_prfm);
               qs8_qc8w_gemm_config.minmax.igemm[XNN_MR_TO_INDEX(4)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_qs8_qc8w_igemm_minmax_fp32_ukernel_4x8__asm_aarch32_neon_mlal_lane_cortex_a7_prfm);
               qs8_qc8w_gemm_config.init.qs8_qc8w = xnn_init_qs8_qc8w_conv_minmax_fp32_neon_params;
-              qs8_qc8w_gemm_config.pack_igemm_goki = (xnn_pack_conv_goki_w_fn) xnn_pack_qs8_conv_goki_w;
-              qs8_qc8w_gemm_config.pack_igemm_kgo = (xnn_pack_conv_kgo_w_fn) xnn_pack_qs8_conv_kgo_w;
-              qs8_qc8w_gemm_config.pack_deconv_goki = (xnn_pack_deconv_goki_w_fn) xnn_pack_qs8_deconv_goki_w;
+              qs8_qc8w_gemm_config.pack_igemm_goki = xnn_pack_qs8_conv_goki_w;
+              qs8_qc8w_gemm_config.pack_igemm_kgo = xnn_pack_qs8_conv_kgo_w;
+              qs8_qc8w_gemm_config.pack_deconv_goki = xnn_pack_qs8_deconv_goki_w;
               qs8_qc8w_gemm_config.mr = 4;
               qs8_qc8w_gemm_config.nr = 8;
               break;
@@ -6242,9 +6237,9 @@ static void init_qs8_qc8w_gemm_config(void) {
               qs8_qc8w_gemm_config.minmax.igemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_qs8_qc8w_igemm_minmax_fp32_ukernel_1x8__asm_aarch32_neonv8_mlal_lane_cortex_a35);
               qs8_qc8w_gemm_config.minmax.igemm[XNN_MR_TO_INDEX(4)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_qs8_qc8w_igemm_minmax_fp32_ukernel_4x8__asm_aarch32_neonv8_mlal_lane_cortex_a35);
               qs8_qc8w_gemm_config.init.qs8_qc8w = xnn_init_qs8_qc8w_conv_minmax_fp32_neonv8_params;
-              qs8_qc8w_gemm_config.pack_igemm_goki = (xnn_pack_conv_goki_w_fn) xnn_pack_qs8_conv_goki_w;
-              qs8_qc8w_gemm_config.pack_igemm_kgo = (xnn_pack_conv_kgo_w_fn) xnn_pack_qs8_conv_kgo_w;
-              qs8_qc8w_gemm_config.pack_deconv_goki = (xnn_pack_deconv_goki_w_fn) xnn_pack_qs8_deconv_goki_w;
+              qs8_qc8w_gemm_config.pack_igemm_goki = xnn_pack_qs8_conv_goki_w;
+              qs8_qc8w_gemm_config.pack_igemm_kgo = xnn_pack_qs8_conv_kgo_w;
+              qs8_qc8w_gemm_config.pack_deconv_goki = xnn_pack_qs8_deconv_goki_w;
               qs8_qc8w_gemm_config.mr = 4;
               qs8_qc8w_gemm_config.nr = 8;
               break;
@@ -6255,9 +6250,9 @@ static void init_qs8_qc8w_gemm_config(void) {
               qs8_qc8w_gemm_config.minmax.igemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_qs8_qc8w_igemm_minmax_fp32_ukernel_1x8__asm_aarch32_neonv8_mlal_lane_cortex_a35_prfm);
               qs8_qc8w_gemm_config.minmax.igemm[XNN_MR_TO_INDEX(4)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_qs8_qc8w_igemm_minmax_fp32_ukernel_4x8__asm_aarch32_neonv8_mlal_lane_cortex_a53_prfm);
               qs8_qc8w_gemm_config.init.qs8_qc8w = xnn_init_qs8_qc8w_conv_minmax_fp32_neonv8_params;
-              qs8_qc8w_gemm_config.pack_igemm_goki = (xnn_pack_conv_goki_w_fn) xnn_pack_qs8_conv_goki_w;
-              qs8_qc8w_gemm_config.pack_igemm_kgo = (xnn_pack_conv_kgo_w_fn) xnn_pack_qs8_conv_kgo_w;
-              qs8_qc8w_gemm_config.pack_deconv_goki = (xnn_pack_deconv_goki_w_fn) xnn_pack_qs8_deconv_goki_w;
+              qs8_qc8w_gemm_config.pack_igemm_goki = xnn_pack_qs8_conv_goki_w;
+              qs8_qc8w_gemm_config.pack_igemm_kgo = xnn_pack_qs8_conv_kgo_w;
+              qs8_qc8w_gemm_config.pack_deconv_goki = xnn_pack_qs8_deconv_goki_w;
               qs8_qc8w_gemm_config.mr = 4;
               qs8_qc8w_gemm_config.nr = 8;
               break;
@@ -6268,9 +6263,9 @@ static void init_qs8_qc8w_gemm_config(void) {
               qs8_qc8w_gemm_config.minmax.igemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_qs8_qc8w_igemm_minmax_fp32_ukernel_1x8__asm_aarch32_neonv8_mlal_lane_cortex_a35);
               qs8_qc8w_gemm_config.minmax.igemm[XNN_MR_TO_INDEX(4)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_qs8_qc8w_igemm_minmax_fp32_ukernel_4x8__asm_aarch32_neonv8_mlal_lane_cortex_a53);
               qs8_qc8w_gemm_config.init.qs8_qc8w = xnn_init_qs8_qc8w_conv_minmax_fp32_neonv8_params;
-              qs8_qc8w_gemm_config.pack_igemm_goki = (xnn_pack_conv_goki_w_fn) xnn_pack_qs8_conv_goki_w;
-              qs8_qc8w_gemm_config.pack_igemm_kgo = (xnn_pack_conv_kgo_w_fn) xnn_pack_qs8_conv_kgo_w;
-              qs8_qc8w_gemm_config.pack_deconv_goki = (xnn_pack_deconv_goki_w_fn) xnn_pack_qs8_deconv_goki_w;
+              qs8_qc8w_gemm_config.pack_igemm_goki = xnn_pack_qs8_conv_goki_w;
+              qs8_qc8w_gemm_config.pack_igemm_kgo = xnn_pack_qs8_conv_kgo_w;
+              qs8_qc8w_gemm_config.pack_deconv_goki = xnn_pack_qs8_deconv_goki_w;
               qs8_qc8w_gemm_config.mr = 4;
               qs8_qc8w_gemm_config.nr = 8;
               break;
@@ -6280,9 +6275,9 @@ static void init_qs8_qc8w_gemm_config(void) {
               qs8_qc8w_gemm_config.minmax.igemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_qs8_qc8w_igemm_minmax_fp32_ukernel_1x8c2s4__neonv8_mlal);
               qs8_qc8w_gemm_config.minmax.igemm[XNN_MR_TO_INDEX(2)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_qs8_qc8w_igemm_minmax_fp32_ukernel_2x8c2s4__neonv8_mlal);
               qs8_qc8w_gemm_config.init.qs8_qc8w = xnn_init_qs8_qc8w_conv_minmax_fp32_neonv8_params;
-              qs8_qc8w_gemm_config.pack_igemm_goki = (xnn_pack_conv_goki_w_fn) xnn_pack_qs8_conv_goki_w;
-              qs8_qc8w_gemm_config.pack_igemm_kgo = (xnn_pack_conv_kgo_w_fn) xnn_pack_qs8_conv_kgo_w;
-              qs8_qc8w_gemm_config.pack_deconv_goki = (xnn_pack_deconv_goki_w_fn) xnn_pack_qs8_deconv_goki_w;
+              qs8_qc8w_gemm_config.pack_igemm_goki = xnn_pack_qs8_conv_goki_w;
+              qs8_qc8w_gemm_config.pack_igemm_kgo = xnn_pack_qs8_conv_kgo_w;
+              qs8_qc8w_gemm_config.pack_deconv_goki = xnn_pack_qs8_deconv_goki_w;
               qs8_qc8w_gemm_config.mr = 2;
               qs8_qc8w_gemm_config.nr = 8;
               qs8_qc8w_gemm_config.log2_kr = 1;
@@ -6296,9 +6291,9 @@ static void init_qs8_qc8w_gemm_config(void) {
               qs8_qc8w_gemm_config.minmax.igemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_qs8_qc8w_igemm_minmax_fp32_ukernel_1x8__asm_aarch32_neonv8_mlal_lane_cortex_a35_prfm);
               qs8_qc8w_gemm_config.minmax.igemm[XNN_MR_TO_INDEX(4)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_qs8_qc8w_igemm_minmax_fp32_ukernel_4x8__asm_aarch32_neonv8_mlal_lane_ld64_prfm);
               qs8_qc8w_gemm_config.init.qs8_qc8w = xnn_init_qs8_qc8w_conv_minmax_fp32_neonv8_params;
-              qs8_qc8w_gemm_config.pack_igemm_goki = (xnn_pack_conv_goki_w_fn) xnn_pack_qs8_conv_goki_w;
-              qs8_qc8w_gemm_config.pack_igemm_kgo = (xnn_pack_conv_kgo_w_fn) xnn_pack_qs8_conv_kgo_w;
-              qs8_qc8w_gemm_config.pack_deconv_goki = (xnn_pack_deconv_goki_w_fn) xnn_pack_qs8_deconv_goki_w;
+              qs8_qc8w_gemm_config.pack_igemm_goki = xnn_pack_qs8_conv_goki_w;
+              qs8_qc8w_gemm_config.pack_igemm_kgo = xnn_pack_qs8_conv_kgo_w;
+              qs8_qc8w_gemm_config.pack_deconv_goki = xnn_pack_qs8_deconv_goki_w;
               qs8_qc8w_gemm_config.mr = 4;
               qs8_qc8w_gemm_config.nr = 8;
               break;
@@ -6310,9 +6305,9 @@ static void init_qs8_qc8w_gemm_config(void) {
                 qs8_qc8w_gemm_config.minmax.igemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_qs8_qc8w_igemm_minmax_fp32_ukernel_1x8__asm_aarch32_neonv8_mlal_lane_cortex_a35);
                 qs8_qc8w_gemm_config.minmax.igemm[XNN_MR_TO_INDEX(4)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_qs8_qc8w_igemm_minmax_fp32_ukernel_4x8__asm_aarch32_neonv8_mlal_lane_ld64);
                 qs8_qc8w_gemm_config.init.qs8_qc8w = xnn_init_qs8_qc8w_conv_minmax_fp32_neonv8_params;
-                qs8_qc8w_gemm_config.pack_igemm_goki = (xnn_pack_conv_goki_w_fn) xnn_pack_qs8_conv_goki_w;
-                qs8_qc8w_gemm_config.pack_igemm_kgo = (xnn_pack_conv_kgo_w_fn) xnn_pack_qs8_conv_kgo_w;
-                qs8_qc8w_gemm_config.pack_deconv_goki = (xnn_pack_deconv_goki_w_fn) xnn_pack_qs8_deconv_goki_w;
+                qs8_qc8w_gemm_config.pack_igemm_goki = xnn_pack_qs8_conv_goki_w;
+                qs8_qc8w_gemm_config.pack_igemm_kgo = xnn_pack_qs8_conv_kgo_w;
+                qs8_qc8w_gemm_config.pack_deconv_goki = xnn_pack_qs8_deconv_goki_w;
                 qs8_qc8w_gemm_config.mr = 4;
                 qs8_qc8w_gemm_config.nr = 8;
               } else {
@@ -6321,9 +6316,9 @@ static void init_qs8_qc8w_gemm_config(void) {
                 qs8_qc8w_gemm_config.minmax.igemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_qs8_qc8w_igemm_minmax_fp32_ukernel_1x8__asm_aarch32_neon_mlal_lane_cortex_a7);
                 qs8_qc8w_gemm_config.minmax.igemm[XNN_MR_TO_INDEX(4)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_qs8_qc8w_igemm_minmax_fp32_ukernel_4x8__asm_aarch32_neon_mlal_lane_ld64);
                 qs8_qc8w_gemm_config.init.qs8_qc8w = xnn_init_qs8_qc8w_conv_minmax_fp32_neon_params;
-                qs8_qc8w_gemm_config.pack_igemm_goki = (xnn_pack_conv_goki_w_fn) xnn_pack_qs8_conv_goki_w;
-                qs8_qc8w_gemm_config.pack_igemm_kgo = (xnn_pack_conv_kgo_w_fn) xnn_pack_qs8_conv_kgo_w;
-                qs8_qc8w_gemm_config.pack_deconv_goki = (xnn_pack_deconv_goki_w_fn) xnn_pack_qs8_deconv_goki_w;
+                qs8_qc8w_gemm_config.pack_igemm_goki = xnn_pack_qs8_conv_goki_w;
+                qs8_qc8w_gemm_config.pack_igemm_kgo = xnn_pack_qs8_conv_kgo_w;
+                qs8_qc8w_gemm_config.pack_deconv_goki = xnn_pack_qs8_deconv_goki_w;
                 qs8_qc8w_gemm_config.mr = 4;
                 qs8_qc8w_gemm_config.nr = 8;
               }
@@ -6338,16 +6333,16 @@ static void init_qs8_qc8w_gemm_config(void) {
           qs8_qc8w_gemm_config.minmax.igemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_qs8_qc8w_igemm_minmax_fp32_ukernel_1x8c4__neondot);
           qs8_qc8w_gemm_config.minmax.igemm[XNN_MR_TO_INDEX(4)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_qs8_qc8w_igemm_minmax_fp32_ukernel_4x8c4__neondot);
           qs8_qc8w_gemm_config.init.qs8_qc8w = xnn_init_qs8_qc8w_conv_minmax_fp32_neonv8_params;
-          qs8_qc8w_gemm_config.pack_igemm_goki = (xnn_pack_conv_goki_w_fn) xnn_pack_qs8_conv_goki_w;
-          qs8_qc8w_gemm_config.pack_igemm_kgo = (xnn_pack_conv_kgo_w_fn) xnn_pack_qs8_conv_kgo_w;
-          qs8_qc8w_gemm_config.pack_deconv_goki = (xnn_pack_deconv_goki_w_fn) xnn_pack_qs8_deconv_goki_w;
+          qs8_qc8w_gemm_config.pack_igemm_goki = xnn_pack_qs8_conv_goki_w;
+          qs8_qc8w_gemm_config.pack_igemm_kgo = xnn_pack_qs8_conv_kgo_w;
+          qs8_qc8w_gemm_config.pack_deconv_goki = xnn_pack_qs8_deconv_goki_w;
           qs8_qc8w_gemm_config.mr = 4;
           qs8_qc8w_gemm_config.nr = 8;
           qs8_qc8w_gemm_config.log2_kr = 2;
           qs8_qc8w_gemm_config.pack_weights_and_biases = NULL;
           qs8_qc8w_gemm_config.packed_stride_weights_and_biases = NULL;
-          qs8_qc8w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_qs8_packw_gemm_goi_ukernel_x8c4__neondot;
-          qs8_qc8w_gemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_qs8_packw_gemm_gio_ukernel_x8c4__scalar;
+          qs8_qc8w_gemm_config.pack_gemm_goi = xnn_qs8_packw_gemm_goi_ukernel_x8c4__neondot;
+          qs8_qc8w_gemm_config.pack_gemm_gio = xnn_qs8_packw_gemm_gio_ukernel_x8c4__scalar;
         } else
       #endif  // XNN_ENABLE_ARM_DOTPROD
         if (hardware_config->arch_flags & xnn_arch_arm_neon_v8) {
@@ -6356,9 +6351,9 @@ static void init_qs8_qc8w_gemm_config(void) {
           qs8_qc8w_gemm_config.minmax.igemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_qs8_qc8w_igemm_minmax_fp32_ukernel_1x8c2s4__neonv8_mlal);
           qs8_qc8w_gemm_config.minmax.igemm[XNN_MR_TO_INDEX(2)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_qs8_qc8w_igemm_minmax_fp32_ukernel_2x8c2s4__neonv8_mlal);
           qs8_qc8w_gemm_config.init.qs8_qc8w = xnn_init_qs8_qc8w_conv_minmax_fp32_neonv8_params;
-          qs8_qc8w_gemm_config.pack_igemm_goki = (xnn_pack_conv_goki_w_fn) xnn_pack_qs8_conv_goki_w;
-          qs8_qc8w_gemm_config.pack_igemm_kgo = (xnn_pack_conv_kgo_w_fn) xnn_pack_qs8_conv_kgo_w;
-          qs8_qc8w_gemm_config.pack_deconv_goki = (xnn_pack_deconv_goki_w_fn) xnn_pack_qs8_deconv_goki_w;
+          qs8_qc8w_gemm_config.pack_igemm_goki = xnn_pack_qs8_conv_goki_w;
+          qs8_qc8w_gemm_config.pack_igemm_kgo = xnn_pack_qs8_conv_kgo_w;
+          qs8_qc8w_gemm_config.pack_deconv_goki = xnn_pack_qs8_deconv_goki_w;
           qs8_qc8w_gemm_config.mr = 2;
           qs8_qc8w_gemm_config.nr = 8;
           qs8_qc8w_gemm_config.log2_kr = 1;
@@ -6369,9 +6364,9 @@ static void init_qs8_qc8w_gemm_config(void) {
           qs8_qc8w_gemm_config.minmax.igemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_qs8_qc8w_igemm_minmax_fp32_ukernel_1x8c2s4__neon_mlal);
           qs8_qc8w_gemm_config.minmax.igemm[XNN_MR_TO_INDEX(2)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_qs8_qc8w_igemm_minmax_fp32_ukernel_2x8c2s4__neon_mlal);
           qs8_qc8w_gemm_config.init.qs8_qc8w = xnn_init_qs8_qc8w_conv_minmax_fp32_neon_params;
-          qs8_qc8w_gemm_config.pack_igemm_goki = (xnn_pack_conv_goki_w_fn) xnn_pack_qs8_conv_goki_w;
-          qs8_qc8w_gemm_config.pack_igemm_kgo = (xnn_pack_conv_kgo_w_fn) xnn_pack_qs8_conv_kgo_w;
-          qs8_qc8w_gemm_config.pack_deconv_goki = (xnn_pack_deconv_goki_w_fn) xnn_pack_qs8_deconv_goki_w;
+          qs8_qc8w_gemm_config.pack_igemm_goki = xnn_pack_qs8_conv_goki_w;
+          qs8_qc8w_gemm_config.pack_igemm_kgo = xnn_pack_qs8_conv_kgo_w;
+          qs8_qc8w_gemm_config.pack_deconv_goki = xnn_pack_qs8_deconv_goki_w;
           qs8_qc8w_gemm_config.mr = 2;
           qs8_qc8w_gemm_config.nr = 8;
           qs8_qc8w_gemm_config.log2_kr = 1;
@@ -6384,9 +6379,9 @@ static void init_qs8_qc8w_gemm_config(void) {
       qs8_qc8w_gemm_config.minmax.igemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_qs8_qc8w_igemm_minmax_fp32_ukernel_1x2c4__armsimd32);
       qs8_qc8w_gemm_config.minmax.igemm[XNN_MR_TO_INDEX(2)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_qs8_qc8w_igemm_minmax_fp32_ukernel_2x2c4__armsimd32);
       qs8_qc8w_gemm_config.init.qs8_qc8w = xnn_init_qs8_qc8w_conv_minmax_fp32_armsimd32_params;
-      qs8_qc8w_gemm_config.pack_igemm_goki = (xnn_pack_conv_goki_w_fn) xnn_pack_qs8_conv_goki_w;
-      qs8_qc8w_gemm_config.pack_igemm_kgo = (xnn_pack_conv_kgo_w_fn) xnn_pack_qs8_conv_kgo_w;
-      qs8_qc8w_gemm_config.pack_deconv_goki = (xnn_pack_deconv_goki_w_fn) xnn_pack_qs8_deconv_goki_w;
+      qs8_qc8w_gemm_config.pack_igemm_goki = xnn_pack_qs8_conv_goki_w;
+      qs8_qc8w_gemm_config.pack_igemm_kgo = xnn_pack_qs8_conv_kgo_w;
+      qs8_qc8w_gemm_config.pack_deconv_goki = xnn_pack_qs8_deconv_goki_w;
       qs8_qc8w_gemm_config.mr = 2;
       qs8_qc8w_gemm_config.nr = 2;
       qs8_qc8w_gemm_config.log2_kr = 2;
@@ -6449,16 +6444,16 @@ static void init_qs8_qc8w_gemm_config(void) {
             qs8_qc8w_gemm_config.minmax.igemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_qs8_qc8w_igemm_minmax_fp32_ukernel_1x16c8__neoni8mm);
             qs8_qc8w_gemm_config.minmax.igemm[XNN_MR_TO_INDEX(4)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_qs8_qc8w_igemm_minmax_fp32_ukernel_4x16c8__neoni8mm);
             qs8_qc8w_gemm_config.init.qs8_qc8w = xnn_init_qs8_qc8w_conv_minmax_fp32_neonv8_params;
-            qs8_qc8w_gemm_config.pack_igemm_goki = (xnn_pack_conv_goki_w_fn) xnn_pack_qs8_conv_goki_w;
-            qs8_qc8w_gemm_config.pack_igemm_kgo = (xnn_pack_conv_kgo_w_fn) xnn_pack_qs8_conv_kgo_w;
-            qs8_qc8w_gemm_config.pack_deconv_goki = (xnn_pack_deconv_goki_w_fn) xnn_pack_qs8_deconv_goki_w;
+            qs8_qc8w_gemm_config.pack_igemm_goki = xnn_pack_qs8_conv_goki_w;
+            qs8_qc8w_gemm_config.pack_igemm_kgo = xnn_pack_qs8_conv_kgo_w;
+            qs8_qc8w_gemm_config.pack_deconv_goki = xnn_pack_qs8_deconv_goki_w;
             qs8_qc8w_gemm_config.mr = 4;
             qs8_qc8w_gemm_config.nr = 16;
             qs8_qc8w_gemm_config.log2_kr = 3;
             qs8_qc8w_gemm_config.pack_weights_and_biases = NULL;
             qs8_qc8w_gemm_config.packed_stride_weights_and_biases = NULL;
-            qs8_qc8w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_qs8_packw_gemm_goi_ukernel_x16c8__neon;
-            qs8_qc8w_gemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_qs8_packw_gemm_gio_ukernel_x16c8__scalar;
+            qs8_qc8w_gemm_config.pack_gemm_goi = xnn_qs8_packw_gemm_goi_ukernel_x16c8__neon;
+            qs8_qc8w_gemm_config.pack_gemm_gio = xnn_qs8_packw_gemm_gio_ukernel_x16c8__scalar;
           } else
         #endif  // XNN_ENABLE_ARM_I8MM
         #if XNN_ENABLE_ARM_DOTPROD
@@ -6468,13 +6463,13 @@ static void init_qs8_qc8w_gemm_config(void) {
             qs8_qc8w_gemm_config.minmax.igemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_qs8_qc8w_igemm_minmax_fp32_ukernel_1x16c4__neondot);
             qs8_qc8w_gemm_config.minmax.igemm[XNN_MR_TO_INDEX(4)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_qs8_qc8w_igemm_minmax_fp32_ukernel_4x16c4__asm_aarch64_neondot_ld128);
             qs8_qc8w_gemm_config.init.qs8_qc8w = xnn_init_qs8_qc8w_conv_minmax_fp32_neonv8_params;
-            qs8_qc8w_gemm_config.pack_igemm_goki = (xnn_pack_conv_goki_w_fn) xnn_pack_qs8_conv_goki_w;
-            qs8_qc8w_gemm_config.pack_igemm_kgo = (xnn_pack_conv_kgo_w_fn) xnn_pack_qs8_conv_kgo_w;
-            qs8_qc8w_gemm_config.pack_deconv_goki = (xnn_pack_deconv_goki_w_fn) xnn_pack_qs8_deconv_goki_w;
+            qs8_qc8w_gemm_config.pack_igemm_goki = xnn_pack_qs8_conv_goki_w;
+            qs8_qc8w_gemm_config.pack_igemm_kgo = xnn_pack_qs8_conv_kgo_w;
+            qs8_qc8w_gemm_config.pack_deconv_goki = xnn_pack_qs8_deconv_goki_w;
             qs8_qc8w_gemm_config.pack_weights_and_biases = NULL;
             qs8_qc8w_gemm_config.packed_stride_weights_and_biases = NULL;
-            qs8_qc8w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_qs8_packw_gemm_goi_ukernel_x16c4__neondot;
-            qs8_qc8w_gemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_qs8_packw_gemm_gio_ukernel_x16c4__scalar;
+            qs8_qc8w_gemm_config.pack_gemm_goi = xnn_qs8_packw_gemm_goi_ukernel_x16c4__neondot;
+            qs8_qc8w_gemm_config.pack_gemm_gio = xnn_qs8_packw_gemm_gio_ukernel_x16c4__scalar;
             qs8_qc8w_gemm_config.mr = 4;
             qs8_qc8w_gemm_config.nr = 16;
             qs8_qc8w_gemm_config.log2_kr = 2;
@@ -6486,13 +6481,13 @@ static void init_qs8_qc8w_gemm_config(void) {
             qs8_qc8w_gemm_config.minmax.igemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_qs8_qc8w_igemm_minmax_fp32_ukernel_1x8c8__asm_aarch64_neon_mlal);
             qs8_qc8w_gemm_config.minmax.igemm[XNN_MR_TO_INDEX(2)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_qs8_qc8w_igemm_minmax_fp32_ukernel_2x8c8__asm_aarch64_neon_mlal);
             qs8_qc8w_gemm_config.init.qs8_qc8w = xnn_init_qs8_qc8w_conv_minmax_fp32_neonv8_params;
-            qs8_qc8w_gemm_config.pack_igemm_goki = (xnn_pack_conv_goki_w_fn) xnn_pack_qs8_conv_goki_w;
-            qs8_qc8w_gemm_config.pack_igemm_kgo = (xnn_pack_conv_kgo_w_fn) xnn_pack_qs8_conv_kgo_w;
-            qs8_qc8w_gemm_config.pack_deconv_goki = (xnn_pack_deconv_goki_w_fn) xnn_pack_qs8_deconv_goki_w;
+            qs8_qc8w_gemm_config.pack_igemm_goki = xnn_pack_qs8_conv_goki_w;
+            qs8_qc8w_gemm_config.pack_igemm_kgo = xnn_pack_qs8_conv_kgo_w;
+            qs8_qc8w_gemm_config.pack_deconv_goki = xnn_pack_qs8_deconv_goki_w;
             qs8_qc8w_gemm_config.pack_weights_and_biases = NULL;
             qs8_qc8w_gemm_config.packed_stride_weights_and_biases = NULL;
-            qs8_qc8w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_qs8_packw_gemm_goi_ukernel_x8c8__neon;
-            qs8_qc8w_gemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_qs8_packw_gemm_gio_ukernel_x8c8__scalar;
+            qs8_qc8w_gemm_config.pack_gemm_goi = xnn_qs8_packw_gemm_goi_ukernel_x8c8__neon;
+            qs8_qc8w_gemm_config.pack_gemm_gio = xnn_qs8_packw_gemm_gio_ukernel_x8c8__scalar;
             qs8_qc8w_gemm_config.mr = 2;
             qs8_qc8w_gemm_config.nr = 8;
             qs8_qc8w_gemm_config.log2_kr = 3;
@@ -6505,16 +6500,16 @@ static void init_qs8_qc8w_gemm_config(void) {
             qs8_qc8w_gemm_config.minmax.igemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_qs8_qc8w_igemm_minmax_fp32_ukernel_1x16c8__neoni8mm);
             qs8_qc8w_gemm_config.minmax.igemm[XNN_MR_TO_INDEX(4)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_qs8_qc8w_igemm_minmax_fp32_ukernel_4x16c8__neoni8mm);
             qs8_qc8w_gemm_config.init.qs8_qc8w = xnn_init_qs8_qc8w_conv_minmax_fp32_neonv8_params;
-            qs8_qc8w_gemm_config.pack_igemm_goki = (xnn_pack_conv_goki_w_fn) xnn_pack_qs8_conv_goki_w;
-            qs8_qc8w_gemm_config.pack_igemm_kgo = (xnn_pack_conv_kgo_w_fn) xnn_pack_qs8_conv_kgo_w;
-            qs8_qc8w_gemm_config.pack_deconv_goki = (xnn_pack_deconv_goki_w_fn) xnn_pack_qs8_deconv_goki_w;
+            qs8_qc8w_gemm_config.pack_igemm_goki = xnn_pack_qs8_conv_goki_w;
+            qs8_qc8w_gemm_config.pack_igemm_kgo = xnn_pack_qs8_conv_kgo_w;
+            qs8_qc8w_gemm_config.pack_deconv_goki = xnn_pack_qs8_deconv_goki_w;
             qs8_qc8w_gemm_config.mr = 4;
             qs8_qc8w_gemm_config.nr = 16;
             qs8_qc8w_gemm_config.log2_kr = 3;
             qs8_qc8w_gemm_config.pack_weights_and_biases = NULL;
             qs8_qc8w_gemm_config.packed_stride_weights_and_biases = NULL;
-            qs8_qc8w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_qs8_packw_gemm_goi_ukernel_x16c8__neon;
-            qs8_qc8w_gemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_qs8_packw_gemm_gio_ukernel_x16c8__scalar;
+            qs8_qc8w_gemm_config.pack_gemm_goi = xnn_qs8_packw_gemm_goi_ukernel_x16c8__neon;
+            qs8_qc8w_gemm_config.pack_gemm_gio = xnn_qs8_packw_gemm_gio_ukernel_x16c8__scalar;
           } else
         #endif  // XNN_ENABLE_ARM_I8MM
         #if XNN_ENABLE_ARM_DOTPROD
@@ -6524,13 +6519,13 @@ static void init_qs8_qc8w_gemm_config(void) {
             qs8_qc8w_gemm_config.minmax.igemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_qs8_qc8w_igemm_minmax_fp32_ukernel_1x16c4__neondot);
             qs8_qc8w_gemm_config.minmax.igemm[XNN_MR_TO_INDEX(4)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_qs8_qc8w_igemm_minmax_fp32_ukernel_4x16c4__neondot);
             qs8_qc8w_gemm_config.init.qs8_qc8w = xnn_init_qs8_qc8w_conv_minmax_fp32_neonv8_params;
-            qs8_qc8w_gemm_config.pack_igemm_goki = (xnn_pack_conv_goki_w_fn) xnn_pack_qs8_conv_goki_w;
-            qs8_qc8w_gemm_config.pack_igemm_kgo = (xnn_pack_conv_kgo_w_fn) xnn_pack_qs8_conv_kgo_w;
-            qs8_qc8w_gemm_config.pack_deconv_goki = (xnn_pack_deconv_goki_w_fn) xnn_pack_qs8_deconv_goki_w;
+            qs8_qc8w_gemm_config.pack_igemm_goki = xnn_pack_qs8_conv_goki_w;
+            qs8_qc8w_gemm_config.pack_igemm_kgo = xnn_pack_qs8_conv_kgo_w;
+            qs8_qc8w_gemm_config.pack_deconv_goki = xnn_pack_qs8_deconv_goki_w;
             qs8_qc8w_gemm_config.pack_weights_and_biases = NULL;
             qs8_qc8w_gemm_config.packed_stride_weights_and_biases = NULL;
-            qs8_qc8w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_qs8_packw_gemm_goi_ukernel_x16c4__neondot;
-            qs8_qc8w_gemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_qs8_packw_gemm_gio_ukernel_x16c4__scalar;
+            qs8_qc8w_gemm_config.pack_gemm_goi = xnn_qs8_packw_gemm_goi_ukernel_x16c4__neondot;
+            qs8_qc8w_gemm_config.pack_gemm_gio = xnn_qs8_packw_gemm_gio_ukernel_x16c4__scalar;
             qs8_qc8w_gemm_config.mr = 4;
             qs8_qc8w_gemm_config.nr = 16;
             qs8_qc8w_gemm_config.log2_kr = 2;
@@ -6542,9 +6537,9 @@ static void init_qs8_qc8w_gemm_config(void) {
             qs8_qc8w_gemm_config.minmax.igemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_qs8_qc8w_igemm_minmax_fp32_ukernel_1x8c2s4__neonv8_mlal);
             qs8_qc8w_gemm_config.minmax.igemm[XNN_MR_TO_INDEX(2)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_qs8_qc8w_igemm_minmax_fp32_ukernel_2x8c2s4__neonv8_mlal);
             qs8_qc8w_gemm_config.init.qs8_qc8w = xnn_init_qs8_qc8w_conv_minmax_fp32_neonv8_params;
-            qs8_qc8w_gemm_config.pack_igemm_goki = (xnn_pack_conv_goki_w_fn) xnn_pack_qs8_conv_goki_w;
-            qs8_qc8w_gemm_config.pack_igemm_kgo = (xnn_pack_conv_kgo_w_fn) xnn_pack_qs8_conv_kgo_w;
-            qs8_qc8w_gemm_config.pack_deconv_goki = (xnn_pack_deconv_goki_w_fn) xnn_pack_qs8_deconv_goki_w;
+            qs8_qc8w_gemm_config.pack_igemm_goki = xnn_pack_qs8_conv_goki_w;
+            qs8_qc8w_gemm_config.pack_igemm_kgo = xnn_pack_qs8_conv_kgo_w;
+            qs8_qc8w_gemm_config.pack_deconv_goki = xnn_pack_qs8_deconv_goki_w;
             qs8_qc8w_gemm_config.mr = 2;
             qs8_qc8w_gemm_config.nr = 8;
             qs8_qc8w_gemm_config.log2_kr = 1;
@@ -6557,9 +6552,9 @@ static void init_qs8_qc8w_gemm_config(void) {
         qs8_qc8w_gemm_config.minmax.igemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_qs8_qc8w_igemm_minmax_fp32_ukernel_1x4__scalar_lrintf);
         qs8_qc8w_gemm_config.minmax.igemm[XNN_MR_TO_INDEX(3)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_qs8_qc8w_igemm_minmax_fp32_ukernel_3x4__scalar_lrintf);
         qs8_qc8w_gemm_config.init.qs8_qc8w = xnn_init_qs8_qc8w_conv_minmax_fp32_scalar_params;
-        qs8_qc8w_gemm_config.pack_igemm_goki = (xnn_pack_conv_goki_w_fn) xnn_pack_qs8_conv_goki_w;
-        qs8_qc8w_gemm_config.pack_igemm_kgo = (xnn_pack_conv_kgo_w_fn) xnn_pack_qs8_conv_kgo_w;
-        qs8_qc8w_gemm_config.pack_deconv_goki = (xnn_pack_deconv_goki_w_fn) xnn_pack_qs8_deconv_goki_w;
+        qs8_qc8w_gemm_config.pack_igemm_goki = xnn_pack_qs8_conv_goki_w;
+        qs8_qc8w_gemm_config.pack_igemm_kgo = xnn_pack_qs8_conv_kgo_w;
+        qs8_qc8w_gemm_config.pack_deconv_goki = xnn_pack_qs8_deconv_goki_w;
         qs8_qc8w_gemm_config.mr = 3;
         qs8_qc8w_gemm_config.nr = 4;
       }
@@ -6572,16 +6567,16 @@ static void init_qs8_qc8w_gemm_config(void) {
             qs8_qc8w_gemm_config.minmax.igemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_qs8_qc8w_igemm_minmax_fp32_ukernel_1x16c8__neoni8mm);
             qs8_qc8w_gemm_config.minmax.igemm[XNN_MR_TO_INDEX(4)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_qs8_qc8w_igemm_minmax_fp32_ukernel_4x16c8__neoni8mm);
             qs8_qc8w_gemm_config.init.qs8_qc8w = xnn_init_qs8_qc8w_conv_minmax_fp32_neonv8_params;
-            qs8_qc8w_gemm_config.pack_igemm_goki = (xnn_pack_conv_goki_w_fn) xnn_pack_qs8_conv_goki_w;
-            qs8_qc8w_gemm_config.pack_igemm_kgo = (xnn_pack_conv_kgo_w_fn) xnn_pack_qs8_conv_kgo_w;
-            qs8_qc8w_gemm_config.pack_deconv_goki = (xnn_pack_deconv_goki_w_fn) xnn_pack_qs8_deconv_goki_w;
+            qs8_qc8w_gemm_config.pack_igemm_goki = xnn_pack_qs8_conv_goki_w;
+            qs8_qc8w_gemm_config.pack_igemm_kgo = xnn_pack_qs8_conv_kgo_w;
+            qs8_qc8w_gemm_config.pack_deconv_goki = xnn_pack_qs8_deconv_goki_w;
             qs8_qc8w_gemm_config.mr = 4;
             qs8_qc8w_gemm_config.nr = 16;
             qs8_qc8w_gemm_config.log2_kr = 3;
             qs8_qc8w_gemm_config.pack_weights_and_biases = NULL;
             qs8_qc8w_gemm_config.packed_stride_weights_and_biases = NULL;
-            qs8_qc8w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_qs8_packw_gemm_goi_ukernel_x16c8__neon;
-            qs8_qc8w_gemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_qs8_packw_gemm_gio_ukernel_x16c8__scalar;
+            qs8_qc8w_gemm_config.pack_gemm_goi = xnn_qs8_packw_gemm_goi_ukernel_x16c8__neon;
+            qs8_qc8w_gemm_config.pack_gemm_gio = xnn_qs8_packw_gemm_gio_ukernel_x16c8__scalar;
           } else
         #endif  // XNN_ENABLE_ARM_I8MM
         #if XNN_ENABLE_ARM_DOTPROD
@@ -6599,16 +6594,16 @@ static void init_qs8_qc8w_gemm_config(void) {
             qs8_qc8w_gemm_config.minmax.gemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_GEMM_UKERNEL(xnn_qs8_qc8w_gemm_minmax_fp32_ukernel_1x16c4__neondot);
             qs8_qc8w_gemm_config.minmax.igemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_qs8_qc8w_igemm_minmax_fp32_ukernel_1x16c4__neondot);
             qs8_qc8w_gemm_config.init.qs8_qc8w = xnn_init_qs8_qc8w_conv_minmax_fp32_neonv8_params;
-            qs8_qc8w_gemm_config.pack_igemm_goki = (xnn_pack_conv_goki_w_fn) xnn_pack_qs8_conv_goki_w;
-            qs8_qc8w_gemm_config.pack_igemm_kgo = (xnn_pack_conv_kgo_w_fn) xnn_pack_qs8_conv_kgo_w;
-            qs8_qc8w_gemm_config.pack_deconv_goki = (xnn_pack_deconv_goki_w_fn) xnn_pack_qs8_deconv_goki_w;
+            qs8_qc8w_gemm_config.pack_igemm_goki = xnn_pack_qs8_conv_goki_w;
+            qs8_qc8w_gemm_config.pack_igemm_kgo = xnn_pack_qs8_conv_kgo_w;
+            qs8_qc8w_gemm_config.pack_deconv_goki = xnn_pack_qs8_deconv_goki_w;
             qs8_qc8w_gemm_config.mr = 4;
             qs8_qc8w_gemm_config.nr = 16;
             qs8_qc8w_gemm_config.log2_kr = 2;
             qs8_qc8w_gemm_config.pack_weights_and_biases = NULL;
             qs8_qc8w_gemm_config.packed_stride_weights_and_biases = NULL;
-            qs8_qc8w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_qs8_packw_gemm_goi_ukernel_x16c4__neondot;
-            qs8_qc8w_gemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_qs8_packw_gemm_gio_ukernel_x16c4__scalar;
+            qs8_qc8w_gemm_config.pack_gemm_goi = xnn_qs8_packw_gemm_goi_ukernel_x16c4__neondot;
+            qs8_qc8w_gemm_config.pack_gemm_gio = xnn_qs8_packw_gemm_gio_ukernel_x16c4__scalar;
           } else
         #endif  // XNN_ENABLE_ARM_DOTPROD
           if (hardware_config->arch_flags & xnn_arch_arm_neon) {
@@ -6620,9 +6615,9 @@ static void init_qs8_qc8w_gemm_config(void) {
                 qs8_qc8w_gemm_config.minmax.igemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_qs8_qc8w_igemm_minmax_fp32_ukernel_1x16__neonv8_mlal_lane);
                 qs8_qc8w_gemm_config.minmax.igemm[XNN_MR_TO_INDEX(4)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_qs8_qc8w_igemm_minmax_fp32_ukernel_4x16__asm_aarch64_neon_mlal_lane_ld64);
                 qs8_qc8w_gemm_config.init.qs8_qc8w = xnn_init_qs8_qc8w_conv_minmax_fp32_neonv8_params;
-                qs8_qc8w_gemm_config.pack_igemm_goki = (xnn_pack_conv_goki_w_fn) xnn_pack_qs8_conv_goki_w;
-                qs8_qc8w_gemm_config.pack_igemm_kgo = (xnn_pack_conv_kgo_w_fn) xnn_pack_qs8_conv_kgo_w;
-                qs8_qc8w_gemm_config.pack_deconv_goki = (xnn_pack_deconv_goki_w_fn) xnn_pack_qs8_deconv_goki_w;
+                qs8_qc8w_gemm_config.pack_igemm_goki = xnn_pack_qs8_conv_goki_w;
+                qs8_qc8w_gemm_config.pack_igemm_kgo = xnn_pack_qs8_conv_kgo_w;
+                qs8_qc8w_gemm_config.pack_deconv_goki = xnn_pack_qs8_deconv_goki_w;
                 qs8_qc8w_gemm_config.mr = 4;
                 qs8_qc8w_gemm_config.nr = 16;
                 break;
@@ -6635,9 +6630,9 @@ static void init_qs8_qc8w_gemm_config(void) {
                 qs8_qc8w_gemm_config.minmax.igemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_qs8_qc8w_igemm_minmax_fp32_ukernel_1x16__neonv8_mlal_lane);
                 qs8_qc8w_gemm_config.minmax.igemm[XNN_MR_TO_INDEX(4)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_qs8_qc8w_igemm_minmax_fp32_ukernel_4x16__asm_aarch64_neon_mlal_lane_cortex_a53_prfm);
                 qs8_qc8w_gemm_config.init.qs8_qc8w = xnn_init_qs8_qc8w_conv_minmax_fp32_neonv8_params;
-                qs8_qc8w_gemm_config.pack_igemm_goki = (xnn_pack_conv_goki_w_fn) xnn_pack_qs8_conv_goki_w;
-                qs8_qc8w_gemm_config.pack_igemm_kgo = (xnn_pack_conv_kgo_w_fn) xnn_pack_qs8_conv_kgo_w;
-                qs8_qc8w_gemm_config.pack_deconv_goki = (xnn_pack_deconv_goki_w_fn) xnn_pack_qs8_deconv_goki_w;
+                qs8_qc8w_gemm_config.pack_igemm_goki = xnn_pack_qs8_conv_goki_w;
+                qs8_qc8w_gemm_config.pack_igemm_kgo = xnn_pack_qs8_conv_kgo_w;
+                qs8_qc8w_gemm_config.pack_deconv_goki = xnn_pack_qs8_deconv_goki_w;
                 qs8_qc8w_gemm_config.mr = 4;
                 qs8_qc8w_gemm_config.nr = 16;
                 break;
@@ -6649,13 +6644,13 @@ static void init_qs8_qc8w_gemm_config(void) {
                 qs8_qc8w_gemm_config.minmax.igemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_qs8_qc8w_igemm_minmax_fp32_ukernel_1x8c8__asm_aarch64_neon_mlal_prfm);
                 qs8_qc8w_gemm_config.minmax.igemm[XNN_MR_TO_INDEX(2)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_qs8_qc8w_igemm_minmax_fp32_ukernel_2x8c8__asm_aarch64_neon_mlal_prfm);
                 qs8_qc8w_gemm_config.init.qs8_qc8w = xnn_init_qs8_qc8w_conv_minmax_fp32_neonv8_params;
-                qs8_qc8w_gemm_config.pack_igemm_goki = (xnn_pack_conv_goki_w_fn) xnn_pack_qs8_conv_goki_w;
-                qs8_qc8w_gemm_config.pack_igemm_kgo = (xnn_pack_conv_kgo_w_fn) xnn_pack_qs8_conv_kgo_w;
-                qs8_qc8w_gemm_config.pack_deconv_goki = (xnn_pack_deconv_goki_w_fn) xnn_pack_qs8_deconv_goki_w;
+                qs8_qc8w_gemm_config.pack_igemm_goki = xnn_pack_qs8_conv_goki_w;
+                qs8_qc8w_gemm_config.pack_igemm_kgo = xnn_pack_qs8_conv_kgo_w;
+                qs8_qc8w_gemm_config.pack_deconv_goki = xnn_pack_qs8_deconv_goki_w;
                 qs8_qc8w_gemm_config.pack_weights_and_biases = NULL;
                 qs8_qc8w_gemm_config.packed_stride_weights_and_biases = NULL;
-                qs8_qc8w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_qs8_packw_gemm_goi_ukernel_x8c8__neon;
-                qs8_qc8w_gemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_qs8_packw_gemm_gio_ukernel_x8c8__scalar;
+                qs8_qc8w_gemm_config.pack_gemm_goi = xnn_qs8_packw_gemm_goi_ukernel_x8c8__neon;
+                qs8_qc8w_gemm_config.pack_gemm_gio = xnn_qs8_packw_gemm_gio_ukernel_x8c8__scalar;
                 qs8_qc8w_gemm_config.mr = 2;
                 qs8_qc8w_gemm_config.nr = 8;
                 qs8_qc8w_gemm_config.log2_kr = 3;
@@ -6667,13 +6662,13 @@ static void init_qs8_qc8w_gemm_config(void) {
                 qs8_qc8w_gemm_config.minmax.igemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_qs8_qc8w_igemm_minmax_fp32_ukernel_1x8c8__asm_aarch64_neon_mlal);
                 qs8_qc8w_gemm_config.minmax.igemm[XNN_MR_TO_INDEX(2)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_qs8_qc8w_igemm_minmax_fp32_ukernel_2x8c8__asm_aarch64_neon_mlal);
                 qs8_qc8w_gemm_config.init.qs8_qc8w = xnn_init_qs8_qc8w_conv_minmax_fp32_neonv8_params;
-                qs8_qc8w_gemm_config.pack_igemm_goki = (xnn_pack_conv_goki_w_fn) xnn_pack_qs8_conv_goki_w;
-                qs8_qc8w_gemm_config.pack_igemm_kgo = (xnn_pack_conv_kgo_w_fn) xnn_pack_qs8_conv_kgo_w;
-                qs8_qc8w_gemm_config.pack_deconv_goki = (xnn_pack_deconv_goki_w_fn) xnn_pack_qs8_deconv_goki_w;
+                qs8_qc8w_gemm_config.pack_igemm_goki = xnn_pack_qs8_conv_goki_w;
+                qs8_qc8w_gemm_config.pack_igemm_kgo = xnn_pack_qs8_conv_kgo_w;
+                qs8_qc8w_gemm_config.pack_deconv_goki = xnn_pack_qs8_deconv_goki_w;
                 qs8_qc8w_gemm_config.pack_weights_and_biases = NULL;
                 qs8_qc8w_gemm_config.packed_stride_weights_and_biases = NULL;
-                qs8_qc8w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_qs8_packw_gemm_goi_ukernel_x8c8__neon;
-                qs8_qc8w_gemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_qs8_packw_gemm_gio_ukernel_x8c8__scalar;
+                qs8_qc8w_gemm_config.pack_gemm_goi = xnn_qs8_packw_gemm_goi_ukernel_x8c8__neon;
+                qs8_qc8w_gemm_config.pack_gemm_gio = xnn_qs8_packw_gemm_gio_ukernel_x8c8__scalar;
                 qs8_qc8w_gemm_config.mr = 2;
                 qs8_qc8w_gemm_config.nr = 8;
                 qs8_qc8w_gemm_config.log2_kr = 3;
@@ -6688,16 +6683,16 @@ static void init_qs8_qc8w_gemm_config(void) {
             qs8_qc8w_gemm_config.minmax.igemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_qs8_qc8w_igemm_minmax_fp32_ukernel_1x16c8__neoni8mm);
             qs8_qc8w_gemm_config.minmax.igemm[XNN_MR_TO_INDEX(4)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_qs8_qc8w_igemm_minmax_fp32_ukernel_4x16c8__neoni8mm);
             qs8_qc8w_gemm_config.init.qs8_qc8w = xnn_init_qs8_qc8w_conv_minmax_fp32_neonv8_params;
-            qs8_qc8w_gemm_config.pack_igemm_goki = (xnn_pack_conv_goki_w_fn) xnn_pack_qs8_conv_goki_w;
-            qs8_qc8w_gemm_config.pack_igemm_kgo = (xnn_pack_conv_kgo_w_fn) xnn_pack_qs8_conv_kgo_w;
-            qs8_qc8w_gemm_config.pack_deconv_goki = (xnn_pack_deconv_goki_w_fn) xnn_pack_qs8_deconv_goki_w;
+            qs8_qc8w_gemm_config.pack_igemm_goki = xnn_pack_qs8_conv_goki_w;
+            qs8_qc8w_gemm_config.pack_igemm_kgo = xnn_pack_qs8_conv_kgo_w;
+            qs8_qc8w_gemm_config.pack_deconv_goki = xnn_pack_qs8_deconv_goki_w;
             qs8_qc8w_gemm_config.mr = 4;
             qs8_qc8w_gemm_config.nr = 16;
             qs8_qc8w_gemm_config.log2_kr = 3;
             qs8_qc8w_gemm_config.pack_weights_and_biases = NULL;
             qs8_qc8w_gemm_config.packed_stride_weights_and_biases = NULL;
-            qs8_qc8w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_qs8_packw_gemm_goi_ukernel_x16c8__neon;
-            qs8_qc8w_gemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_qs8_packw_gemm_gio_ukernel_x16c8__scalar;
+            qs8_qc8w_gemm_config.pack_gemm_goi = xnn_qs8_packw_gemm_goi_ukernel_x16c8__neon;
+            qs8_qc8w_gemm_config.pack_gemm_gio = xnn_qs8_packw_gemm_gio_ukernel_x16c8__scalar;
           } else
         #endif  // XNN_ENABLE_ARM_I8MM
         #if XNN_ENABLE_ARM_DOTPROD
@@ -6707,13 +6702,13 @@ static void init_qs8_qc8w_gemm_config(void) {
             qs8_qc8w_gemm_config.minmax.igemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_qs8_qc8w_igemm_minmax_fp32_ukernel_1x16c4__neondot);
             qs8_qc8w_gemm_config.minmax.igemm[XNN_MR_TO_INDEX(4)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_qs8_qc8w_igemm_minmax_fp32_ukernel_4x16c4__neondot);
             qs8_qc8w_gemm_config.init.qs8_qc8w = xnn_init_qs8_qc8w_conv_minmax_fp32_neonv8_params;
-            qs8_qc8w_gemm_config.pack_igemm_goki = (xnn_pack_conv_goki_w_fn) xnn_pack_qs8_conv_goki_w;
-            qs8_qc8w_gemm_config.pack_igemm_kgo = (xnn_pack_conv_kgo_w_fn) xnn_pack_qs8_conv_kgo_w;
-            qs8_qc8w_gemm_config.pack_deconv_goki = (xnn_pack_deconv_goki_w_fn) xnn_pack_qs8_deconv_goki_w;
+            qs8_qc8w_gemm_config.pack_igemm_goki = xnn_pack_qs8_conv_goki_w;
+            qs8_qc8w_gemm_config.pack_igemm_kgo = xnn_pack_qs8_conv_kgo_w;
+            qs8_qc8w_gemm_config.pack_deconv_goki = xnn_pack_qs8_deconv_goki_w;
             qs8_qc8w_gemm_config.pack_weights_and_biases = NULL;
             qs8_qc8w_gemm_config.packed_stride_weights_and_biases = NULL;
-            qs8_qc8w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_qs8_packw_gemm_goi_ukernel_x16c4__neondot;
-            qs8_qc8w_gemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_qs8_packw_gemm_gio_ukernel_x16c4__scalar;
+            qs8_qc8w_gemm_config.pack_gemm_goi = xnn_qs8_packw_gemm_goi_ukernel_x16c4__neondot;
+            qs8_qc8w_gemm_config.pack_gemm_gio = xnn_qs8_packw_gemm_gio_ukernel_x16c4__scalar;
             qs8_qc8w_gemm_config.mr = 4;
             qs8_qc8w_gemm_config.nr = 16;
             qs8_qc8w_gemm_config.log2_kr = 2;
@@ -6725,9 +6720,9 @@ static void init_qs8_qc8w_gemm_config(void) {
             qs8_qc8w_gemm_config.minmax.igemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_qs8_qc8w_igemm_minmax_fp32_ukernel_1x8c2s4__neonv8_mlal);
             qs8_qc8w_gemm_config.minmax.igemm[XNN_MR_TO_INDEX(2)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_qs8_qc8w_igemm_minmax_fp32_ukernel_2x8c2s4__neonv8_mlal);
             qs8_qc8w_gemm_config.init.qs8_qc8w = xnn_init_qs8_qc8w_conv_minmax_fp32_neonv8_params;
-            qs8_qc8w_gemm_config.pack_igemm_goki = (xnn_pack_conv_goki_w_fn) xnn_pack_qs8_conv_goki_w;
-            qs8_qc8w_gemm_config.pack_igemm_kgo = (xnn_pack_conv_kgo_w_fn) xnn_pack_qs8_conv_kgo_w;
-            qs8_qc8w_gemm_config.pack_deconv_goki = (xnn_pack_deconv_goki_w_fn) xnn_pack_qs8_deconv_goki_w;
+            qs8_qc8w_gemm_config.pack_igemm_goki = xnn_pack_qs8_conv_goki_w;
+            qs8_qc8w_gemm_config.pack_igemm_kgo = xnn_pack_qs8_conv_kgo_w;
+            qs8_qc8w_gemm_config.pack_deconv_goki = xnn_pack_qs8_deconv_goki_w;
             qs8_qc8w_gemm_config.mr = 2;
             qs8_qc8w_gemm_config.nr = 8;
             qs8_qc8w_gemm_config.log2_kr = 1;
@@ -6740,9 +6735,9 @@ static void init_qs8_qc8w_gemm_config(void) {
         qs8_qc8w_gemm_config.minmax.igemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_qs8_qc8w_igemm_minmax_fp32_ukernel_1x4__scalar_lrintf);
         qs8_qc8w_gemm_config.minmax.igemm[XNN_MR_TO_INDEX(3)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_qs8_qc8w_igemm_minmax_fp32_ukernel_3x4__scalar_lrintf);
         qs8_qc8w_gemm_config.init.qs8_qc8w = xnn_init_qs8_qc8w_conv_minmax_fp32_scalar_params;
-        qs8_qc8w_gemm_config.pack_igemm_goki = (xnn_pack_conv_goki_w_fn) xnn_pack_qs8_conv_goki_w;
-        qs8_qc8w_gemm_config.pack_igemm_kgo = (xnn_pack_conv_kgo_w_fn) xnn_pack_qs8_conv_kgo_w;
-        qs8_qc8w_gemm_config.pack_deconv_goki = (xnn_pack_deconv_goki_w_fn) xnn_pack_qs8_deconv_goki_w;
+        qs8_qc8w_gemm_config.pack_igemm_goki = xnn_pack_qs8_conv_goki_w;
+        qs8_qc8w_gemm_config.pack_igemm_kgo = xnn_pack_qs8_conv_kgo_w;
+        qs8_qc8w_gemm_config.pack_deconv_goki = xnn_pack_qs8_deconv_goki_w;
         qs8_qc8w_gemm_config.mr = 3;
         qs8_qc8w_gemm_config.nr = 4;
       }
@@ -6798,15 +6793,15 @@ static void init_qs8_qc8w_gemm_config(void) {
         qs8_qc8w_gemm_config.init.qs8_qc8w = xnn_init_qs8_qc8w_conv_minmax_fp32_scalar_params;
         qs8_qc8w_gemm_config.pack_weights_and_biases = NULL;  // Override the default packing function.
         qs8_qc8w_gemm_config.packed_stride_weights_and_biases = NULL;  // Override the default packing function.
-        qs8_qc8w_gemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_pack_qs8_gemm_gio_w;
+        qs8_qc8w_gemm_config.pack_gemm_gio = xnn_pack_qs8_gemm_gio_w;
         #if XNN_ENABLE_AVX256VNNI
-        qs8_qc8w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_qs8_packw_gemm_goi_ukernel_x64c4__avx256vnni_prfm;
+        qs8_qc8w_gemm_config.pack_gemm_goi = xnn_qs8_packw_gemm_goi_ukernel_x64c4__avx256vnni_prfm;
         #else
-        qs8_qc8w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_pack_qs8_gemm_goi_w;
+        qs8_qc8w_gemm_config.pack_gemm_goi = xnn_pack_qs8_gemm_goi_w;
         #endif
-        qs8_qc8w_gemm_config.pack_igemm_goki = (xnn_pack_conv_goki_w_fn) xnn_pack_qs8_conv_goki_w;
-        qs8_qc8w_gemm_config.pack_igemm_kgo = (xnn_pack_conv_kgo_w_fn) xnn_pack_qs8_conv_kgo_w;
-        qs8_qc8w_gemm_config.pack_deconv_goki = (xnn_pack_deconv_goki_w_fn) xnn_pack_qs8_deconv_goki_w;
+        qs8_qc8w_gemm_config.pack_igemm_goki = xnn_pack_qs8_conv_goki_w;
+        qs8_qc8w_gemm_config.pack_igemm_kgo = xnn_pack_qs8_conv_kgo_w;
+        qs8_qc8w_gemm_config.pack_deconv_goki = xnn_pack_qs8_deconv_goki_w;
         qs8_qc8w_gemm_config.mr = 16;
         qs8_qc8w_gemm_config.nr = 64;
         qs8_qc8w_gemm_config.log2_kr = 2;
@@ -6821,15 +6816,15 @@ static void init_qs8_qc8w_gemm_config(void) {
         qs8_qc8w_gemm_config.init.qs8_qc8w = xnn_init_qs8_qc8w_conv_minmax_fp32_scalar_params;
         qs8_qc8w_gemm_config.pack_weights_and_biases = NULL;  // Override the default packing function.
         qs8_qc8w_gemm_config.packed_stride_weights_and_biases = NULL;  // Override the default packing function.
-        qs8_qc8w_gemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_pack_qs8_to_qu8_gemm_gio_w;
+        qs8_qc8w_gemm_config.pack_gemm_gio = xnn_pack_qs8_to_qu8_gemm_gio_w;
         #if XNN_ENABLE_AVX256VNNI
-          qs8_qc8w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_qs8_to_qu8_packw_gemm_goi_ukernel_x16c8__avx256vnni;
+          qs8_qc8w_gemm_config.pack_gemm_goi = xnn_qs8_to_qu8_packw_gemm_goi_ukernel_x16c8__avx256vnni;
         #else
-          qs8_qc8w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_qs8_to_qu8_packw_gemm_goi_ukernel_x16c8__scalar;
+          qs8_qc8w_gemm_config.pack_gemm_goi = xnn_qs8_to_qu8_packw_gemm_goi_ukernel_x16c8__scalar;
         #endif
-        qs8_qc8w_gemm_config.pack_igemm_goki = (xnn_pack_conv_goki_w_fn) xnn_pack_qs8_to_qu8_conv_goki_w;
-        qs8_qc8w_gemm_config.pack_igemm_kgo = (xnn_pack_conv_kgo_w_fn) xnn_pack_qs8_to_qu8_conv_kgo_w;
-        qs8_qc8w_gemm_config.pack_deconv_goki = (xnn_pack_deconv_goki_w_fn) xnn_pack_qs8_to_qu8_deconv_goki_w;
+        qs8_qc8w_gemm_config.pack_igemm_goki = xnn_pack_qs8_to_qu8_conv_goki_w;
+        qs8_qc8w_gemm_config.pack_igemm_kgo = xnn_pack_qs8_to_qu8_conv_kgo_w;
+        qs8_qc8w_gemm_config.pack_deconv_goki = xnn_pack_qs8_to_qu8_deconv_goki_w;
         qs8_qc8w_gemm_config.mr = 7;
         qs8_qc8w_gemm_config.nr = 16;
         qs8_qc8w_gemm_config.log2_kr = 3;
@@ -6844,11 +6839,11 @@ static void init_qs8_qc8w_gemm_config(void) {
         qs8_qc8w_gemm_config.init.qs8_qc8w = xnn_init_qs8_qc8w_conv_minmax_fp32_scalar_params;
         qs8_qc8w_gemm_config.pack_weights_and_biases = NULL;  // Override the default packing function.
         qs8_qc8w_gemm_config.packed_stride_weights_and_biases = NULL;  // Override the default packing function.
-        qs8_qc8w_gemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_pack_qs8_gemm_gio_w;
-        qs8_qc8w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_qs8_packw_gemm_goi_ukernel_x8c8__avxvnni;
-        qs8_qc8w_gemm_config.pack_igemm_goki = (xnn_pack_conv_goki_w_fn) xnn_pack_qs8_conv_goki_w;
-        qs8_qc8w_gemm_config.pack_igemm_kgo = (xnn_pack_conv_kgo_w_fn) xnn_pack_qs8_conv_kgo_w;
-        qs8_qc8w_gemm_config.pack_deconv_goki = (xnn_pack_deconv_goki_w_fn) xnn_pack_qs8_deconv_goki_w;
+        qs8_qc8w_gemm_config.pack_gemm_gio = xnn_pack_qs8_gemm_gio_w;
+        qs8_qc8w_gemm_config.pack_gemm_goi = xnn_qs8_packw_gemm_goi_ukernel_x8c8__avxvnni;
+        qs8_qc8w_gemm_config.pack_igemm_goki = xnn_pack_qs8_conv_goki_w;
+        qs8_qc8w_gemm_config.pack_igemm_kgo = xnn_pack_qs8_conv_kgo_w;
+        qs8_qc8w_gemm_config.pack_deconv_goki = xnn_pack_qs8_deconv_goki_w;
         qs8_qc8w_gemm_config.mr = 5;
         qs8_qc8w_gemm_config.nr = 8;
         qs8_qc8w_gemm_config.log2_kr = 3;
@@ -6863,11 +6858,11 @@ static void init_qs8_qc8w_gemm_config(void) {
         qs8_qc8w_gemm_config.init.qs8_qc8w = xnn_init_qs8_qc8w_conv_minmax_fp32_scalar_params;
         qs8_qc8w_gemm_config.pack_weights_and_biases = NULL;  // Override the default packing function.
         qs8_qc8w_gemm_config.packed_stride_weights_and_biases = NULL;  // Override the default packing function.
-        qs8_qc8w_gemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_qs8_to_qu8_packw_gemm_gio_ukernel_x8c8__scalar;
-        qs8_qc8w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_qs8_to_qu8_packw_gemm_goi_ukernel_x8c8__avxvnni;
-        qs8_qc8w_gemm_config.pack_igemm_goki = (xnn_pack_conv_goki_w_fn) xnn_pack_qs8_to_qu8_conv_goki_w;
-        qs8_qc8w_gemm_config.pack_igemm_kgo = (xnn_pack_conv_kgo_w_fn) xnn_pack_qs8_to_qu8_conv_kgo_w;
-        qs8_qc8w_gemm_config.pack_deconv_goki = (xnn_pack_deconv_goki_w_fn) xnn_pack_qs8_to_qu8_deconv_goki_w;
+        qs8_qc8w_gemm_config.pack_gemm_gio = xnn_qs8_to_qu8_packw_gemm_gio_ukernel_x8c8__scalar;
+        qs8_qc8w_gemm_config.pack_gemm_goi = xnn_qs8_to_qu8_packw_gemm_goi_ukernel_x8c8__avxvnni;
+        qs8_qc8w_gemm_config.pack_igemm_goki = xnn_pack_qs8_to_qu8_conv_goki_w;
+        qs8_qc8w_gemm_config.pack_igemm_kgo = xnn_pack_qs8_to_qu8_conv_kgo_w;
+        qs8_qc8w_gemm_config.pack_deconv_goki = xnn_pack_qs8_to_qu8_deconv_goki_w;
         qs8_qc8w_gemm_config.mr = 5;
         qs8_qc8w_gemm_config.nr = 8;
         qs8_qc8w_gemm_config.log2_kr = 3;
@@ -6883,16 +6878,16 @@ static void init_qs8_qc8w_gemm_config(void) {
         qs8_qc8w_gemm_config.pack_weights_and_biases = NULL;  // Override the default packing function.
         qs8_qc8w_gemm_config.packed_stride_weights_and_biases = NULL;  // Override the default packing function.
       #if XNN_ENABLE_AVX2
-        qs8_qc8w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_qs8_packw_gemm_goi_ukernel_x16c8__avx2_madd;
+        qs8_qc8w_gemm_config.pack_gemm_goi = xnn_qs8_packw_gemm_goi_ukernel_x16c8__avx2_madd;
       #elif XNN_ENABLE_AVX256SKX
-        qs8_qc8w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_qs8_packw_gemm_goi_ukernel_x16c8__avx256skx_madd;
+        qs8_qc8w_gemm_config.pack_gemm_goi = xnn_qs8_packw_gemm_goi_ukernel_x16c8__avx256skx_madd;
       #else
-        qs8_qc8w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_pack_qs8_gemm_goi_w;
+        qs8_qc8w_gemm_config.pack_gemm_goi = xnn_pack_qs8_gemm_goi_w;
       #endif
-        qs8_qc8w_gemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_qs8_packw_gemm_gio_ukernel_x16c8__scalar;
-        qs8_qc8w_gemm_config.pack_igemm_goki = (xnn_pack_conv_goki_w_fn) xnn_pack_qs8_conv_goki_w;
-        qs8_qc8w_gemm_config.pack_igemm_kgo = (xnn_pack_conv_kgo_w_fn) xnn_pack_qs8_conv_kgo_w;
-        qs8_qc8w_gemm_config.pack_deconv_goki = (xnn_pack_deconv_goki_w_fn) xnn_pack_qs8_deconv_goki_w;
+        qs8_qc8w_gemm_config.pack_gemm_gio = xnn_qs8_packw_gemm_gio_ukernel_x16c8__scalar;
+        qs8_qc8w_gemm_config.pack_igemm_goki = xnn_pack_qs8_conv_goki_w;
+        qs8_qc8w_gemm_config.pack_igemm_kgo = xnn_pack_qs8_conv_kgo_w;
+        qs8_qc8w_gemm_config.pack_deconv_goki = xnn_pack_qs8_deconv_goki_w;
         qs8_qc8w_gemm_config.mr = 7;
         qs8_qc8w_gemm_config.nr = 16;
         qs8_qc8w_gemm_config.log2_kr = 3;
@@ -6907,11 +6902,11 @@ static void init_qs8_qc8w_gemm_config(void) {
         qs8_qc8w_gemm_config.init.qs8_qc8w = xnn_init_qs8_qc8w_conv_minmax_fp32_scalar_params;
         qs8_qc8w_gemm_config.pack_weights_and_biases = NULL;  // Override the default packing function.
         qs8_qc8w_gemm_config.packed_stride_weights_and_biases = NULL;  // Override the default packing function.
-        qs8_qc8w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_qs8_packw_gemm_goi_ukernel_x8c8__avx2_madd;
-        qs8_qc8w_gemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_qs8_packw_gemm_gio_ukernel_x8c8__scalar;
-        qs8_qc8w_gemm_config.pack_igemm_goki = (xnn_pack_conv_goki_w_fn) xnn_pack_qs8_conv_goki_w;
-        qs8_qc8w_gemm_config.pack_igemm_kgo = (xnn_pack_conv_kgo_w_fn) xnn_pack_qs8_conv_kgo_w;
-        qs8_qc8w_gemm_config.pack_deconv_goki = (xnn_pack_deconv_goki_w_fn) xnn_pack_qs8_deconv_goki_w;
+        qs8_qc8w_gemm_config.pack_gemm_goi = xnn_qs8_packw_gemm_goi_ukernel_x8c8__avx2_madd;
+        qs8_qc8w_gemm_config.pack_gemm_gio = xnn_qs8_packw_gemm_gio_ukernel_x8c8__scalar;
+        qs8_qc8w_gemm_config.pack_igemm_goki = xnn_pack_qs8_conv_goki_w;
+        qs8_qc8w_gemm_config.pack_igemm_kgo = xnn_pack_qs8_conv_kgo_w;
+        qs8_qc8w_gemm_config.pack_deconv_goki = xnn_pack_qs8_deconv_goki_w;
         qs8_qc8w_gemm_config.mr = 4;
         qs8_qc8w_gemm_config.nr = 8;
         qs8_qc8w_gemm_config.log2_kr = 3;
@@ -6926,11 +6921,11 @@ static void init_qs8_qc8w_gemm_config(void) {
         qs8_qc8w_gemm_config.init.qs8_qc8w = xnn_init_qs8_qc8w_conv_minmax_fp32_scalar_params;
         qs8_qc8w_gemm_config.pack_weights_and_biases = NULL;  // Override the default packing function.
         qs8_qc8w_gemm_config.packed_stride_weights_and_biases = NULL;  // Override the default packing function.
-        qs8_qc8w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_qs8_packw_gemm_goi_ukernel_x8c8__avx2_madd;
-        qs8_qc8w_gemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_qs8_packw_gemm_gio_ukernel_x8c8__scalar;
-        qs8_qc8w_gemm_config.pack_igemm_goki = (xnn_pack_conv_goki_w_fn) xnn_pack_qs8_conv_goki_w;
-        qs8_qc8w_gemm_config.pack_igemm_kgo = (xnn_pack_conv_kgo_w_fn) xnn_pack_qs8_conv_kgo_w;
-        qs8_qc8w_gemm_config.pack_deconv_goki = (xnn_pack_deconv_goki_w_fn) xnn_pack_qs8_deconv_goki_w;
+        qs8_qc8w_gemm_config.pack_gemm_goi = xnn_qs8_packw_gemm_goi_ukernel_x8c8__avx2_madd;
+        qs8_qc8w_gemm_config.pack_gemm_gio = xnn_qs8_packw_gemm_gio_ukernel_x8c8__scalar;
+        qs8_qc8w_gemm_config.pack_igemm_goki = xnn_pack_qs8_conv_goki_w;
+        qs8_qc8w_gemm_config.pack_igemm_kgo = xnn_pack_qs8_conv_kgo_w;
+        qs8_qc8w_gemm_config.pack_deconv_goki = xnn_pack_qs8_deconv_goki_w;
         qs8_qc8w_gemm_config.mr = 3;
         qs8_qc8w_gemm_config.nr = 8;
         qs8_qc8w_gemm_config.log2_kr = 3;
@@ -6945,11 +6940,11 @@ static void init_qs8_qc8w_gemm_config(void) {
         qs8_qc8w_gemm_config.init.qs8_qc8w = xnn_init_qs8_qc8w_conv_minmax_fp32_scalar_params;
         qs8_qc8w_gemm_config.pack_weights_and_biases = NULL;  // Override the default packing function.
         qs8_qc8w_gemm_config.packed_stride_weights_and_biases = NULL;  // Override the default packing function.
-        qs8_qc8w_gemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_qs8_packw_gemm_gio_ukernel_x4c8__scalar;
-        qs8_qc8w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_qs8_packw_gemm_goi_ukernel_x4c8__scalar;
-        qs8_qc8w_gemm_config.pack_igemm_goki = (xnn_pack_conv_goki_w_fn) xnn_pack_qs8_conv_goki_w;
-        qs8_qc8w_gemm_config.pack_igemm_kgo = (xnn_pack_conv_kgo_w_fn) xnn_pack_qs8_conv_kgo_w;
-        qs8_qc8w_gemm_config.pack_deconv_goki = (xnn_pack_deconv_goki_w_fn) xnn_pack_qs8_deconv_goki_w;
+        qs8_qc8w_gemm_config.pack_gemm_gio = xnn_qs8_packw_gemm_gio_ukernel_x4c8__scalar;
+        qs8_qc8w_gemm_config.pack_gemm_goi = xnn_qs8_packw_gemm_goi_ukernel_x4c8__scalar;
+        qs8_qc8w_gemm_config.pack_igemm_goki = xnn_pack_qs8_conv_goki_w;
+        qs8_qc8w_gemm_config.pack_igemm_kgo = xnn_pack_qs8_conv_kgo_w;
+        qs8_qc8w_gemm_config.pack_deconv_goki = xnn_pack_qs8_deconv_goki_w;
         qs8_qc8w_gemm_config.mr = 2;
         qs8_qc8w_gemm_config.nr = 4;
         qs8_qc8w_gemm_config.log2_kr = 3;
@@ -6964,11 +6959,11 @@ static void init_qs8_qc8w_gemm_config(void) {
         qs8_qc8w_gemm_config.init.qs8_qc8w = xnn_init_qs8_qc8w_conv_minmax_fp32_scalar_params;
         qs8_qc8w_gemm_config.pack_weights_and_biases = NULL;  // Override the default packing function.
         qs8_qc8w_gemm_config.packed_stride_weights_and_biases = NULL;  // Override the default packing function.
-        qs8_qc8w_gemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_qs8_packw_gemm_gio_ukernel_x4c8__scalar;
-        qs8_qc8w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_qs8_packw_gemm_goi_ukernel_x4c8__scalar;
-        qs8_qc8w_gemm_config.pack_igemm_goki = (xnn_pack_conv_goki_w_fn) xnn_pack_qs8_conv_goki_w;
-        qs8_qc8w_gemm_config.pack_igemm_kgo = (xnn_pack_conv_kgo_w_fn) xnn_pack_qs8_conv_kgo_w;
-        qs8_qc8w_gemm_config.pack_deconv_goki = (xnn_pack_deconv_goki_w_fn) xnn_pack_qs8_deconv_goki_w;
+        qs8_qc8w_gemm_config.pack_gemm_gio = xnn_qs8_packw_gemm_gio_ukernel_x4c8__scalar;
+        qs8_qc8w_gemm_config.pack_gemm_goi = xnn_qs8_packw_gemm_goi_ukernel_x4c8__scalar;
+        qs8_qc8w_gemm_config.pack_igemm_goki = xnn_pack_qs8_conv_goki_w;
+        qs8_qc8w_gemm_config.pack_igemm_kgo = xnn_pack_qs8_conv_kgo_w;
+        qs8_qc8w_gemm_config.pack_deconv_goki = xnn_pack_qs8_deconv_goki_w;
         qs8_qc8w_gemm_config.mr = 3;
         qs8_qc8w_gemm_config.nr = 4;
         qs8_qc8w_gemm_config.log2_kr = 3;
@@ -6982,11 +6977,11 @@ static void init_qs8_qc8w_gemm_config(void) {
       qs8_qc8w_gemm_config.init.qs8_qc8w = xnn_init_qs8_qc8w_conv_minmax_fp32_scalar_params;
       qs8_qc8w_gemm_config.pack_weights_and_biases = NULL;  // Override the default packing function.
       qs8_qc8w_gemm_config.packed_stride_weights_and_biases = NULL;  // Override the default packing function.
-      qs8_qc8w_gemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_qs8_packw_gemm_gio_ukernel_x4c8__scalar;
-      qs8_qc8w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_qs8_packw_gemm_goi_ukernel_x4c8__scalar;
-      qs8_qc8w_gemm_config.pack_igemm_goki = (xnn_pack_conv_goki_w_fn) xnn_pack_qs8_conv_goki_w;
-      qs8_qc8w_gemm_config.pack_igemm_kgo = (xnn_pack_conv_kgo_w_fn) xnn_pack_qs8_conv_kgo_w;
-      qs8_qc8w_gemm_config.pack_deconv_goki = (xnn_pack_deconv_goki_w_fn) xnn_pack_qs8_deconv_goki_w;
+      qs8_qc8w_gemm_config.pack_gemm_gio = xnn_qs8_packw_gemm_gio_ukernel_x4c8__scalar;
+      qs8_qc8w_gemm_config.pack_gemm_goi = xnn_qs8_packw_gemm_goi_ukernel_x4c8__scalar;
+      qs8_qc8w_gemm_config.pack_igemm_goki = xnn_pack_qs8_conv_goki_w;
+      qs8_qc8w_gemm_config.pack_igemm_kgo = xnn_pack_qs8_conv_kgo_w;
+      qs8_qc8w_gemm_config.pack_deconv_goki = xnn_pack_qs8_deconv_goki_w;
       qs8_qc8w_gemm_config.mr = 3;
       qs8_qc8w_gemm_config.nr = 4;
       qs8_qc8w_gemm_config.log2_kr = 3;
@@ -7005,9 +7000,9 @@ static void init_qs8_qc8w_gemm_config(void) {
             qs8_qc8w_gemm_config.minmax.igemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_qs8_qc8w_igemm_minmax_fp32_ukernel_1x16c4__wasmsdot_u2);
             qs8_qc8w_gemm_config.minmax.igemm[XNN_MR_TO_INDEX(4)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_qs8_qc8w_igemm_minmax_fp32_ukernel_4x16c4__wasmsdot_u2);
             qs8_qc8w_gemm_config.init.qs8_qc8w = xnn_init_qs8_qc8w_conv_minmax_fp32_scalar_params;
-            qs8_qc8w_gemm_config.pack_igemm_goki = (xnn_pack_conv_goki_w_fn) xnn_pack_qs8_conv_goki_w;
-            qs8_qc8w_gemm_config.pack_igemm_kgo = (xnn_pack_conv_kgo_w_fn) xnn_pack_qs8_conv_kgo_w;
-            qs8_qc8w_gemm_config.pack_deconv_goki = (xnn_pack_deconv_goki_w_fn) xnn_pack_qs8_deconv_goki_w;
+            qs8_qc8w_gemm_config.pack_igemm_goki = xnn_pack_qs8_conv_goki_w;
+            qs8_qc8w_gemm_config.pack_igemm_kgo = xnn_pack_qs8_conv_kgo_w;
+            qs8_qc8w_gemm_config.pack_deconv_goki = xnn_pack_qs8_deconv_goki_w;
             qs8_qc8w_gemm_config.mr = 4;
             qs8_qc8w_gemm_config.nr = 16;
             qs8_qc8w_gemm_config.log2_kr = 2;
@@ -7017,9 +7012,9 @@ static void init_qs8_qc8w_gemm_config(void) {
             qs8_qc8w_gemm_config.minmax.igemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_qs8_qc8w_igemm_minmax_fp32_ukernel_1x8c8__wasmsdot);
             qs8_qc8w_gemm_config.minmax.igemm[XNN_MR_TO_INDEX(2)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_qs8_qc8w_igemm_minmax_fp32_ukernel_2x8c8__wasmsdot);
             qs8_qc8w_gemm_config.init.qs8_qc8w = xnn_init_qs8_qc8w_conv_minmax_fp32_scalar_params;
-            qs8_qc8w_gemm_config.pack_igemm_goki = (xnn_pack_conv_goki_w_fn) xnn_pack_qs8_conv_goki_w;
-            qs8_qc8w_gemm_config.pack_igemm_kgo = (xnn_pack_conv_kgo_w_fn) xnn_pack_qs8_conv_kgo_w;
-            qs8_qc8w_gemm_config.pack_deconv_goki = (xnn_pack_deconv_goki_w_fn) xnn_pack_qs8_deconv_goki_w;
+            qs8_qc8w_gemm_config.pack_igemm_goki = xnn_pack_qs8_conv_goki_w;
+            qs8_qc8w_gemm_config.pack_igemm_kgo = xnn_pack_qs8_conv_kgo_w;
+            qs8_qc8w_gemm_config.pack_deconv_goki = xnn_pack_qs8_deconv_goki_w;
             qs8_qc8w_gemm_config.mr = 2;
             qs8_qc8w_gemm_config.nr = 8;
             qs8_qc8w_gemm_config.log2_kr = 3;
@@ -7030,9 +7025,9 @@ static void init_qs8_qc8w_gemm_config(void) {
           qs8_qc8w_gemm_config.minmax.igemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_qs8_qc8w_igemm_minmax_fp32_ukernel_1x8c8__wasmsdot_u2);
           qs8_qc8w_gemm_config.minmax.igemm[XNN_MR_TO_INDEX(4)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_qs8_qc8w_igemm_minmax_fp32_ukernel_4x8c8__wasmsdot_u2);
           qs8_qc8w_gemm_config.init.qs8_qc8w = xnn_init_qs8_qc8w_conv_minmax_fp32_scalar_params;
-          qs8_qc8w_gemm_config.pack_igemm_goki = (xnn_pack_conv_goki_w_fn) xnn_pack_qs8_conv_goki_w;
-          qs8_qc8w_gemm_config.pack_igemm_kgo = (xnn_pack_conv_kgo_w_fn) xnn_pack_qs8_conv_kgo_w;
-          qs8_qc8w_gemm_config.pack_deconv_goki = (xnn_pack_deconv_goki_w_fn) xnn_pack_qs8_deconv_goki_w;
+          qs8_qc8w_gemm_config.pack_igemm_goki = xnn_pack_qs8_conv_goki_w;
+          qs8_qc8w_gemm_config.pack_igemm_kgo = xnn_pack_qs8_conv_kgo_w;
+          qs8_qc8w_gemm_config.pack_deconv_goki = xnn_pack_qs8_deconv_goki_w;
           qs8_qc8w_gemm_config.mr = 4;
           qs8_qc8w_gemm_config.nr = 8;
           qs8_qc8w_gemm_config.log2_kr = 3;
@@ -7046,11 +7041,11 @@ static void init_qs8_qc8w_gemm_config(void) {
           qs8_qc8w_gemm_config.init.qs8_qc8w = xnn_init_qs8_qc8w_conv_minmax_fp32_scalar_params;
           qs8_qc8w_gemm_config.pack_weights_and_biases = NULL;  // Override the default packing function.
           qs8_qc8w_gemm_config.packed_stride_weights_and_biases = NULL;  // Override the default packing function.
-          qs8_qc8w_gemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_pack_qs8_to_qu8_gemm_gio_w;
-          qs8_qc8w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_pack_qs8_to_qu8_gemm_goi_w;
-          qs8_qc8w_gemm_config.pack_igemm_goki = (xnn_pack_conv_goki_w_fn) xnn_pack_qs8_to_qu8_conv_goki_w;
-          qs8_qc8w_gemm_config.pack_igemm_kgo = (xnn_pack_conv_kgo_w_fn) xnn_pack_qs8_to_qu8_conv_kgo_w;
-          qs8_qc8w_gemm_config.pack_deconv_goki = (xnn_pack_deconv_goki_w_fn) xnn_pack_qs8_to_qu8_deconv_goki_w;
+          qs8_qc8w_gemm_config.pack_gemm_gio = xnn_pack_qs8_to_qu8_gemm_gio_w;
+          qs8_qc8w_gemm_config.pack_gemm_goi = xnn_pack_qs8_to_qu8_gemm_goi_w;
+          qs8_qc8w_gemm_config.pack_igemm_goki = xnn_pack_qs8_to_qu8_conv_goki_w;
+          qs8_qc8w_gemm_config.pack_igemm_kgo = xnn_pack_qs8_to_qu8_conv_kgo_w;
+          qs8_qc8w_gemm_config.pack_deconv_goki = xnn_pack_qs8_to_qu8_deconv_goki_w;
           qs8_qc8w_gemm_config.mr = 4;
           qs8_qc8w_gemm_config.nr = 16;
           qs8_qc8w_gemm_config.log2_kr = 2;
@@ -7062,11 +7057,11 @@ static void init_qs8_qc8w_gemm_config(void) {
           qs8_qc8w_gemm_config.init.qs8_qc8w = xnn_init_qs8_qc8w_conv_minmax_fp32_scalar_params;
           qs8_qc8w_gemm_config.pack_weights_and_biases = NULL;  // Override the default packing function.
           qs8_qc8w_gemm_config.packed_stride_weights_and_biases = NULL;  // Override the default packing function.
-          qs8_qc8w_gemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_pack_qs8_to_qu8_gemm_gio_w;
-          qs8_qc8w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_pack_qs8_to_qu8_gemm_goi_w;
-          qs8_qc8w_gemm_config.pack_igemm_goki = (xnn_pack_conv_goki_w_fn) xnn_pack_qs8_to_qu8_conv_goki_w;
-          qs8_qc8w_gemm_config.pack_igemm_kgo = (xnn_pack_conv_kgo_w_fn) xnn_pack_qs8_to_qu8_conv_kgo_w;
-          qs8_qc8w_gemm_config.pack_deconv_goki = (xnn_pack_deconv_goki_w_fn) xnn_pack_qs8_to_qu8_deconv_goki_w;
+          qs8_qc8w_gemm_config.pack_gemm_gio = xnn_pack_qs8_to_qu8_gemm_gio_w;
+          qs8_qc8w_gemm_config.pack_gemm_goi = xnn_pack_qs8_to_qu8_gemm_goi_w;
+          qs8_qc8w_gemm_config.pack_igemm_goki = xnn_pack_qs8_to_qu8_conv_goki_w;
+          qs8_qc8w_gemm_config.pack_igemm_kgo = xnn_pack_qs8_to_qu8_conv_kgo_w;
+          qs8_qc8w_gemm_config.pack_deconv_goki = xnn_pack_qs8_to_qu8_deconv_goki_w;
           qs8_qc8w_gemm_config.mr = 4;
           qs8_qc8w_gemm_config.nr = 8;
           qs8_qc8w_gemm_config.log2_kr = 3;
@@ -7078,9 +7073,9 @@ static void init_qs8_qc8w_gemm_config(void) {
           qs8_qc8w_gemm_config.minmax.igemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_qs8_qc8w_igemm_minmax_fp32_ukernel_1x16c2s2__wasmsimd_dot16x2);
           qs8_qc8w_gemm_config.minmax.igemm[XNN_MR_TO_INDEX(4)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_qs8_qc8w_igemm_minmax_fp32_ukernel_4x16c2s2__wasmsimd_dot16x2);
           qs8_qc8w_gemm_config.init.qs8_qc8w = xnn_init_qs8_qc8w_conv_minmax_fp32_scalar_params;
-          qs8_qc8w_gemm_config.pack_igemm_goki = (xnn_pack_conv_goki_w_fn) xnn_pack_qs8_conv_goki_w;
-          qs8_qc8w_gemm_config.pack_igemm_kgo = (xnn_pack_conv_kgo_w_fn) xnn_pack_qs8_conv_kgo_w;
-          qs8_qc8w_gemm_config.pack_deconv_goki = (xnn_pack_deconv_goki_w_fn) xnn_pack_qs8_deconv_goki_w;
+          qs8_qc8w_gemm_config.pack_igemm_goki = xnn_pack_qs8_conv_goki_w;
+          qs8_qc8w_gemm_config.pack_igemm_kgo = xnn_pack_qs8_conv_kgo_w;
+          qs8_qc8w_gemm_config.pack_deconv_goki = xnn_pack_qs8_deconv_goki_w;
           qs8_qc8w_gemm_config.mr = 4;
           qs8_qc8w_gemm_config.nr = 16;
           qs8_qc8w_gemm_config.log2_kr = 1;
@@ -7091,9 +7086,9 @@ static void init_qs8_qc8w_gemm_config(void) {
           qs8_qc8w_gemm_config.minmax.igemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_qs8_qc8w_igemm_minmax_fp32_ukernel_1x4c2s4__wasmsimd_dot16x2_ld128);
           qs8_qc8w_gemm_config.minmax.igemm[XNN_MR_TO_INDEX(4)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_qs8_qc8w_igemm_minmax_fp32_ukernel_4x4c2s4__wasmsimd_dot16x2_ld128);
           qs8_qc8w_gemm_config.init.qs8_qc8w = xnn_init_qs8_qc8w_conv_minmax_fp32_scalar_params;
-          qs8_qc8w_gemm_config.pack_igemm_goki = (xnn_pack_conv_goki_w_fn) xnn_pack_qs8_conv_goki_w;
-          qs8_qc8w_gemm_config.pack_igemm_kgo = (xnn_pack_conv_kgo_w_fn) xnn_pack_qs8_conv_kgo_w;
-          qs8_qc8w_gemm_config.pack_deconv_goki = (xnn_pack_deconv_goki_w_fn) xnn_pack_qs8_deconv_goki_w;
+          qs8_qc8w_gemm_config.pack_igemm_goki = xnn_pack_qs8_conv_goki_w;
+          qs8_qc8w_gemm_config.pack_igemm_kgo = xnn_pack_qs8_conv_kgo_w;
+          qs8_qc8w_gemm_config.pack_deconv_goki = xnn_pack_qs8_deconv_goki_w;
           qs8_qc8w_gemm_config.mr = 4;
           qs8_qc8w_gemm_config.nr = 4;
           qs8_qc8w_gemm_config.log2_kr = 1;
@@ -7107,9 +7102,9 @@ static void init_qs8_qc8w_gemm_config(void) {
         qs8_qc8w_gemm_config.minmax.igemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_qs8_qc8w_igemm_minmax_fp32_ukernel_1x16c2s2__wasmsimd_dot16x2);
         qs8_qc8w_gemm_config.minmax.igemm[XNN_MR_TO_INDEX(4)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_qs8_qc8w_igemm_minmax_fp32_ukernel_4x16c2s2__wasmsimd_dot16x2);
         qs8_qc8w_gemm_config.init.qs8_qc8w = xnn_init_qs8_qc8w_conv_minmax_fp32_scalar_params;
-        qs8_qc8w_gemm_config.pack_igemm_goki = (xnn_pack_conv_goki_w_fn) xnn_pack_qs8_conv_goki_w;
-        qs8_qc8w_gemm_config.pack_igemm_kgo = (xnn_pack_conv_kgo_w_fn) xnn_pack_qs8_conv_kgo_w;
-        qs8_qc8w_gemm_config.pack_deconv_goki = (xnn_pack_deconv_goki_w_fn) xnn_pack_qs8_deconv_goki_w;
+        qs8_qc8w_gemm_config.pack_igemm_goki = xnn_pack_qs8_conv_goki_w;
+        qs8_qc8w_gemm_config.pack_igemm_kgo = xnn_pack_qs8_conv_kgo_w;
+        qs8_qc8w_gemm_config.pack_deconv_goki = xnn_pack_qs8_deconv_goki_w;
         qs8_qc8w_gemm_config.mr = 4;
         qs8_qc8w_gemm_config.nr = 16;
         qs8_qc8w_gemm_config.log2_kr = 1;
@@ -7120,9 +7115,9 @@ static void init_qs8_qc8w_gemm_config(void) {
         qs8_qc8w_gemm_config.minmax.igemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_qs8_qc8w_igemm_minmax_fp32_ukernel_1x4c2s4__wasmsimd_dot16x2_ld128);
         qs8_qc8w_gemm_config.minmax.igemm[XNN_MR_TO_INDEX(4)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_qs8_qc8w_igemm_minmax_fp32_ukernel_4x4c2s4__wasmsimd_dot16x2_ld128);
         qs8_qc8w_gemm_config.init.qs8_qc8w = xnn_init_qs8_qc8w_conv_minmax_fp32_scalar_params;
-        qs8_qc8w_gemm_config.pack_igemm_goki = (xnn_pack_conv_goki_w_fn) xnn_pack_qs8_conv_goki_w;
-        qs8_qc8w_gemm_config.pack_igemm_kgo = (xnn_pack_conv_kgo_w_fn) xnn_pack_qs8_conv_kgo_w;
-        qs8_qc8w_gemm_config.pack_deconv_goki = (xnn_pack_deconv_goki_w_fn) xnn_pack_qs8_deconv_goki_w;
+        qs8_qc8w_gemm_config.pack_igemm_goki = xnn_pack_qs8_conv_goki_w;
+        qs8_qc8w_gemm_config.pack_igemm_kgo = xnn_pack_qs8_conv_kgo_w;
+        qs8_qc8w_gemm_config.pack_deconv_goki = xnn_pack_qs8_deconv_goki_w;
         qs8_qc8w_gemm_config.mr = 4;
         qs8_qc8w_gemm_config.nr = 4;
         qs8_qc8w_gemm_config.log2_kr = 1;
@@ -7138,9 +7133,9 @@ static void init_qs8_qc8w_gemm_config(void) {
       qs8_qc8w_gemm_config.minmax.igemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_qs8_qc8w_igemm_minmax_fp32_ukernel_1x1v__rvv);
       qs8_qc8w_gemm_config.minmax.igemm[XNN_MR_TO_INDEX(4)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_qs8_qc8w_igemm_minmax_fp32_ukernel_4x1v__rvv);
       qs8_qc8w_gemm_config.init.qs8_qc8w = xnn_init_qs8_qc8w_conv_minmax_fp32_scalar_params;
-      qs8_qc8w_gemm_config.pack_igemm_goki = (xnn_pack_conv_goki_w_fn) xnn_pack_qs8_conv_goki_w;
-      qs8_qc8w_gemm_config.pack_igemm_kgo = (xnn_pack_conv_kgo_w_fn) xnn_pack_qs8_conv_kgo_w;
-      qs8_qc8w_gemm_config.pack_deconv_goki = (xnn_pack_deconv_goki_w_fn) xnn_pack_qs8_deconv_goki_w;
+      qs8_qc8w_gemm_config.pack_igemm_goki = xnn_pack_qs8_conv_goki_w;
+      qs8_qc8w_gemm_config.pack_igemm_kgo = xnn_pack_qs8_conv_kgo_w;
+      qs8_qc8w_gemm_config.pack_deconv_goki = xnn_pack_qs8_deconv_goki_w;
       qs8_qc8w_gemm_config.mr = 4;
       qs8_qc8w_gemm_config.nr = 1 * hardware_config->vlenb / sizeof(int8_t);
     } else {
@@ -7149,9 +7144,9 @@ static void init_qs8_qc8w_gemm_config(void) {
       qs8_qc8w_gemm_config.minmax.igemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_qs8_qc8w_igemm_minmax_fp32_ukernel_1x4__scalar_lrintf);
       qs8_qc8w_gemm_config.minmax.igemm[XNN_MR_TO_INDEX(3)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_qs8_qc8w_igemm_minmax_fp32_ukernel_3x4__scalar_lrintf);
       qs8_qc8w_gemm_config.init.qs8_qc8w = xnn_init_qs8_qc8w_conv_minmax_fp32_scalar_params;
-      qs8_qc8w_gemm_config.pack_igemm_goki = (xnn_pack_conv_goki_w_fn) xnn_pack_qs8_conv_goki_w;
-      qs8_qc8w_gemm_config.pack_igemm_kgo = (xnn_pack_conv_kgo_w_fn) xnn_pack_qs8_conv_kgo_w;
-      qs8_qc8w_gemm_config.pack_deconv_goki = (xnn_pack_deconv_goki_w_fn) xnn_pack_qs8_deconv_goki_w;
+      qs8_qc8w_gemm_config.pack_igemm_goki = xnn_pack_qs8_conv_goki_w;
+      qs8_qc8w_gemm_config.pack_igemm_kgo = xnn_pack_qs8_conv_kgo_w;
+      qs8_qc8w_gemm_config.pack_deconv_goki = xnn_pack_qs8_deconv_goki_w;
       qs8_qc8w_gemm_config.mr = 3;
       qs8_qc8w_gemm_config.nr = 4;
     }
@@ -7169,11 +7164,11 @@ static void init_qs8_qc8w_gemm_config(void) {
         qs8_qc8w_gemm_config.init.qs8_qc8w = xnn_init_qs8_qc8w_conv_minmax_fp32_scalar_params;
         qs8_qc8w_gemm_config.pack_weights_and_biases = NULL;
         qs8_qc8w_gemm_config.packed_stride_weights_and_biases = NULL;
-        qs8_qc8w_gemm_config.pack_igemm_goki = (xnn_pack_conv_goki_w_fn) xnn_pack_qs8_conv_goki_w;
-        qs8_qc8w_gemm_config.pack_igemm_kgo = (xnn_pack_conv_kgo_w_fn) xnn_pack_qs8_conv_kgo_w;
-        qs8_qc8w_gemm_config.pack_deconv_goki = (xnn_pack_deconv_goki_w_fn) xnn_pack_qs8_deconv_goki_w;
-        qs8_qc8w_gemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_qs8_packw_gemm_gio_ukernel_x64c4__hvx;
-        qs8_qc8w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_qs8_packw_gemm_goi_ukernel_x64c4__hvx;
+        qs8_qc8w_gemm_config.pack_igemm_goki = xnn_pack_qs8_conv_goki_w;
+        qs8_qc8w_gemm_config.pack_igemm_kgo = xnn_pack_qs8_conv_kgo_w;
+        qs8_qc8w_gemm_config.pack_deconv_goki = xnn_pack_qs8_deconv_goki_w;
+        qs8_qc8w_gemm_config.pack_gemm_gio = xnn_qs8_packw_gemm_gio_ukernel_x64c4__hvx;
+        qs8_qc8w_gemm_config.pack_gemm_goi = xnn_qs8_packw_gemm_goi_ukernel_x64c4__hvx;
         qs8_qc8w_gemm_config.mr = 32;
         qs8_qc8w_gemm_config.nr = 64;
         qs8_qc8w_gemm_config.log2_kr = 2;
@@ -7187,11 +7182,11 @@ static void init_qs8_qc8w_gemm_config(void) {
       qs8_qc8w_gemm_config.init.qs8_qc8w = xnn_init_qs8_qc8w_conv_minmax_fp32_scalar_params;
       qs8_qc8w_gemm_config.pack_weights_and_biases = NULL;
       qs8_qc8w_gemm_config.packed_stride_weights_and_biases = NULL;
-      qs8_qc8w_gemm_config.pack_igemm_goki = (xnn_pack_conv_goki_w_fn) xnn_pack_qs8_conv_goki_w;
-      qs8_qc8w_gemm_config.pack_igemm_kgo = (xnn_pack_conv_kgo_w_fn) xnn_pack_qs8_conv_kgo_w;
-      qs8_qc8w_gemm_config.pack_deconv_goki = (xnn_pack_deconv_goki_w_fn) xnn_pack_qs8_deconv_goki_w;
-      qs8_qc8w_gemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_qs8_packw_gemm_gio_ukernel_x128c4__hvx;
-      qs8_qc8w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_qs8_packw_gemm_goi_ukernel_x128c4__hvx;
+      qs8_qc8w_gemm_config.pack_igemm_goki = xnn_pack_qs8_conv_goki_w;
+      qs8_qc8w_gemm_config.pack_igemm_kgo = xnn_pack_qs8_conv_kgo_w;
+      qs8_qc8w_gemm_config.pack_deconv_goki = xnn_pack_qs8_deconv_goki_w;
+      qs8_qc8w_gemm_config.pack_gemm_gio = xnn_qs8_packw_gemm_gio_ukernel_x128c4__hvx;
+      qs8_qc8w_gemm_config.pack_gemm_goi = xnn_qs8_packw_gemm_goi_ukernel_x128c4__hvx;
       qs8_qc8w_gemm_config.mr = 4;
       qs8_qc8w_gemm_config.nr = 128;
       qs8_qc8w_gemm_config.log2_kr = 2;
@@ -7202,9 +7197,9 @@ static void init_qs8_qc8w_gemm_config(void) {
     qs8_qc8w_gemm_config.minmax.igemm[XNN_MR_TO_INDEX(1)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_qs8_qc8w_igemm_minmax_fp32_ukernel_1x4__scalar_lrintf);
     qs8_qc8w_gemm_config.minmax.igemm[XNN_MR_TO_INDEX(3)] = XNN_INIT_HMP_IGEMM_UKERNEL(xnn_qs8_qc8w_igemm_minmax_fp32_ukernel_3x4__scalar_lrintf);
     qs8_qc8w_gemm_config.init.qs8_qc8w = xnn_init_qs8_qc8w_conv_minmax_fp32_scalar_params;
-    qs8_qc8w_gemm_config.pack_igemm_goki = (xnn_pack_conv_goki_w_fn) xnn_pack_qs8_conv_goki_w;
-    qs8_qc8w_gemm_config.pack_igemm_kgo = (xnn_pack_conv_kgo_w_fn) xnn_pack_qs8_conv_kgo_w;
-    qs8_qc8w_gemm_config.pack_deconv_goki = (xnn_pack_deconv_goki_w_fn) xnn_pack_qs8_deconv_goki_w;
+    qs8_qc8w_gemm_config.pack_igemm_goki = xnn_pack_qs8_conv_goki_w;
+    qs8_qc8w_gemm_config.pack_igemm_kgo = xnn_pack_qs8_conv_kgo_w;
+    qs8_qc8w_gemm_config.pack_deconv_goki = xnn_pack_qs8_deconv_goki_w;
     qs8_qc8w_gemm_config.mr = 3;
     qs8_qc8w_gemm_config.nr = 4;
   #endif
@@ -7219,12 +7214,11 @@ static void init_qu8_gemm_config(void) {
   qu8_gemm_config.bias_element_size = sizeof(int32_t);
   // Use the same packing function throughout.
   qu8_gemm_config.pack_weights_and_biases =
-      (xnn_pack_weights_and_biases_fn)xnn_pack_qu8_weights_and_biases;
+      xnn_pack_qu8_weights_and_biases;
   qu8_gemm_config.packed_stride_weights_and_biases =
-      (xnn_packed_stride_weights_and_biases_fn)
-          xnn_packed_stride_qu8_weights_and_biases;
-  qu8_gemm_config.pack_gemm_gio = (xnn_packw_gemm_gio_ukernel_fn) xnn_pack_qu8_gemm_gio_w;
-  qu8_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_pack_qu8_gemm_goi_w;
+      xnn_packed_stride_qu8_weights_and_biases;
+  qu8_gemm_config.pack_gemm_gio = xnn_pack_qu8_gemm_gio_w;
+  qu8_gemm_config.pack_gemm_goi = xnn_pack_qu8_gemm_goi_w;
 
   // Arch-specific parameters.
   #if XNN_ARCH_ARM
@@ -7450,11 +7444,11 @@ static void init_qu8_gemm_config(void) {
         qu8_gemm_config.nr = 16;
         qu8_gemm_config.log2_kr = 3;
         #if XNN_ENABLE_AVX2
-          qu8_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_qu8_packw_gemm_goi_ukernel_x16c8__avx2_madd;
+          qu8_gemm_config.pack_gemm_goi = xnn_qu8_packw_gemm_goi_ukernel_x16c8__avx2_madd;
         #endif
         #if XNN_ENABLE_AVX256VNNI
           if (hardware_config->arch_flags & xnn_arch_x86_avx256vnni) {
-            qu8_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_qu8_packw_gemm_goi_ukernel_x16c8__avx256vnni;
+            qu8_gemm_config.pack_gemm_goi = xnn_qu8_packw_gemm_goi_ukernel_x16c8__avx256vnni;
           }
         #endif
       } else
@@ -7469,7 +7463,7 @@ static void init_qu8_gemm_config(void) {
         qu8_gemm_config.mr = 3;
         qu8_gemm_config.nr = 8;
         qu8_gemm_config.log2_kr = 3;
-        qu8_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_qu8_packw_gemm_goi_ukernel_x8c8__avx2_madd;
+        qu8_gemm_config.pack_gemm_goi = xnn_qu8_packw_gemm_goi_ukernel_x8c8__avx2_madd;
       } else
     #endif
     #if XNN_ENABLE_AVX
