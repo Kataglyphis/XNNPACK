@@ -380,30 +380,30 @@ typedef void (*xnn_dwconv_ukernel_fn)(size_t channels, size_t output_width,
                                       const void* zero, const void* params);
 
 typedef void (*xnn_f32_dwconv_unipass_ukernel_fn)(
-    size_t channels, size_t output_width, const float** input,
-    const float* weights, float* output, intptr_t input_stride,
+    size_t channels, size_t output_width, const void** input,
+    const void* weights, void* output, intptr_t input_stride,
     size_t output_increment, size_t input_offset, size_t input_pixel_stride,
-    const float* zero, const struct xnn_f32_default_params* params);
+    const void* zero, const void* params);
 
 // DWCONV: DepthWise CONVolution with Min+Max activation
 
 typedef void (*xnn_f16_dwconv_minmax_ukernel_fn)(
-    size_t channels, size_t output_width, const xnn_float16** input,
-    const xnn_float16* weights, xnn_float16* output, intptr_t input_stride,
+    size_t channels, size_t output_width, const void** input,
+    const void* weights, void* output, intptr_t input_stride,
     size_t output_increment, size_t input_offset, size_t input_pixel_stride,
-    const xnn_float16* zero, const struct xnn_f16_minmax_params* params);
+    const void* zero, const void* params);
 
 typedef void (*xnn_bf16_f32_dwconv_minmax_ukernel_fn)(
-    size_t channels, size_t output_width, const xnn_bfloat16** input,
-    const void* weights, float* output, intptr_t input_stride,
+    size_t channels, size_t output_width, const void** input,
+    const void* weights, void* output, intptr_t input_stride,
     size_t output_increment, size_t input_offset, size_t input_pixel_stride,
-    const xnn_bfloat16* zero, const struct xnn_f32_minmax_params* params);
+    const void* zero, const void* params);
 
 typedef void (*xnn_f32_dwconv_minmax_ukernel_fn)(
-    size_t channels, size_t output_width, const float** input,
-    const float* weights, float* output, intptr_t input_stride,
+    size_t channels, size_t output_width, const void** input,
+    const void* weights, void* output, intptr_t input_stride,
     size_t output_increment, size_t input_offset, size_t input_pixel_stride,
-    const float* zero, const struct xnn_f32_minmax_params* params);
+    const void* zero, const void* params);
 
 typedef void (*xnn_kai_f32_dwconv_minmax_ukernel_fn)(
     const void* input, const void* packed_weights, void* output,
@@ -414,22 +414,22 @@ typedef void (*xnn_kai_f32_dwconv_minmax_ukernel_fn)(
     float output_min, float output_max);
 
 typedef void (*xnn_qs8_dwconv_minmax_ukernel_fn)(
-    size_t channels, size_t output_width, const int8_t** input,
-    const void* weights, int8_t* output, intptr_t input_stride,
+    size_t channels, size_t output_width, const void** input,
+    const void* weights, void* output, intptr_t input_stride,
     size_t output_increment, size_t input_offset, size_t input_pixel_stride,
-    const int8_t* zero, const union xnn_qs8_conv_minmax_params* params);
+    const void* zero, const void* params);
 
 typedef void (*xnn_qs8_qc8w_dwconv_minmax_ukernel_fn)(
-    size_t channels, size_t output_width, const int8_t** input,
-    const void* weights, int8_t* output, intptr_t input_stride,
+    size_t channels, size_t output_width, const void** input,
+    const void* weights, void* output, intptr_t input_stride,
     size_t output_increment, size_t input_offset, size_t input_pixel_stride,
-    const int8_t* zero, const union xnn_qs8_qc8w_conv_minmax_params* params);
+    const void* zero, const void* params);
 
 typedef void (*xnn_qu8_dwconv_minmax_ukernel_fn)(
-    size_t channels, size_t output_width, const uint8_t** input,
-    const void* weights, uint8_t* output, intptr_t input_stride,
+    size_t channels, size_t output_width, const void** input,
+    const void* weights, void* output, intptr_t input_stride,
     size_t output_increment, size_t input_offset, size_t input_pixel_stride,
-    const uint8_t* zero, const union xnn_qu8_conv_minmax_params* params);
+    const void* zero, const void* params);
 
 // VMULCADDC: Vector MULtiply-by-Constant, ADD-Constant
 
@@ -829,82 +829,82 @@ typedef void (*xnn_reduce_ukernel_fn)(size_t batch, const void* input,
                                       void* output, const void* params);
 
 typedef void (*xnn_bf16_reduce_ukernel_fn)(
-    size_t batch, const xnn_bfloat16* input, xnn_bfloat16* output,
-    const struct xnn_bf16_default_params* params);
+    size_t batch, const void* input, void* output,
+    const void* params);
 
 typedef void (*xnn_f16_reduce_ukernel_fn)(
-    size_t batch, const xnn_float16* input, xnn_float16* output,
-    const struct xnn_f16_default_params* params);
+    size_t batch, const void* input, void* output,
+    const void* params);
 
 typedef void (*xnn_f32_reduce_ukernel_fn)(
-    size_t batch, const float* input, float* output,
-    const struct xnn_f32_default_params* params);
+    size_t batch, const void* input, void* output,
+    const void* params);
 
-typedef void (*xnn_s8_reduce_ukernel_fn)(size_t batch, const int8_t* input,
-                                         int8_t* output, const void* params);
+typedef void (*xnn_s8_reduce_ukernel_fn)(size_t batch, const void* input,
+                                         void* output, const void* params);
 
-typedef void (*xnn_u8_reduce_ukernel_fn)(size_t batch, const uint8_t* input,
-                                         uint8_t* output, const void* params);
+typedef void (*xnn_u8_reduce_ukernel_fn)(size_t batch, const void* input,
+                                         void* output, const void* params);
 
 // RDSUM: Discontiguous Reduce-Sum
 
 typedef void (*xnn_f16_f32acc_rdsum_ukernel_fn)(
-    size_t channels, size_t k1, size_t k2, size_t k3, const xnn_float16* input,
+    size_t channels, size_t k1, size_t k2, size_t k3, const void* input,
     size_t input_stride1, size_t input_stride2, size_t input_stride3,
-    const xnn_float16* zero, float* output,
-    const struct xnn_f16_f32acc_scale_params* params);
+    const void* zero, void* output,
+    const void* params);
 
 typedef void (*xnn_f32_rdsum_ukernel_fn)(
-    size_t channels, size_t k1, size_t k2, size_t k3, const float* input,
+    size_t channels, size_t k1, size_t k2, size_t k3, const void* input,
     size_t input_stride1, size_t input_stride2, size_t input_stride3,
-    const float* zero, float* output,
-    const struct xnn_f32_scale_params* params);
+    const void* zero, void* output,
+    const void* params);
 
 typedef void (*xnn_qs8_rdsum_ukernel_fn)(
-    size_t rows, size_t channels, const int8_t* input, size_t input_stride,
-    const int8_t* zero, int32_t* output,
-    const struct xnn_qs8_rsum_params* params);
+    size_t rows, size_t channels, const void* input, size_t input_stride,
+    const void* zero, void* output,
+    const void* params);
 
 typedef void (*xnn_qu8_rdsum_ukernel_fn)(
-    size_t rows, size_t channels, const uint8_t* input, size_t input_stride,
-    const uint8_t* zero, uint32_t* output,
-    const struct xnn_qs8_rsum_params* params);
+    size_t rows, size_t channels, const void* input, size_t input_stride,
+    const void* zero, void* output,
+    const void* params);
 
 // RDSUM2: Discontiguous Reduce-Sum squared
 
 typedef void (*xnn_f16_f32acc_rdsum2_ukernel_fn)(
-    size_t channels, size_t k1, size_t k2, size_t k3, const xnn_float16* input,
+    size_t channels, size_t k1, size_t k2, size_t k3, const void* input,
     size_t input_stride1, size_t input_stride2, size_t input_stride3,
-    const xnn_float16* zero, float* output,
-    const struct xnn_f16_f32acc_scale_params* params);
+    const void* zero, void* output,
+    const void* params);
 
 typedef void (*xnn_f32_rdsum2_ukernel_fn)(
-    size_t channels, size_t k1, size_t k2, size_t k3, const float* input,
+    size_t channels, size_t k1, size_t k2, size_t k3, const void* input,
     size_t input_stride1, size_t input_stride2, size_t input_stride3,
-    const float* zero, float* output,
-    const struct xnn_f32_scale_params* params);
+    const void* zero, void* output,
+    const void* params);
 
 // RSUM: Reduce-Sum
 
 typedef void (*xnn_f16_rsum_ukernel_fn)(
-    size_t batch, const xnn_float16* input, xnn_float16* output,
-    const struct xnn_f16_scale_params* params);
+    size_t batch, const void* input, void* output,
+    const void* params);
 
 typedef void (*xnn_f16_f32acc_rsum_ukernel_fn)(
-    size_t batch, const xnn_float16* input, float* output,
-    const struct xnn_f16_f32acc_scale_params* params);
+    size_t batch, const void* input, void* output,
+    const void* params);
 
 typedef void (*xnn_f32_rsum_ukernel_fn)(
-    size_t batch, const float* input, float* output,
-    const struct xnn_f32_scale_params* params);
+    size_t batch, const void* input, void* output,
+    const void* params);
 
 typedef void (*xnn_qs8_rsum_ukernel_fn)(
-    size_t batch, const int8_t* input, int32_t* output,
-    const struct xnn_qs8_rsum_params* params);
+    size_t batch, const void* input, void* output,
+    const void* params);
 
 typedef void (*xnn_qu8_rsum_ukernel_fn)(
-    size_t batch, const uint8_t* input, uint32_t* output,
-    const struct xnn_qs8_rsum_params* params);
+    size_t batch, const void* input, void* output,
+    const void* params);
 
 // RSUM2: Reduce-Sum Squared
 
@@ -912,12 +912,12 @@ typedef void (*xnn_rsum2_ukernel_fn)(size_t batch, const void* input,
                                      void* output, const void* params);
 
 typedef void (*xnn_f16_f32acc_rsum2_ukernel_fn)(
-    size_t batch, const xnn_float16* input, float* output,
-    const struct xnn_f16_f32acc_scale_params* params);
+    size_t batch, const void* input, void* output,
+    const void* params);
 
 typedef void (*xnn_f32_rsum2_ukernel_fn)(
-    size_t batch, const float* input, float* output,
-    const struct xnn_f32_scale_params* params);
+    size_t batch, const void* input, void* output,
+    const void* params);
 
 // RDMINMAX: Discontiguous Reduce-MINMAX
 
@@ -933,25 +933,25 @@ typedef void (*xnn_reduce_discontiguous_ukernel_fn2)(
     const void* zero, void* output, const void* params);
 
 typedef void (*xnn_f32_rdminmax_ukernel_fn)(size_t rows, size_t channels,
-                                            const float* input,
+                                            const void* input,
                                             size_t input_stride,
-                                            const float* zero, float* output,
+                                            const void* zero, void* output,
                                             const void* params);
 
 typedef void (*xnn_f16_rdminmax_ukernel_fn)(
-    size_t rows, size_t channels, const xnn_float16* input, size_t input_stride,
-    const xnn_float16* zero, xnn_float16* output, const void* params);
+    size_t rows, size_t channels, const void* input, size_t input_stride,
+    const void* zero, void* output, const void* params);
 
 typedef void (*xnn_s8_rdminmax_ukernel_fn)(size_t rows, size_t channels,
-                                           const int8_t* input,
+                                           const void* input,
                                            size_t input_stride,
-                                           const int8_t* zero, int8_t* output,
+                                           const void* zero, void* output,
                                            const void* params);
 
 typedef void (*xnn_u8_rdminmax_ukernel_fn)(size_t rows, size_t channels,
-                                           const uint8_t* input,
+                                           const void* input,
                                            size_t input_stride,
-                                           const uint8_t* zero, uint8_t* output,
+                                           const void* zero, void* output,
                                            const void* params);
 
 // RMAX: Reduce-MAX
@@ -960,15 +960,15 @@ typedef void (*xnn_rmax_ukernel_fn)(size_t batch, const void* input,
                                     void* output, const void* params);
 
 typedef void (*xnn_f16_rmax_ukernel_fn)(
-    size_t batch, const xnn_float16* input, xnn_float16* output,
-    const struct xnn_f16_default_params* params);
+    size_t batch, const void* input, void* output,
+    const void* params);
 
 typedef void (*xnn_f32_rmax_ukernel_fn)(
-    size_t batch, const float* input, float* output,
-    const struct xnn_f32_default_params* params);
+    size_t batch, const void* input, void* output,
+    const void* params);
 
-typedef void (*xnn_u8_rmax_ukernel_fn)(size_t batch, const uint8_t* input,
-                                       uint8_t* output, const void* params);
+typedef void (*xnn_u8_rmax_ukernel_fn)(size_t batch, const void* input,
+                                       void* output, const void* params);
 
 // RADDSTOREEXPMINUSMAX: Reduce-ADD & STORE EXP(x_i MINUS MAX[x_i])
 
@@ -1113,14 +1113,14 @@ typedef void (*xnn_dwconv2d_chw_ukernel_fn)(
     const void* params);
 
 typedef void (*xnn_f16_dwconv2d_chw_ukernel_fn)(
-    size_t input_height, size_t input_width, const xnn_float16* input,
-    const xnn_float16* weights, const xnn_float16* zero, xnn_float16* output,
-    uint32_t padding_top, const struct xnn_f16_minmax_params* params);
+    size_t input_height, size_t input_width, const void* input,
+    const void* weights, const void* zero, void* output,
+    uint32_t padding_top, const void* params);
 
 typedef void (*xnn_f32_dwconv2d_chw_ukernel_fn)(
-    size_t input_height, size_t input_width, const float* input,
-    const float* weights, const float* zero, float* output,
-    uint32_t padding_top, const struct xnn_f32_minmax_params* params);
+    size_t input_height, size_t input_width, const void* input,
+    const void* weights, const void* zero, void* output,
+    uint32_t padding_top, const void* params);
 
 // IBILINEAR-CHW: Indirect BILINEAR interpolation in CHW layout
 

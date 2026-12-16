@@ -142,7 +142,8 @@ static int8_t sign_extend_int4(int8_t value) {
   return value;
 }
 
-void GemmMicrokernelTester::Test(xnn_qd8_f16_qc8w_igemm_ukernel_fn igemm,
+void GemmMicrokernelTester::Test_QD8F16QC8W(
+    xnn_qd8_f16_qc8w_igemm_ukernel_fn igemm,
                                  xnn_init_f16_minmax_params_fn init_params,
                                  xnn_pack_qs8_igemm_fn pack) const {
   ASSERT_LE(m(), mr());
@@ -313,7 +314,8 @@ void GemmMicrokernelTester::Test(xnn_qd8_f16_qc8w_igemm_ukernel_fn igemm,
   }
 }
 
-void GemmMicrokernelTester::Test(xnn_qd8_f32_qc8w_igemm_ukernel_fn igemm,
+void GemmMicrokernelTester::Test_QD8F32QC8W(
+    xnn_qd8_f32_qc8w_igemm_ukernel_fn igemm,
                                  xnn_init_f32_minmax_params_fn init_params,
                                  xnn_pack_qs8_igemm_fn pack) const {
   ASSERT_LE(m(), mr());
@@ -483,7 +485,7 @@ void GemmMicrokernelTester::Test(xnn_qd8_f32_qc8w_igemm_ukernel_fn igemm,
   }
 }
 
-void GemmMicrokernelTester::Test(xnn_qu8_gemm_minmax_ukernel_fn gemm,
+void GemmMicrokernelTester::Test_QU8(xnn_qu8_gemm_minmax_ukernel_fn gemm,
                                  xnn_init_qu8_conv_minmax_params_fn init_params,
                                  xnn_pack_qu8_gemm_fn pack,
                                  xnn_qu8_requantize_fn requantize) const {
@@ -581,7 +583,7 @@ void GemmMicrokernelTester::Test(xnn_qu8_gemm_minmax_ukernel_fn gemm,
   }
 }
 
-void GemmMicrokernelTester::Test(xnn_qu8_igemm_minmax_ukernel_fn igemm,
+void GemmMicrokernelTester::Test_QU8(xnn_qu8_igemm_minmax_ukernel_fn igemm,
                                  xnn_init_qu8_conv_minmax_params_fn init_params,
                                  xnn_pack_qu8_igemm_fn pack,
                                  xnn_qu8_requantize_fn requantize) {
@@ -829,7 +831,7 @@ void GemmMicrokernelTester::Test_QP8F32QC2W(
   }
 }
 
-void GemmMicrokernelTester::Test(
+void GemmMicrokernelTester::Test_QS8QC2W(
     xnn_qs8_qc2w_gemm_minmax_ukernel_fn gemm,
     xnn_init_qs8_qc8w_conv_minmax_params_fn init_params,
     xnn_pack_qs8_qc2w_gemm_fn pack, xnn_qs8_requantize_fn requantize) {
@@ -948,7 +950,7 @@ void GemmMicrokernelTester::Test(
   }
 }
 
-void GemmMicrokernelTester::Test(
+void GemmMicrokernelTester::Test_QS8QC4W(
     xnn_qs8_qc4w_gemm_minmax_ukernel_fn gemm,
     xnn_init_qs8_qc8w_conv_minmax_params_fn init_params,
     xnn_pack_qs8_qc4w_gemm_fn pack, xnn_qs8_requantize_fn requantize) {
@@ -1078,7 +1080,7 @@ void GemmMicrokernelTester::Test(
   }
 }
 
-void GemmMicrokernelTester::Test(
+void GemmMicrokernelTester::Test_QS8QC8W(
     xnn_qs8_qc8w_gemm_minmax_ukernel_fn gemm,
     xnn_init_qs8_qc8w_conv_minmax_params_fn init_params,
     xnn_pack_qs8_gemm_fn pack, xnn_qs8_requantize_fn requantize) const {
@@ -1196,7 +1198,7 @@ void GemmMicrokernelTester::Test(
   }
 }
 
-void GemmMicrokernelTester::Test(
+void GemmMicrokernelTester::Test_QS8QC8W(
     xnn_qs8_qc8w_igemm_minmax_ukernel_fn igemm,
     xnn_init_qs8_qc8w_conv_minmax_params_fn init_params,
     xnn_pack_qs8_igemm_fn pack, xnn_qs8_requantize_fn requantize) const {
@@ -1352,7 +1354,8 @@ void GemmMicrokernelTester::Test(
   }
 }
 
-void GemmMicrokernelTester::Test(xnn_qd8_f16_qc8w_gemm_ukernel_fn gemm,
+void GemmMicrokernelTester::Test_QD8F16QC8W(
+    xnn_qd8_f16_qc8w_gemm_ukernel_fn gemm,
                                  xnn_init_f16_minmax_params_fn init_params,
                                  xnn_pack_qs8_gemm_fn pack) const {
   ASSERT_LE(m(), mr());
@@ -1495,7 +1498,8 @@ void GemmMicrokernelTester::Test(xnn_qd8_f16_qc8w_gemm_ukernel_fn gemm,
   }
 }
 
-void GemmMicrokernelTester::Test(xnn_qd8_f32_qc8w_gemm_ukernel_fn gemm,
+void GemmMicrokernelTester::Test_QD8F32QC8W(
+    xnn_qd8_f32_qc8w_gemm_ukernel_fn gemm,
                                  xnn_init_f32_minmax_params_fn init_params,
                                  xnn_pack_qs8_gemm_fn pack) const {
   ASSERT_LE(m(), mr());
@@ -1639,7 +1643,8 @@ void GemmMicrokernelTester::Test(xnn_qd8_f32_qc8w_gemm_ukernel_fn gemm,
   }
 }
 
-void GemmMicrokernelTester::Test(xnn_qd8_f16_qc4w_gemm_ukernel_fn gemm,
+void GemmMicrokernelTester::Test_QD8F16QC4W(
+    xnn_qd8_f16_qc4w_gemm_ukernel_fn gemm,
                                  xnn_init_f16_qc4w_minmax_params_fn init_params,
                                  xnn_pack_qs8_qc4w_gemm_fn pack) const {
   ASSERT_LE(m(), mr());
@@ -1792,7 +1797,8 @@ void GemmMicrokernelTester::Test(xnn_qd8_f16_qc4w_gemm_ukernel_fn gemm,
   }
 }
 
-void GemmMicrokernelTester::Test(xnn_qd8_f16_qb4w_gemm_ukernel_fn gemm,
+void GemmMicrokernelTester::Test_QD8F16QB4W(
+    xnn_qd8_f16_qb4w_gemm_ukernel_fn gemm,
                                  xnn_init_f16_qb4w_minmax_params_fn init_params,
                                  xnn_pack_qs8_qb4w_gemm_fn pack) const {
   ASSERT_LE(m(), mr());
@@ -1951,7 +1957,7 @@ void GemmMicrokernelTester::Test(xnn_qd8_f16_qb4w_gemm_ukernel_fn gemm,
   }
 }
 
-void GemmMicrokernelTester::Test(
+void GemmMicrokernelTester::Test_QD8BF16QB4W(
     xnn_qd8_bf16_qb4w_gemm_ukernel_fn gemm,
     xnn_init_bf16_qb4w_minmax_params_fn init_params,
     xnn_pack_qs8_qb4w_gemm_fn pack) const {
@@ -2128,7 +2134,8 @@ void GemmMicrokernelTester::Test(
   }
 }
 
-void GemmMicrokernelTester::Test(xnn_qd8_f32_qc2w_gemm_ukernel_fn gemm,
+void GemmMicrokernelTester::Test_QD8F32QC2W(
+    xnn_qd8_f32_qc2w_gemm_ukernel_fn gemm,
                                  xnn_init_f32_minmax_params_fn init_params,
                                  xnn_pack_qd8_qc2w_gemm_fn pack) const {
   ASSERT_LE(m(), mr());
@@ -2310,7 +2317,8 @@ void GemmMicrokernelTester::Test(xnn_qd8_f32_qc2w_gemm_ukernel_fn gemm,
   }
 }
 
-void GemmMicrokernelTester::Test(xnn_qd8_f16_qc2w_gemm_ukernel_fn gemm,
+void GemmMicrokernelTester::Test_QD8F16QC2W(
+    xnn_qd8_f16_qc2w_gemm_ukernel_fn gemm,
                                  xnn_init_f16_minmax_params_fn init_params,
                                  xnn_pack_qd8_qc2w_gemm_fn pack) const {
   ASSERT_LE(m(), mr());
@@ -2492,7 +2500,8 @@ void GemmMicrokernelTester::Test(xnn_qd8_f16_qc2w_gemm_ukernel_fn gemm,
   }
 }
 
-void GemmMicrokernelTester::Test(xnn_qd8_f32_qc4w_gemm_ukernel_fn gemm,
+void GemmMicrokernelTester::Test_QD8F32QC4W(
+    xnn_qd8_f32_qc4w_gemm_ukernel_fn gemm,
                                  xnn_init_f32_qc4w_minmax_params_fn init_params,
                                  xnn_pack_qs8_qc4w_gemm_fn pack) const {
   ASSERT_LE(m(), mr());
@@ -2644,7 +2653,8 @@ void GemmMicrokernelTester::Test(xnn_qd8_f32_qc4w_gemm_ukernel_fn gemm,
   }
 }
 
-void GemmMicrokernelTester::Test(xnn_qd8_f32_qb4w_gemm_ukernel_fn gemm,
+void GemmMicrokernelTester::Test_QD8F32QB4W(
+    xnn_qd8_f32_qb4w_gemm_ukernel_fn gemm,
                                  xnn_init_f32_qb4w_minmax_params_fn init_params,
                                  xnn_pack_qs8_qb4w_gemm_fn pack) const {
   ASSERT_LE(m(), mr());
@@ -2811,7 +2821,7 @@ void GemmMicrokernelTester::Test(xnn_qd8_f32_qb4w_gemm_ukernel_fn gemm,
   }
 }
 
-void GemmMicrokernelTester::Test(
+void GemmMicrokernelTester::Test_QP8F32QC4W(
     xnn_qp8_f32_qc4w_gemm_minmax_ukernel_fn gemm,
     xnn_init_f32_qc4w_minmax_params_fn init_minmax_params,
     xnn_pack_weights_and_biases_fn pack,
@@ -3160,7 +3170,7 @@ void GemmMicrokernelTester::Test_PF32(
   }
 }
 
-void GemmMicrokernelTester::Test_PF32_QC8W(
+void GemmMicrokernelTester::Test_PF32QC8W(
     xnn_pf32_qc8w_gemm_minmax_ukernel_fn gemm,
     xnn_init_f32_minmax_params_fn init_minmax_params,
     xnn_x32_pack_lh_ukernel_fn pack_lh_fn, xnn_pack_lh_size_fn pack_lh_size_fn,
@@ -3286,7 +3296,7 @@ void GemmMicrokernelTester::Test_PF32_QC8W(
   }
 }
 
-void GemmMicrokernelTester::Test_PF32_QC4W(
+void GemmMicrokernelTester::Test_PF32QC4W(
     xnn_pf32_qc4w_gemm_minmax_ukernel_fn gemm,
     xnn_init_f32_qc4w_minmax_params_fn init_minmax_params,
     xnn_x32_pack_lh_ukernel_fn pack_lh_fn, xnn_pack_lh_size_fn pack_lh_size_fn,
@@ -3672,7 +3682,7 @@ void GemmMicrokernelTester::Test_PF16(
   }
 }
 
-void GemmMicrokernelTester::Test_PQS8(
+void GemmMicrokernelTester::Test_PQS8QC8W(
     xnn_pqs8_qc8w_gemm_minmax_ukernel_fn gemm,
     xnn_init_qs8_qc8w_conv_minmax_params_fn init_minmax_params,
     xnn_pack_weights_and_biases_fn pack,
@@ -3680,11 +3690,11 @@ void GemmMicrokernelTester::Test_PQS8(
   const struct xnn_pack_lh_config* pack_lh_config =
       xnn_init_x8_pack_lh_config();
   ASSERT_NE(pack_lh_config, nullptr);
-  Test_PQS8(gemm, init_minmax_params, pack_lh_config->pack_lh_fn,
+  Test_PQS8QC8W(gemm, init_minmax_params, pack_lh_config->pack_lh_fn,
             pack_lh_config->size_fn, pack, packed_stride);
 }
 
-void GemmMicrokernelTester::Test_PQS8(
+void GemmMicrokernelTester::Test_PQS8QC8W(
     xnn_pqs8_qc8w_gemm_minmax_ukernel_fn gemm,
     xnn_init_qs8_qc8w_conv_minmax_params_fn init_minmax_params,
     xnn_x8_pack_lh_ukernel_fn pack_lh_fn, xnn_pack_lh_size_fn pack_lh_size_fn,
@@ -4310,7 +4320,7 @@ void GemmMicrokernelTester::Test_PF16(
 #endif
 #endif
 
-void GemmMicrokernelTester::Test(
+void GemmMicrokernelTester::Test_QP8F32QB4W(
     xnn_qp8_f32_qb4w_gemm_minmax_ukernel_fn gemm,
     xnn_init_f32_qb4w_minmax_params_fn init_minmax_params,
     xnn_pack_weights_and_biases_fn pack,
@@ -4464,7 +4474,7 @@ void GemmMicrokernelTester::Test(
   }
 }
 
-void GemmMicrokernelTester::Test(xnn_qs8_gemm_minmax_ukernel_fn gemm,
+void GemmMicrokernelTester::Test_QS8(xnn_qs8_gemm_minmax_ukernel_fn gemm,
                                  xnn_init_qs8_conv_minmax_params_fn init_params,
                                  xnn_pack_qs8_gemm_fn pack,
                                  xnn_qs8_requantize_fn requantize) const {
@@ -4568,7 +4578,7 @@ void GemmMicrokernelTester::Test(xnn_qs8_gemm_minmax_ukernel_fn gemm,
   }
 }
 
-void GemmMicrokernelTester::Test(xnn_qs8_igemm_minmax_ukernel_fn igemm,
+void GemmMicrokernelTester::Test_QS8(xnn_qs8_igemm_minmax_ukernel_fn igemm,
                                  xnn_init_qs8_conv_minmax_params_fn init_params,
                                  xnn_pack_qs8_igemm_fn pack,
                                  xnn_qs8_requantize_fn requantize) const {
@@ -4707,7 +4717,7 @@ void GemmMicrokernelTester::Test(xnn_qs8_igemm_minmax_ukernel_fn igemm,
   }
 }
 
-void GemmMicrokernelTester::Test(
+void GemmMicrokernelTester::Test_BF16F32(
     xnn_bf16_f32_gemm_minmax_ukernel_fn gemm_minmax,
     xnn_init_f32_minmax_params_fn init_params,
     xnn_pack_bf16_f32_gemm_fn pack) const {
@@ -4782,7 +4792,7 @@ void GemmMicrokernelTester::Test(
   }
 }
 
-void GemmMicrokernelTester::Test(
+void GemmMicrokernelTester::Test_BF16F32(
     xnn_bf16_f32_igemm_minmax_ukernel_fn igemm_minmax,
     xnn_init_f32_minmax_params_fn init_params,
     xnn_pack_bf16_f32_igemm_fn pack) const {
@@ -4889,7 +4899,8 @@ void GemmMicrokernelTester::Test(
   }
 }
 
-void GemmMicrokernelTester::Test(xnn_bf16_gemm_minmax_ukernel_fn gemm_minmax,
+void GemmMicrokernelTester::Test_BF16(
+    xnn_bf16_gemm_minmax_ukernel_fn gemm_minmax,
                                  xnn_init_bf16_minmax_params_fn init_params,
                                  xnn_pack_f16_gemm_fn pack) const {
   ASSERT_LE(m(), mr());
@@ -4958,7 +4969,8 @@ void GemmMicrokernelTester::Test(xnn_bf16_gemm_minmax_ukernel_fn gemm_minmax,
   }
 }
 
-void GemmMicrokernelTester::Test(xnn_f16_gemm_minmax_ukernel_fn gemm_minmax,
+void GemmMicrokernelTester::Test_F16(
+    xnn_f16_gemm_minmax_ukernel_fn gemm_minmax,
                                  xnn_init_f16_minmax_params_fn init_params,
                                  xnn_pack_f16_gemm_fn pack) const {
   ASSERT_LE(m(), mr());
@@ -5029,7 +5041,8 @@ void GemmMicrokernelTester::Test(xnn_f16_gemm_minmax_ukernel_fn gemm_minmax,
   }
 }
 
-void GemmMicrokernelTester::Test(xnn_f16_igemm_minmax_ukernel_fn igemm_minmax,
+void GemmMicrokernelTester::Test_F16(
+    xnn_f16_igemm_minmax_ukernel_fn igemm_minmax,
                                  xnn_init_f16_minmax_params_fn init_params,
                                  xnn_pack_f16_igemm_fn pack) const {
   ASSERT_LE(m(), mr());
@@ -5153,7 +5166,8 @@ void GemmMicrokernelTester::Test(xnn_f16_igemm_minmax_ukernel_fn igemm_minmax,
   }
 }
 
-void GemmMicrokernelTester::Test(xnn_f32_ppmm_minmax_ukernel_fn ppmm_minmax,
+void GemmMicrokernelTester::Test_F32(
+    xnn_f32_ppmm_minmax_ukernel_fn ppmm_minmax,
                                  xnn_init_f32_minmax_params_fn init_params,
                                  xnn_pack_f32_gemm_fn pack) const {
   ASSERT_LE(m(), mr());
@@ -5220,7 +5234,7 @@ void GemmMicrokernelTester::Test(xnn_f32_ppmm_minmax_ukernel_fn ppmm_minmax,
   }
 }
 
-void GemmMicrokernelTester::Test(xnn_f32_gemm_ukernel_fn gemm,
+void GemmMicrokernelTester::Test_F32(xnn_f32_gemm_ukernel_fn gemm,
                                  xnn_pack_f32_gemm_fn pack) const {
   ASSERT_LE(m(), mr());
   ASSERT_GE(a_stride(), k());
@@ -5277,7 +5291,8 @@ void GemmMicrokernelTester::Test(xnn_f32_gemm_ukernel_fn gemm,
   }
 }
 
-void GemmMicrokernelTester::Test(xnn_f32_gemm_minmax_ukernel_fn gemm_minmax,
+void GemmMicrokernelTester::Test_F32(
+    xnn_f32_gemm_minmax_ukernel_fn gemm_minmax,
                                  xnn_init_f32_minmax_params_fn init_params,
                                  xnn_pack_f32_gemm_fn pack) const {
   if (a_stride() < k()) {
@@ -5362,7 +5377,7 @@ void GemmMicrokernelTester::Test(xnn_f32_gemm_minmax_ukernel_fn gemm_minmax,
   }
 }
 
-void GemmMicrokernelTester::Test(
+void GemmMicrokernelTester::Test_F32QC4W(
     xnn_f32_qc4w_gemm_minmax_ukernel_fn gemm_minmax,
     xnn_init_f32_qc4w_minmax_params_fn init_params,
     xnn_pack_f32_qc4w_gemm_fn pack) const {
@@ -5474,7 +5489,7 @@ void GemmMicrokernelTester::Test(
   }
 }
 
-void GemmMicrokernelTester::Test(xnn_f32_qc8w_gemm_ukernel_fn gemm,
+void GemmMicrokernelTester::Test_F32QC8W(xnn_f32_qc8w_gemm_ukernel_fn gemm,
                                  xnn_pack_f32_qs8w_gemm_fn pack) const {
   ASSERT_LE(m(), mr());
   ASSERT_GE(a_stride(), k());
@@ -5551,7 +5566,7 @@ void GemmMicrokernelTester::Test(xnn_f32_qc8w_gemm_ukernel_fn gemm,
   }
 }
 
-void GemmMicrokernelTester::Test(
+void GemmMicrokernelTester::Test_F32QC8W(
     xnn_f32_qc8w_gemm_minmax_ukernel_fn gemm_minmax,
     xnn_init_f32_minmax_params_fn init_params,
     xnn_pack_f32_qs8w_gemm_fn pack) const {
@@ -5651,7 +5666,7 @@ void GemmMicrokernelTester::Test(
   }
 }
 
-void GemmMicrokernelTester::Test(xnn_f32_igemm_ukernel_fn igemm,
+void GemmMicrokernelTester::Test_F32(xnn_f32_igemm_ukernel_fn igemm,
                                  xnn_pack_f32_igemm_fn pack) const {
   ASSERT_LE(m(), mr());
 
@@ -5739,7 +5754,8 @@ void GemmMicrokernelTester::Test(xnn_f32_igemm_ukernel_fn igemm,
   }
 }
 
-void GemmMicrokernelTester::Test(xnn_f32_igemm_minmax_ukernel_fn igemm_minmax,
+void GemmMicrokernelTester::Test_F32(
+    xnn_f32_igemm_minmax_ukernel_fn igemm_minmax,
                                  xnn_init_f32_minmax_params_fn init_params,
                                  xnn_pack_f32_igemm_fn pack) const {
   ASSERT_LE(m(), mr());
