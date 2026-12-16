@@ -113,9 +113,12 @@ extern "C" {
 
 void xnn_pack_f32_gemm_goi_w(size_t g, size_t nc, size_t kc, size_t nr,
                              size_t kr, size_t sr, size_t n_stride,
-                             const float* k, const float* b, const void* scale,
-                             float* packed_weights, size_t extra_bytes,
+                             const void* k_ptr, const void* b_ptr, const void* scale,
+                             void* packed_weights_ptr, size_t extra_bytes,
                              const void* params) {
+  const float* k = static_cast<const float*>(k_ptr);
+  const float* b = static_cast<const float*>(b_ptr);
+  float* packed_weights = static_cast<float*>(packed_weights_ptr);
   assert(g != 0);
   assert(nr >= sr);
   assert(k != nullptr);
@@ -159,9 +162,11 @@ void xnn_pack_f32_gemm_goi_w(size_t g, size_t nc, size_t kc, size_t nr,
 
 void xnn_pack_bf16_f32_gemm_goi_w(size_t g, size_t nc, size_t kc, size_t nr,
                                   size_t kr, size_t sr, size_t n_stride,
-                                  const xnn_bfloat16* k, const float* bias,
+                                  const void* k_ptr, const void* bias_ptr,
                                   const void* scale, void* packed_weights,
                                   size_t extra_bytes, const void* params) {
+  const xnn_bfloat16* k = static_cast<const xnn_bfloat16*>(k_ptr);
+  const float* bias = static_cast<const float*>(bias_ptr);
   assert(g != 0);
   assert(nr >= sr);
   assert(k != nullptr);
@@ -207,9 +212,12 @@ void xnn_pack_bf16_f32_gemm_goi_w(size_t g, size_t nc, size_t kc, size_t nr,
 
 void xnn_pack_f16_gemm_goi_w(size_t g, size_t nc, size_t kc, size_t nr,
                              size_t kr, size_t sr, size_t n_stride,
-                             const uint16_t* k, const uint16_t* b,
-                             const void* scale, uint16_t* packed_weights,
+                             const void* k_ptr, const void* b_ptr,
+                             const void* scale, void* packed_weights_ptr,
                              size_t extra_bytes, const void* params) {
+  const uint16_t* k = static_cast<const uint16_t*>(k_ptr);
+  const uint16_t* b = static_cast<const uint16_t*>(b_ptr);
+  uint16_t* packed_weights = static_cast<uint16_t*>(packed_weights_ptr);
   assert(g != 0);
   assert(nr >= sr);
   assert(k != nullptr);
@@ -253,10 +261,13 @@ void xnn_pack_f16_gemm_goi_w(size_t g, size_t nc, size_t kc, size_t nr,
 
 void xnn_pack_f32_to_f16_gemm_goi_w(size_t g, size_t nc, size_t kc, size_t nr,
                                     size_t kr, size_t sr, size_t n_stride,
-                                    const float* k, const float* b,
+                                    const void* k_ptr, const void* b_ptr,
                                     const void* scale,
-                                    xnn_float16* packed_weights,
+                                    void* packed_weights_ptr,
                                     size_t extra_bytes, const void* params) {
+  const float* k = static_cast<const float*>(k_ptr);
+  const float* b = static_cast<const float*>(b_ptr);
+  xnn_float16* packed_weights = static_cast<xnn_float16*>(packed_weights_ptr);
   assert(g != 0);
   assert(nr >= sr);
   assert(k != nullptr);
@@ -300,10 +311,13 @@ void xnn_pack_f32_to_f16_gemm_goi_w(size_t g, size_t nc, size_t kc, size_t nr,
 
 void xnn_pack_qu8_gemm_goi_w(size_t g, size_t nc, size_t kc, size_t nr,
                              size_t kr, size_t sr, size_t n_stride,
-                             const uint8_t* k, const int32_t* b,
+                             const void* k_ptr, const void* b_ptr,
                              const void* scale, void* packed_weights,
                              size_t extra_bytes,
-                             const struct xnn_qu8_packing_params* params) {
+                             const void* params_ptr) {
+  const uint8_t* k = static_cast<const uint8_t*>(k_ptr);
+  const int32_t* b = static_cast<const int32_t*>(b_ptr);
+  const struct xnn_qu8_packing_params* params = static_cast<const struct xnn_qu8_packing_params*>(params_ptr);
   assert(g != 0);
   assert(nr >= sr);
   assert(k != nullptr);
@@ -352,10 +366,13 @@ void xnn_pack_qu8_gemm_goi_w(size_t g, size_t nc, size_t kc, size_t nr,
 
 void xnn_pack_qs8_gemm_goi_w(size_t g, size_t nc, size_t kc, size_t nr,
                              size_t kr, size_t sr, size_t n_stride,
-                             const int8_t* k, const int32_t* b,
-                             const float* scale, void* packed_weights,
+                             const void* k_ptr, const void* b_ptr,
+                             const void* scale, void* packed_weights,
                              size_t extra_bytes,
-                             const struct xnn_qs8_packing_params* params) {
+                             const void* params_ptr) {
+  const int8_t* k = static_cast<const int8_t*>(k_ptr);
+  const int32_t* b = static_cast<const int32_t*>(b_ptr);
+  const struct xnn_qs8_packing_params* params = static_cast<const struct xnn_qs8_packing_params*>(params_ptr);
   assert(g != 0);
   assert(nr >= sr);
   assert(k != nullptr);
@@ -403,9 +420,12 @@ void xnn_pack_qs8_gemm_goi_w(size_t g, size_t nc, size_t kc, size_t nr,
 
 void xnn_pack_qs8_to_qu8_gemm_goi_w(
     size_t g, size_t nc, size_t kc, size_t nr, size_t kr, size_t sr,
-    size_t n_stride, const int8_t* k, const int32_t* b, const float* scale,
+    size_t n_stride, const void* k_ptr, const void* b_ptr, const void* scale,
     void* packed_weights, size_t extra_bytes,
-    const struct xnn_qs8_packing_params* params) {
+    const void* params_ptr) {
+  const int8_t* k = static_cast<const int8_t*>(k_ptr);
+  const int32_t* b = static_cast<const int32_t*>(b_ptr);
+  const struct xnn_qs8_packing_params* params = static_cast<const struct xnn_qs8_packing_params*>(params_ptr);
   assert(g != 0);
   assert(nr >= sr);
   assert(k != nullptr);
@@ -561,9 +581,13 @@ void pack_qs8_qc4w_gemm_goi_w(size_t g, size_t nc, size_t kc, size_t nr,
 
 void xnn_pack_qs8_qc4w_gemm_goi_w(
     size_t g, size_t nc, size_t kc, size_t nr, size_t kr, size_t sr,
-    size_t n_stride, const uint8_t* k, const int32_t* b, const float* scale,
+    size_t n_stride, const void* k_ptr, const void* b_ptr, const void* scale_ptr,
     void* packed_weights, size_t extra_bytes,
-    const struct xnn_qs8_qc4w_packing_params* params) {
+    const void* params_ptr) {
+  const uint8_t* k = static_cast<const uint8_t*>(k_ptr);
+  const int32_t* b = static_cast<const int32_t*>(b_ptr);
+  const float* scale = static_cast<const float*>(scale_ptr);
+  const struct xnn_qs8_qc4w_packing_params* params = static_cast<const struct xnn_qs8_qc4w_packing_params*>(params_ptr);
   assert(params != nullptr);
   pack_qs8_qc4w_gemm_goi_w(g, nc, kc, nr, kr, sr, n_stride, k, b, scale,
                            packed_weights, extra_bytes,
@@ -572,9 +596,13 @@ void xnn_pack_qs8_qc4w_gemm_goi_w(
 
 void xnn_pack_qs8_to_qu8_qc4w_gemm_goi_w(
     size_t g, size_t nc, size_t kc, size_t nr, size_t kr, size_t sr,
-    size_t n_stride, const uint8_t* k, const int32_t* b, const float* scale,
+    size_t n_stride, const void* k_ptr, const void* b_ptr, const void* scale_ptr,
     void* packed_weights, size_t extra_bytes,
-    const struct xnn_qs8_qc4w_packing_params* params) {
+    const void* params_ptr) {
+  const uint8_t* k = static_cast<const uint8_t*>(k_ptr);
+  const int32_t* b = static_cast<const int32_t*>(b_ptr);
+  const float* scale = static_cast<const float*>(scale_ptr);
+  const struct xnn_qs8_qc4w_packing_params* params = static_cast<const struct xnn_qs8_qc4w_packing_params*>(params_ptr);
   assert(params != nullptr);
   uint32_t input_zero_point = (int32_t)params->input_zero_point + 0x80;
   pack_qs8_qc4w_gemm_goi_w(g, nc, kc, nr, kr, sr, n_stride, k, b, scale,
@@ -768,9 +796,13 @@ void pack_qs8_qc2w_gemm_goi_w(
 
 void xnn_pack_qs8_qc2w_gemm_gio_w(
     size_t g, size_t nc, size_t kc, size_t nr, size_t kr, size_t sr,
-    size_t k_stride, const uint8_t* k, const int32_t* b, const float* scale,
+    size_t k_stride, const void* k_ptr, const void* b_ptr, const void* scale_ptr,
     void* packed_weights, size_t extra_bytes,
-    const struct xnn_qs8_qc2w_packing_params* params) {
+    const void* params_ptr) {
+  const uint8_t* k = static_cast<const uint8_t*>(k_ptr);
+  const int32_t* b = static_cast<const int32_t*>(b_ptr);
+  const float* scale = static_cast<const float*>(scale_ptr);
+  const struct xnn_qs8_qc2w_packing_params* params = static_cast<const struct xnn_qs8_qc2w_packing_params*>(params_ptr);
   assert(params != nullptr);
   pack_qs8_qc2w_gemm_gio_w(g, nc, kc, nr, kr, sr, k_stride, k, b, scale,
                            packed_weights, extra_bytes,
@@ -779,9 +811,13 @@ void xnn_pack_qs8_qc2w_gemm_gio_w(
 
 void xnn_pack_qs8_qc2w_gemm_goi_w(
     size_t g, size_t nc, size_t kc, size_t nr, size_t kr, size_t sr,
-    size_t n_stride, const uint8_t* k, const int32_t* b, const float* scale,
+    size_t n_stride, const void* k_ptr, const void* b_ptr, const void* scale_ptr,
     void* packed_weights, size_t extra_bytes,
-    const struct xnn_qs8_qc2w_packing_params* params) {
+    const void* params_ptr) {
+  const uint8_t* k = static_cast<const uint8_t*>(k_ptr);
+  const int32_t* b = static_cast<const int32_t*>(b_ptr);
+  const float* scale = static_cast<const float*>(scale_ptr);
+  const struct xnn_qs8_qc2w_packing_params* params = static_cast<const struct xnn_qs8_qc2w_packing_params*>(params_ptr);
   assert(params != nullptr);
   pack_qs8_qc2w_gemm_goi_w(g, nc, kc, nr, kr, sr, n_stride, k, b, scale,
                            packed_weights, extra_bytes,
@@ -791,9 +827,14 @@ void xnn_pack_qs8_qc2w_gemm_goi_w(
 
 void xnn_pack_qs8_to_qu8_qc2w_gemm_gio_w(
     size_t g, size_t nc, size_t kc, size_t nr, size_t kr, size_t sr,
-    size_t k_stride, const uint8_t* k, const int32_t* b, const float* scale,
+    size_t k_stride, const void* k_ptr, const void* b_ptr, const void* scale_ptr,
     void* packed_weights, size_t extra_bytes,
-    const struct xnn_qs8_qc2w_packing_params* params) {
+    const void* params_ptr) {
+  const uint8_t* k = static_cast<const uint8_t*>(k_ptr);
+  const int32_t* b = static_cast<const int32_t*>(b_ptr);
+  const float* scale = static_cast<const float*>(scale_ptr);
+  const struct xnn_qs8_qc2w_packing_params* params =
+      static_cast<const struct xnn_qs8_qc2w_packing_params*>(params_ptr);
   assert(params != nullptr);
   uint32_t input_zero_point = (int32_t)params->input_zero_point + 0x80;
   pack_qs8_qc2w_gemm_gio_w(g, nc, kc, nr, kr, sr, k_stride, k, b, scale,
@@ -803,9 +844,13 @@ void xnn_pack_qs8_to_qu8_qc2w_gemm_gio_w(
 
 void xnn_pack_qs8_to_qu8_qc2w_gemm_goi_w(
     size_t g, size_t nc, size_t kc, size_t nr, size_t kr, size_t sr,
-    size_t n_stride, const uint8_t* k, const int32_t* b, const float* scale,
+    size_t n_stride, const void* k_ptr, const void* b_ptr, const void* scale_ptr,
     void* packed_weights, size_t extra_bytes,
-    const struct xnn_qs8_qc2w_packing_params* params) {
+    const void* params_ptr) {
+  const uint8_t* k = static_cast<const uint8_t*>(k_ptr);
+  const int32_t* b = static_cast<const int32_t*>(b_ptr);
+  const float* scale = static_cast<const float*>(scale_ptr);
+  const struct xnn_qs8_qc2w_packing_params* params = static_cast<const struct xnn_qs8_qc2w_packing_params*>(params_ptr);
   assert(params != nullptr);
   uint32_t input_zero_point = (int32_t)params->input_zero_point + 0x80;
   pack_qs8_qc2w_gemm_goi_w(g, nc, kc, nr, kr, sr, n_stride, k, b, scale,
@@ -815,9 +860,12 @@ void xnn_pack_qs8_to_qu8_qc2w_gemm_goi_w(
 
 void xnn_pack_qd8_qc2w_gemm_goi_w(
     size_t g, size_t nc, size_t kc, size_t nr, size_t kr, size_t sr,
-    size_t n_stride, const uint8_t* k, const int32_t* b, const float* scale,
+    size_t n_stride, const void* k_ptr, const void* b_ptr, const void* scale,
     void* packed_weights, size_t extra_bytes,
-    const struct xnn_qd8_qc2w_packing_params* params) {
+    const void* params_ptr) {
+  const uint8_t* k = static_cast<const uint8_t*>(k_ptr);
+  const int32_t* b = static_cast<const int32_t*>(b_ptr);
+  const struct xnn_qd8_qc2w_packing_params* params = static_cast<const struct xnn_qd8_qc2w_packing_params*>(params_ptr);
   assert(g != 0);
   assert(nc != 0);
   assert(kc != 0);
@@ -927,9 +975,12 @@ void xnn_pack_qd8_qc2w_gemm_goi_w(
 
 void xnn_pack_qd8_qc2w_gemm_gio_w(
     size_t g, size_t nc, size_t kc, size_t nr, size_t kr, size_t sr,
-    size_t k_stride, const uint8_t* k, const int32_t* b, const float* scale,
+    size_t k_stride, const void* k_ptr, const void* b_ptr, const void* scale,
     void* packed_weights, size_t extra_bytes,
-    const struct xnn_qd8_qc2w_packing_params* params) {
+    const void* params_ptr) {
+  const uint8_t* k = static_cast<const uint8_t*>(k_ptr);
+  const int32_t* b = static_cast<const int32_t*>(b_ptr);
+  const struct xnn_qd8_qc2w_packing_params* params = static_cast<const struct xnn_qd8_qc2w_packing_params*>(params_ptr);
   assert(g != 0);
   assert(nc != 0);
   assert(kc != 0);
@@ -1193,9 +1244,13 @@ void xnn_pack_qs8_qc4w_gemm_goi_w_non_planar(
 
 void xnn_pack_qs8_qc4w_gemm_goi_w_non_planar_scalar(
     size_t g, size_t nc, size_t kc, size_t nr, size_t kr, size_t sr,
-    size_t n_stride, const uint8_t* k, const int32_t* b, const float* scale,
+    size_t n_stride, const void* k_ptr, const void* b_ptr, const void* scale_ptr,
     void* packed_weights, size_t extra_bytes,
-    const struct xnn_qs8_qc4w_packing_params* params) {
+    const void* params_ptr) {
+  const uint8_t* k = static_cast<const uint8_t*>(k_ptr);
+  const int32_t* b = static_cast<const int32_t*>(b_ptr);
+  const float* scale = static_cast<const float*>(scale_ptr);
+  const struct xnn_qs8_qc4w_packing_params* params = static_cast<const struct xnn_qs8_qc4w_packing_params*>(params_ptr);
   assert(params != nullptr);
   xnn_pack_qs8_qc4w_gemm_goi_w_non_planar(
       g, nc, kc, nr, kr, sr, n_stride,
@@ -1205,9 +1260,13 @@ void xnn_pack_qs8_qc4w_gemm_goi_w_non_planar_scalar(
 
 void xnn_pack_qs8_qc4w_gemm_goi_w_non_planar_aarch64(
     size_t g, size_t nc, size_t kc, size_t nr, size_t kr, size_t sr,
-    size_t n_stride, const uint8_t* k, const int32_t* b, const float* scale,
+    size_t n_stride, const void* k_ptr, const void* b_ptr, const void* scale_ptr,
     void* packed_weights, size_t extra_bytes,
-    const struct xnn_qs8_qc4w_packing_params* params) {
+    const void* params_ptr) {
+  const uint8_t* k = static_cast<const uint8_t*>(k_ptr);
+  const int32_t* b = static_cast<const int32_t*>(b_ptr);
+  const float* scale = static_cast<const float*>(scale_ptr);
+  const struct xnn_qs8_qc4w_packing_params* params = static_cast<const struct xnn_qs8_qc4w_packing_params*>(params_ptr);
   assert(params != nullptr);
   xnn_pack_qs8_qc4w_gemm_goi_w_non_planar(
       g, nc, kc, nr, kr, sr, n_stride,
@@ -1217,9 +1276,13 @@ void xnn_pack_qs8_qc4w_gemm_goi_w_non_planar_aarch64(
 
 void xnn_pack_qs8_qc4w_gemm_goi_w_non_planar_avx512(
     size_t g, size_t nc, size_t kc, size_t nr, size_t kr, size_t sr,
-    size_t n_stride, const uint8_t* k, const int32_t* b, const float* scale,
+    size_t n_stride, const void* k_ptr, const void* b_ptr, const void* scale_ptr,
     void* packed_weights, size_t extra_bytes,
-    const struct xnn_qs8_qc4w_packing_params* params) {
+    const void* params_ptr) {
+  const uint8_t* k = static_cast<const uint8_t*>(k_ptr);
+  const int32_t* b = static_cast<const int32_t*>(b_ptr);
+  const float* scale = static_cast<const float*>(scale_ptr);
+  const struct xnn_qs8_qc4w_packing_params* params = static_cast<const struct xnn_qs8_qc4w_packing_params*>(params_ptr);
   assert(params != nullptr);
   xnn_pack_qs8_qc4w_gemm_goi_w_non_planar(
       g, nc, kc, nr, kr, sr, n_stride,
@@ -1229,9 +1292,13 @@ void xnn_pack_qs8_qc4w_gemm_goi_w_non_planar_avx512(
 
 void xnn_pack_qs8_to_qu8_qc4w_gemm_goi_w_non_planar_avx512(
     size_t g, size_t nc, size_t kc, size_t nr, size_t kr, size_t sr,
-    size_t n_stride, const uint8_t* k, const int32_t* b, const float* scale,
+    size_t n_stride, const void* k_ptr, const void* b_ptr, const void* scale_ptr,
     void* packed_weights, size_t extra_bytes,
-    const struct xnn_qs8_qc4w_packing_params* params) {
+    const void* params_ptr) {
+  const uint8_t* k = static_cast<const uint8_t*>(k_ptr);
+  const int32_t* b = static_cast<const int32_t*>(b_ptr);
+  const float* scale = static_cast<const float*>(scale_ptr);
+  const struct xnn_qs8_qc4w_packing_params* params = static_cast<const struct xnn_qs8_qc4w_packing_params*>(params_ptr);
   assert(params != nullptr);
   uint32_t input_zero_point = (int32_t)params->input_zero_point + 0x80;
   xnn_pack_qs8_qc4w_gemm_goi_w_non_planar(
@@ -1340,9 +1407,13 @@ static void pack_qs8_qc4uw_gemm_goi_w(size_t g, size_t nc, size_t kc, size_t nr,
 // For qd8_qc4w madd
 void xnn_pack_qs8_qc4uw_gemm_goi_w(
     size_t g, size_t nc, size_t kc, size_t nr, size_t kr, size_t sr,
-    size_t n_stride, const uint8_t* k, const int32_t* b, const float* scale,
+    size_t n_stride, const void* k_ptr, const void* b_ptr, const void* scale_ptr,
     void* packed_weights, size_t extra_bytes,
-    const struct xnn_qs8_qc4w_packing_params* params) {
+    const void* params_ptr) {
+  const uint8_t* k = static_cast<const uint8_t*>(k_ptr);
+  const int32_t* b = static_cast<const int32_t*>(b_ptr);
+  const float* scale = static_cast<const float*>(scale_ptr);
+  const struct xnn_qs8_qc4w_packing_params* params = static_cast<const struct xnn_qs8_qc4w_packing_params*>(params_ptr);
   assert(params != nullptr);
   pack_qs8_qc4uw_gemm_goi_w(
       g, nc, kc, nr, kr, sr, n_stride, k, b, scale, packed_weights, extra_bytes,
@@ -1352,9 +1423,13 @@ void xnn_pack_qs8_qc4uw_gemm_goi_w(
 // For qs8_qc4w madd
 void xnn_pack_qs8_to_qu8_qc4uw_gemm_goi_w(
     size_t g, size_t nc, size_t kc, size_t nr, size_t kr, size_t sr,
-    size_t n_stride, const uint8_t* k, const int32_t* b, const float* scale,
+    size_t n_stride, const void* k_ptr, const void* b_ptr, const void* scale_ptr,
     void* packed_weights, size_t extra_bytes,
-    const struct xnn_qs8_qc4w_packing_params* params) {
+    const void* params_ptr) {
+  const uint8_t* k = static_cast<const uint8_t*>(k_ptr);
+  const int32_t* b = static_cast<const int32_t*>(b_ptr);
+  const float* scale = static_cast<const float*>(scale_ptr);
+  const struct xnn_qs8_qc4w_packing_params* params = static_cast<const struct xnn_qs8_qc4w_packing_params*>(params_ptr);
   assert(params != nullptr);
   pack_qs8_qc4uw_gemm_goi_w(
       g, nc, kc, nr, kr, sr, n_stride, k, b, scale, packed_weights, extra_bytes,
@@ -1365,11 +1440,14 @@ void xnn_pack_qs8_qb4w_gemm_goi_w(
     size_t g, size_t nc, size_t kc, size_t nr, size_t kr, size_t sr,
     size_t bl,  // blocksize
     size_t n_stride,
-    const uint8_t* k,  // kernel
-    const float* bias, const xnn_bfloat16* scale, void* packed_weights,
+    const void* k_ptr,  // kernel
+    const void* bias, const void* scale_ptr, void* packed_weights,
     size_t extra_bytes_bl,  // extra bytes per block
     size_t extra_bytes_n,   // extra bytes per n
-    const struct xnn_qs8_qc4w_packing_params* params) {
+    const void* params_ptr) {
+  const uint8_t* k = static_cast<const uint8_t*>(k_ptr);
+  const xnn_bfloat16* scale = static_cast<const xnn_bfloat16*>(scale_ptr);
+  const struct xnn_qs8_qc4w_packing_params* params = static_cast<const struct xnn_qs8_qc4w_packing_params*>(params_ptr);
   assert(g != 0);
   assert(nc != 0);
   assert(kc != 0);
@@ -1482,13 +1560,16 @@ void xnn_pack_qs8_qb4w_gemm_gio_w(
     size_t g, size_t nc, size_t kc, size_t nr, size_t kr, size_t sr,
     size_t k_stride,
     size_t bl,         // block size
-    const uint8_t* k,  // kernel
-    const float* bias,
-    const xnn_bfloat16* scale,  // block scales (bf16 format)
+    const void* k_ptr,  // kernel
+    const void* bias,
+    const void* scale_ptr,  // block scales (bf16 format)
     void* packed_weights,
     size_t extra_bytes_bl,  // extra bytes per block
     size_t extra_bytes_n,   // extra bytes per n
-    const struct xnn_qs8_qc4w_packing_params* params) {
+    const void* params_ptr) {
+  const uint8_t* k = static_cast<const uint8_t*>(k_ptr);
+  const xnn_bfloat16* scale = static_cast<const xnn_bfloat16*>(scale_ptr);
+  const struct xnn_qs8_qc4w_packing_params* params = static_cast<const struct xnn_qs8_qc4w_packing_params*>(params_ptr);
   assert(g != 0);
   assert(nc != 0);
   assert(kc != 0);
@@ -1580,9 +1661,12 @@ void xnn_pack_qs8_qb4w_gemm_gio_w(
 
 void xnn_pack_qs8_qc4w_gemm_gio_w(
     size_t g, size_t nc, size_t kc, size_t nr, size_t kr, size_t sr,
-    size_t k_stride, const uint8_t* k, const int32_t* b, const float* scale,
+    size_t k_stride, const void* k_ptr, const void* b_ptr, const void* scale,
     void* packed_weights, size_t extra_bytes,
-    const struct xnn_qs8_qc4w_packing_params* params) {
+    const void* params_ptr) {
+  const uint8_t* k = static_cast<const uint8_t*>(k_ptr);
+  const int32_t* b = static_cast<const int32_t*>(b_ptr);
+  const struct xnn_qs8_qc4w_packing_params* params = static_cast<const struct xnn_qs8_qc4w_packing_params*>(params_ptr);
   assert(g != 0);
   assert(nc != 0);
   assert(kc != 0);
@@ -1776,9 +1860,13 @@ static void pack_qs8_qc4uw_gemm_gio_w(size_t g, size_t nc, size_t kc, size_t nr,
 
 void xnn_pack_qs8_qc4uw_gemm_gio_w(
     size_t g, size_t nc, size_t kc, size_t nr, size_t kr, size_t sr,
-    size_t k_stride, const uint8_t* k, const int32_t* b, const float* scale,
+    size_t k_stride, const void* k_ptr, const void* b_ptr, const void* scale_ptr,
     void* packed_weights, size_t extra_bytes,
-    const struct xnn_qs8_qc4w_packing_params* params) {
+    const void* params_ptr) {
+  const uint8_t* k = static_cast<const uint8_t*>(k_ptr);
+  const int32_t* b = static_cast<const int32_t*>(b_ptr);
+  const float* scale = static_cast<const float*>(scale_ptr);
+  const struct xnn_qs8_qc4w_packing_params* params = static_cast<const struct xnn_qs8_qc4w_packing_params*>(params_ptr);
   assert(params != nullptr);
   pack_qs8_qc4uw_gemm_gio_w(
       g, nc, kc, nr, kr, sr, k_stride, k, b, scale, packed_weights, extra_bytes,
@@ -1787,9 +1875,13 @@ void xnn_pack_qs8_qc4uw_gemm_gio_w(
 // For qs8_qc4w madd
 void xnn_pack_qs8_to_qu8_qc4uw_gemm_gio_w(
     size_t g, size_t nc, size_t kc, size_t nr, size_t kr, size_t sr,
-    size_t k_stride, const uint8_t* k, const int32_t* b, const float* scale,
+    size_t k_stride, const void* k_ptr, const void* b_ptr, const void* scale_ptr,
     void* packed_weights, size_t extra_bytes,
-    const struct xnn_qs8_qc4w_packing_params* params) {
+    const void* params_ptr) {
+  const uint8_t* k = static_cast<const uint8_t*>(k_ptr);
+  const int32_t* b = static_cast<const int32_t*>(b_ptr);
+  const float* scale = static_cast<const float*>(scale_ptr);
+  const struct xnn_qs8_qc4w_packing_params* params = static_cast<const struct xnn_qs8_qc4w_packing_params*>(params_ptr);
   assert(params != nullptr);
   pack_qs8_qc4uw_gemm_gio_w(
       g, nc, kc, nr, kr, sr, k_stride, k, b, scale, packed_weights, extra_bytes,
@@ -1797,10 +1889,12 @@ void xnn_pack_qs8_to_qu8_qc4uw_gemm_gio_w(
 }
 void xnn_pack_f32_qs8w_gemm_goi_w(size_t g, size_t nc, size_t kc, size_t nr,
                                   size_t kr, size_t sr, size_t n_stride,
-                                  const int8_t* k,
-                                  const float* bias, const float* scale,
+                                  const void* k_ptr,
+                                  const void* bias_ptr, const void* scale,
                                   void* packed_weights, size_t extra_bytes,
                                   const void* params) {
+  const int8_t* k = static_cast<const int8_t*>(k_ptr);
+  const float* bias = static_cast<const float*>(bias_ptr);
   assert(g != 0);
   assert(nr >= sr);
   assert(k != nullptr);
@@ -1850,9 +1944,10 @@ void xnn_pack_f32_qs8w_gemm_goi_w(size_t g, size_t nc, size_t kc, size_t nr,
 void xnn_pack_f32_qc4w_gemm_goi_w(size_t g, size_t nc, size_t kc, size_t nr,
                                   size_t kr, size_t sr, size_t n_stride,
                                   const void* k,  // 4 bit values
-                                  const float* bias, const float* scale,
+                                  const void* bias_ptr, const void* scale,
                                   void* packed_weights, size_t extra_bytes,
                                   const void* params) {
+  const float* bias = static_cast<const float*>(bias_ptr);
   assert(g != 0);
   assert(nr >= sr);
   assert(k != nullptr);
@@ -1902,9 +1997,12 @@ void xnn_pack_f32_qc4w_gemm_goi_w(size_t g, size_t nc, size_t kc, size_t nr,
 
 void xnn_pack_f32_gemm_gio_w(size_t g, size_t nc, size_t kc, size_t nr,
                              size_t kr, size_t sr, size_t k_stride,
-                             const float* k, const float* b, const void* scale,
-                             float* packed_weights, size_t extra_bytes,
+                             const void* k_ptr, const void* b_ptr, const void* scale,
+                             void* packed_weights_ptr, size_t extra_bytes,
                              const void* params) {
+  const float* k = static_cast<const float*>(k_ptr);
+  const float* b = static_cast<const float*>(b_ptr);
+  float* packed_weights = static_cast<float*>(packed_weights_ptr);
   assert(g != 0);
   assert(nr >= sr);
   assert(k != nullptr);
@@ -1960,9 +2058,11 @@ void xnn_pack_f32_gemm_gio_w(size_t g, size_t nc, size_t kc, size_t nr,
 
 void xnn_pack_bf16_f32_gemm_gio_w(size_t g, size_t nc, size_t kc, size_t nr,
                                   size_t kr, size_t sr, size_t k_stride,
-                                  const xnn_bfloat16* k, const float* b,
+                                  const void* k_ptr, const void* b_ptr,
                                   const void* scale, void* packed_weights,
                                   size_t extra_bytes, const void* params) {
+  const xnn_bfloat16* k = static_cast<const xnn_bfloat16*>(k_ptr);
+  const float* b = static_cast<const float*>(b_ptr);
   assert(g != 0);
   assert(nr >= sr);
   assert(k != nullptr);
@@ -2019,9 +2119,12 @@ void xnn_pack_bf16_f32_gemm_gio_w(size_t g, size_t nc, size_t kc, size_t nr,
 
 void xnn_pack_f16_gemm_gio_w(size_t g, size_t nc, size_t kc, size_t nr,
                              size_t kr, size_t sr, size_t k_stride,
-                             const uint16_t* k, const uint16_t* b,
-                             const void* scale, uint16_t* packed_weights,
+                             const void* k_ptr, const void* b_ptr,
+                             const void* scale, void* packed_weights_ptr,
                              size_t extra_bytes, const void* params) {
+  const uint16_t* k = static_cast<const uint16_t*>(k_ptr);
+  const uint16_t* b = static_cast<const uint16_t*>(b_ptr);
+  uint16_t* packed_weights = static_cast<uint16_t*>(packed_weights_ptr);
   assert(g != 0);
   assert(nr >= sr);
   assert(k != nullptr);
@@ -2077,10 +2180,13 @@ void xnn_pack_f16_gemm_gio_w(size_t g, size_t nc, size_t kc, size_t nr,
 
 void xnn_pack_f32_to_f16_gemm_gio_w(size_t g, size_t nc, size_t kc, size_t nr,
                                     size_t kr, size_t sr, size_t k_stride,
-                                    const float* k, const float* b,
+                                    const void* k_ptr, const void* b_ptr,
                                     const void* scale,
-                                    xnn_float16* packed_weights,
+                                    void* packed_weights_ptr,
                                     size_t extra_bytes, const void* params) {
+  const float* k = static_cast<const float*>(k_ptr);
+  const float* b = static_cast<const float*>(b_ptr);
+  xnn_float16* packed_weights = static_cast<xnn_float16*>(packed_weights_ptr);
   assert(g != 0);
   assert(nr >= sr);
   assert(k != nullptr);
@@ -2123,10 +2229,13 @@ void xnn_pack_f32_to_f16_gemm_gio_w(size_t g, size_t nc, size_t kc, size_t nr,
 
 void xnn_pack_qu8_gemm_gio_w(size_t g, size_t nc, size_t kc, size_t nr,
                              size_t kr, size_t sr, size_t k_stride,
-                             const uint8_t* k, const int32_t* b,
+                             const void* k_ptr, const void* b_ptr,
                              const void* scale, void* packed_weights,
                              size_t extra_bytes,
-                             const struct xnn_qu8_packing_params* params) {
+                             const void* params_ptr) {
+  const uint8_t* k = static_cast<const uint8_t*>(k_ptr);
+  const int32_t* b = static_cast<const int32_t*>(b_ptr);
+  const struct xnn_qu8_packing_params* params = static_cast<const struct xnn_qu8_packing_params*>(params_ptr);
   assert(g != 0);
   assert(nr >= sr);
   assert(k != nullptr);
@@ -2180,9 +2289,12 @@ void xnn_pack_qu8_gemm_gio_w(size_t g, size_t nc, size_t kc, size_t nr,
 
 void xnn_pack_qs8_to_qu8_gemm_gio_w(
     size_t g, size_t nc, size_t kc, size_t nr, size_t kr, size_t sr,
-    size_t k_stride, const int8_t* k, const int32_t* b, const float* scale,
+    size_t k_stride, const void* k_ptr, const void* b_ptr, const void* scale,
     void* packed_weights, size_t extra_bytes,
-    const struct xnn_qs8_packing_params* params) {
+    const void* params_ptr) {
+  const int8_t* k = static_cast<const int8_t*>(k_ptr);
+  const int32_t* b = static_cast<const int32_t*>(b_ptr);
+  const struct xnn_qs8_packing_params* params = static_cast<const struct xnn_qs8_packing_params*>(params_ptr);
   assert(g != 0);
   assert(nr >= sr);
   assert(k != nullptr);
@@ -2232,10 +2344,13 @@ void xnn_pack_qs8_to_qu8_gemm_gio_w(
 
 void xnn_pack_qs8_gemm_gio_w(size_t g, size_t nc, size_t kc, size_t nr,
                              size_t kr, size_t sr, size_t k_stride,
-                             const int8_t* k, const int32_t* b,
-                             const float* scale, void* packed_weights,
+                             const void* k_ptr, const void* b_ptr,
+                             const void* scale, void* packed_weights,
                              size_t extra_bytes,
-                             const struct xnn_qs8_packing_params* params) {
+                             const void* params_ptr) {
+  const int8_t* k = static_cast<const int8_t*>(k_ptr);
+  const int32_t* b = static_cast<const int32_t*>(b_ptr);
+  const struct xnn_qs8_packing_params* params = static_cast<const struct xnn_qs8_packing_params*>(params_ptr);
   assert(g != 0);
   assert(nr >= sr);
   assert(k != nullptr);
@@ -2316,14 +2431,12 @@ static XNN_NO_SANITIZE_FUNCTION void pack_weights_and_biases(
   } else {
     const size_t n_stride =
         (pack_gemm_goi_w ==
-             (xnn_packw_gemm_goi_ukernel_fn)xnn_pack_qs8_qc4w_gemm_goi_w ||
+             xnn_pack_qs8_qc4w_gemm_goi_w ||
          pack_gemm_goi_w ==
-             (xnn_packw_gemm_goi_ukernel_fn)xnn_pack_qs8_to_qu8_qc4w_gemm_goi_w)
+             xnn_pack_qs8_to_qu8_qc4w_gemm_goi_w)
             ? round_up_po2(input_channels, 2)
-            : ((pack_gemm_goi_w == (xnn_packw_gemm_goi_ukernel_fn)
-                                       xnn_pack_qs8_qc2w_gemm_goi_w ||
-                pack_gemm_goi_w == (xnn_packw_gemm_goi_ukernel_fn)
-                                       xnn_pack_qs8_to_qu8_qc2w_gemm_goi_w)
+            : ((pack_gemm_goi_w == xnn_pack_qs8_qc2w_gemm_goi_w ||
+                pack_gemm_goi_w == xnn_pack_qs8_to_qu8_qc2w_gemm_goi_w)
                    ? round_up_po2(input_channels, 4)
                    : input_channels);
     pack_gemm_goi_w(groups, output_channels, input_channels, nr, kr, sr,
@@ -2396,8 +2509,8 @@ void xnn_pack_qs8_weights_and_biases(
   return pack_weights_and_biases(
       flags, gemm_config, input_channels, output_channels, groups,
       unused_block_size, weights_stride,
-      (xnn_packw_gemm_gio_ukernel_fn)xnn_pack_qs8_gemm_gio_w,
-      (xnn_packw_gemm_goi_ukernel_fn)xnn_pack_qs8_gemm_goi_w, accumulator_init,
+      xnn_pack_qs8_gemm_gio_w,
+      xnn_pack_qs8_gemm_goi_w, accumulator_init,
       weights, init_extra_data0_fn, extra_data0, extra_data0_element_size,
       init_extra_data1_fn, extra_data1, extra_data1_element_size,
       packed_weights_ptr, extra_bytes, params);
@@ -2434,8 +2547,8 @@ void xnn_pack_qs4_weights_and_biases(
   return pack_weights_and_biases(
       flags, gemm_config, input_channels, output_channels, groups,
       unused_block_size, weights_stride,
-      (xnn_packw_gemm_gio_ukernel_fn)xnn_pack_qs8_qc4w_gemm_gio_w,
-      (xnn_packw_gemm_goi_ukernel_fn)xnn_pack_qs8_qc4w_gemm_goi_w,
+      xnn_pack_qs8_qc4w_gemm_gio_w,
+      xnn_pack_qs8_qc4w_gemm_goi_w,
       accumulator_init, weights, init_extra_data0_fn, extra_data0,
       extra_data0_element_size, init_extra_data1_fn, extra_data1,
       extra_data1_element_size, packed_weights_ptr, extra_bytes, params);
@@ -2504,8 +2617,8 @@ XNN_NO_SANITIZE_FUNCTION void xnn_pack_qb4_weights_and_biases(
     bool has_fast_packing_ukernel = gemm_config->pack_gemm_goi_bl != nullptr;
     xnn_packw_gemm_goi_bl_ukernel_fn pack_gemm_goi =
         has_fast_packing_ukernel
-            ? (xnn_packw_gemm_goi_bl_ukernel_fn)gemm_config->pack_gemm_goi_bl
-            : (xnn_packw_gemm_goi_bl_ukernel_fn)xnn_pack_qs8_qb4w_gemm_goi_w;
+            ? gemm_config->pack_gemm_goi_bl
+            : xnn_pack_qs8_qb4w_gemm_goi_w;
     // Fast Packing ukernel initializes scales and bias, so we pass in
     // bias to packing fn if we use the fast packing ukernel, nullptr otherwise
     pack_gemm_goi(
@@ -2586,10 +2699,10 @@ void xnn_pack_qu8_weights_and_biases(
   return pack_weights_and_biases(
       flags, gemm_config, input_channels, output_channels, groups,
       unused_block_size, weights_stride,
-      (xnn_packw_gemm_gio_ukernel_fn)xnn_pack_qu8_gemm_gio_w,
+      xnn_pack_qu8_gemm_gio_w,
       gemm_config->pack_gemm_goi
           ? gemm_config->pack_gemm_goi
-          : (xnn_packw_gemm_goi_ukernel_fn)xnn_pack_qu8_gemm_goi_w,
+          : xnn_pack_qu8_gemm_goi_w,
       accumulator_init, weights, init_extra_data0_fn, extra_data0,
       extra_data0_element_size, init_extra_data1_fn, extra_data1,
       extra_data1_element_size, packed_weights_ptr, extra_bytes, params);
@@ -4085,9 +4198,11 @@ void xnn_pack_kai_qb4_weights_and_biases_sme2(
 
 void xnn_pack_kai_f16_conv_goki_w_sme(size_t g, size_t nc, size_t ks, size_t kc,
                                       size_t nr, size_t kr, size_t sr,
-                                      const uint16_t* k, const uint16_t* b,
+                                      const void* k_ptr, const void* b_ptr,
                                       const void* scale, void* packed_weights,
                                       size_t extra_bytes, const void* params) {
+  const uint16_t* k = static_cast<const uint16_t*>(k_ptr);
+  const uint16_t* b = static_cast<const uint16_t*>(b_ptr);
   assert(g != 0);
   assert(nr >= sr);
   assert(k != nullptr);
@@ -4153,8 +4268,12 @@ size_t xnn_packed_size_kai_f16_conv_goki_w(size_t nc, size_t ks, size_t kc) {
 
 void xnn_pack_kai_qs8_conv_goki_w_sme(
     size_t g, size_t nc, size_t ks, size_t kc, size_t nr, size_t kr, size_t sr,
-    const int8_t* k, const int32_t* b, const float* scale, void* packed_weights,
-    size_t extra_bytes, const struct xnn_qs8_packing_params* params) {
+    const void* k_ptr, const void* b_ptr, const void* scale_ptr, void* packed_weights,
+    size_t extra_bytes, const void* params_ptr) {
+  const int8_t* k = static_cast<const int8_t*>(k_ptr);
+  const int32_t* b = static_cast<const int32_t*>(b_ptr);
+  const float* scale = static_cast<const float*>(scale_ptr);
+  const struct xnn_qs8_packing_params* params = static_cast<const struct xnn_qs8_packing_params*>(params_ptr);
   assert(g != 0);
   assert(nr >= sr);
   assert(k != nullptr);
@@ -4229,10 +4348,13 @@ void transpose_weights(const float* in, float* out, size_t height,
 
 void xnn_pack_kai_pf32_conv_goki_w_sme(size_t g, size_t nc, size_t ks,
                                        size_t kc, size_t nr, size_t kr,
-                                       size_t sr, const float* k,
-                                       const float* b, const void* scale,
-                                       float* packed_weights,
+                                       size_t sr, const void* k_ptr,
+                                       const void* b_ptr, const void* scale,
+                                       void* packed_weights_ptr,
                                        size_t extra_bytes, const void* params) {
+  const float* k = static_cast<const float*>(k_ptr);
+  const float* b = static_cast<const float*>(b_ptr);
+  float* packed_weights = static_cast<float*>(packed_weights_ptr);
   assert(g != 0);
   assert(nr >= sr);
   assert(k != nullptr);
@@ -4383,10 +4505,9 @@ void xnn_pack_qd8_qc2w_weights_and_biases(
         static_cast<const struct xnn_qd8_qc2w_packing_params*>(params));
   } else {
     // Use the packw micro-kernel from the gemm config if there is one.
-    const xnn_qd8_qc2w_packw_gemm_goi_ukernel_fn pack_gemm_goi_w =
+    const xnn_packw_gemm_goi_ukernel_fn pack_gemm_goi_w =
         gemm_config->pack_gemm_goi != nullptr
-            ? reinterpret_cast<xnn_qd8_qc2w_packw_gemm_goi_ukernel_fn>(
-                  gemm_config->pack_gemm_goi)
+            ? gemm_config->pack_gemm_goi
             : xnn_pack_qd8_qc2w_gemm_goi_w;
     pack_gemm_goi_w(
         /*g=*/1, output_channels, input_channels, nr, kr, sr,
@@ -4419,9 +4540,11 @@ void xnn_pack_qd8_qc2w_weights_and_biases(
 
 void xnn_pack_f32_qs8w_gemm_gio_w(size_t g, size_t nc, size_t kc, size_t nr,
                                   size_t kr, size_t sr, size_t k_stride,
-                                  const int8_t* k, const float* bias,
-                                  const float* scale, void* packed_weights,
+                                  const void* k_ptr, const void* bias_ptr,
+                                  const void* scale, void* packed_weights,
                                   size_t extra_bytes, const void* params) {
+  const int8_t* k = static_cast<const int8_t*>(k_ptr);
+  const float* bias = static_cast<const float*>(bias_ptr);
   assert(g != 0);
   assert(nr >= sr);
   assert(k != nullptr);
@@ -4467,10 +4590,13 @@ void xnn_pack_f32_qs8w_gemm_gio_w(size_t g, size_t nc, size_t kc, size_t nr,
 }
 
 void xnn_pack_f32_conv_goki_w(size_t g, size_t nc, size_t ks, size_t kc,
-                              size_t nr, size_t kr, size_t sr, const float* k,
-                              const float* b, const void* scale,
-                              float* packed_weights, size_t extra_bytes,
+                              size_t nr, size_t kr, size_t sr, const void* k_ptr,
+                              const void* b_ptr, const void* scale,
+                              void* packed_weights_ptr, size_t extra_bytes,
                               const void* params) {
+  const float* k = static_cast<const float*>(k_ptr);
+  const float* b = static_cast<const float*>(b_ptr);
+  float* packed_weights = static_cast<float*>(packed_weights_ptr);
   assert(g != 0);
   assert(nr >= sr);
   assert(k != nullptr);
@@ -4517,9 +4643,12 @@ void xnn_pack_f32_conv_goki_w(size_t g, size_t nc, size_t ks, size_t kc,
 
 void xnn_pack_f16_conv_goki_w(size_t g, size_t nc, size_t ks, size_t kc,
                               size_t nr, size_t kr, size_t sr,
-                              const uint16_t* k, const uint16_t* b,
-                              const void* scale, uint16_t* packed_weights,
+                              const void* k_ptr, const void* b_ptr,
+                              const void* scale, void* packed_weights_ptr,
                               size_t extra_bytes, const void* params) {
+  const uint16_t* k = static_cast<const uint16_t*>(k_ptr);
+  const uint16_t* b = static_cast<const uint16_t*>(b_ptr);
+  uint16_t* packed_weights = static_cast<uint16_t*>(packed_weights_ptr);
   assert(g != 0);
   assert(nr >= sr);
   assert(k != nullptr);
@@ -4566,9 +4695,11 @@ void xnn_pack_f16_conv_goki_w(size_t g, size_t nc, size_t ks, size_t kc,
 
 void xnn_pack_bf16_f32_conv_goki_w(size_t g, size_t nc, size_t ks, size_t kc,
                                    size_t nr, size_t kr, size_t sr,
-                                   const uint16_t* k, const float* b,
+                                   const void* k_ptr, const void* b_ptr,
                                    const void* scale, void* packed_weights,
                                    size_t extra_bytes, const void* params) {
+  const uint16_t* k = static_cast<const uint16_t*>(k_ptr);
+  const float* b = static_cast<const float*>(b_ptr);
   assert(g != 0);
   assert(nr >= sr);
   assert(k != nullptr);
@@ -4616,10 +4747,13 @@ void xnn_pack_bf16_f32_conv_goki_w(size_t g, size_t nc, size_t ks, size_t kc,
 
 void xnn_pack_f32_to_f16_conv_goki_w(size_t g, size_t nc, size_t ks, size_t kc,
                                      size_t nr, size_t kr, size_t sr,
-                                     const float* k, const float* b,
+                                     const void* k_ptr, const void* b_ptr,
                                      const void* scale,
-                                     xnn_float16* packed_weights,
+                                     void* packed_weights_ptr,
                                      size_t extra_bytes, const void* params) {
+  const float* k = static_cast<const float*>(k_ptr);
+  const float* b = static_cast<const float*>(b_ptr);
+  xnn_float16* packed_weights = static_cast<xnn_float16*>(packed_weights_ptr);
   assert(g != 0);
   assert(nr >= sr);
   assert(k != nullptr);
@@ -4665,10 +4799,13 @@ void xnn_pack_f32_to_f16_conv_goki_w(size_t g, size_t nc, size_t ks, size_t kc,
 }
 
 void xnn_pack_qu8_conv_goki_w(size_t g, size_t nc, size_t ks, size_t kc,
-                              size_t nr, size_t kr, size_t sr, const uint8_t* k,
-                              const int32_t* b, const void* scale,
+                              size_t nr, size_t kr, size_t sr, const void* k_ptr,
+                              const void* b_ptr, const void* scale,
                               void* packed_weights, size_t extra_bytes,
-                              const struct xnn_qu8_packing_params* params) {
+                              const void* params_ptr) {
+  const uint8_t* k = static_cast<const uint8_t*>(k_ptr);
+  const int32_t* b = static_cast<const int32_t*>(b_ptr);
+  const struct xnn_qu8_packing_params* params = static_cast<const struct xnn_qu8_packing_params*>(params_ptr);
   assert(g != 0);
   assert(nr >= sr);
   assert(k != nullptr);
@@ -4723,8 +4860,11 @@ void xnn_pack_qu8_conv_goki_w(size_t g, size_t nc, size_t ks, size_t kc,
 
 void xnn_pack_qs8_to_qu8_conv_goki_w(
     size_t g, size_t nc, size_t ks, size_t kc, size_t nr, size_t kr, size_t sr,
-    const int8_t* k, const int32_t* b, const float* scale, void* packed_weights,
-    size_t extra_bytes, const struct xnn_qs8_packing_params* params) {
+    const void* k_ptr, const void* b_ptr, const void* scale, void* packed_weights,
+    size_t extra_bytes, const void* params_ptr) {
+  const int8_t* k = static_cast<const int8_t*>(k_ptr);
+  const int32_t* b = static_cast<const int32_t*>(b_ptr);
+  const struct xnn_qs8_packing_params* params = static_cast<const struct xnn_qs8_packing_params*>(params_ptr);
   assert(g != 0);
   assert(nr >= sr);
   assert(k != nullptr);
@@ -4776,10 +4916,13 @@ void xnn_pack_qs8_to_qu8_conv_goki_w(
 }
 
 void xnn_pack_qs8_conv_goki_w(size_t g, size_t nc, size_t ks, size_t kc,
-                              size_t nr, size_t kr, size_t sr, const int8_t* k,
-                              const int32_t* b, const float* scale,
+                              size_t nr, size_t kr, size_t sr, const void* k_ptr,
+                              const void* b_ptr, const void* scale,
                               void* packed_weights, size_t extra_bytes,
-                              const struct xnn_qs8_packing_params* params) {
+                              const void* params_ptr) {
+  const int8_t* k = static_cast<const int8_t*>(k_ptr);
+  const int32_t* b = static_cast<const int32_t*>(b_ptr);
+  const struct xnn_qs8_packing_params* params = static_cast<const struct xnn_qs8_packing_params*>(params_ptr);
   assert(g != 0);
   assert(nr >= sr);
   assert(k != nullptr);
@@ -4831,10 +4974,13 @@ void xnn_pack_qs8_conv_goki_w(size_t g, size_t nc, size_t ks, size_t kc,
 }
 
 void xnn_pack_f32_conv_kgo_w(size_t g, size_t nc, size_t ks, size_t nr,
-                             size_t kr, size_t sr, const float* k,
-                             const float* b, const void* scale,
-                             float* packed_weights, size_t extra_bytes,
+                             size_t kr, size_t sr, const void* k_ptr,
+                             const void* b_ptr, const void* scale,
+                             void* packed_weights_ptr, size_t extra_bytes,
                              const void* params) {
+  const float* k = static_cast<const float*>(k_ptr);
+  const float* b = static_cast<const float*>(b_ptr);
+  float* packed_weights = static_cast<float*>(packed_weights_ptr);
   assert(g != 0);
   assert(nr >= sr);
   assert(k != nullptr);
@@ -4871,10 +5017,13 @@ void xnn_pack_f32_conv_kgo_w(size_t g, size_t nc, size_t ks, size_t nr,
 }
 
 void xnn_pack_f16_conv_kgo_w(size_t g, size_t nc, size_t ks, size_t nr,
-                             size_t kr, size_t sr, const uint16_t* k,
-                             const uint16_t* b, const void* scale,
-                             uint16_t* packed_weights, size_t extra_bytes,
+                             size_t kr, size_t sr, const void* k_ptr,
+                             const void* b_ptr, const void* scale,
+                             void* packed_weights_ptr, size_t extra_bytes,
                              const void* params) {
+  const uint16_t* k = static_cast<const uint16_t*>(k_ptr);
+  const uint16_t* b = static_cast<const uint16_t*>(b_ptr);
+  uint16_t* packed_weights = static_cast<uint16_t*>(packed_weights_ptr);
   assert(g != 0);
   assert(nr >= sr);
   assert(k != nullptr);
@@ -4911,10 +5060,12 @@ void xnn_pack_f16_conv_kgo_w(size_t g, size_t nc, size_t ks, size_t nr,
 }
 
 void xnn_pack_bf16_f32_conv_kgo_w(size_t g, size_t nc, size_t ks, size_t nr,
-                                  size_t kr, size_t sr, const uint16_t* k,
-                                  const float* b, const void* scale,
+                                  size_t kr, size_t sr, const void* k_ptr,
+                                  const void* b_ptr, const void* scale,
                                   void* packed_weights, size_t extra_bytes,
                                   const void* params) {
+  const uint16_t* k = static_cast<const uint16_t*>(k_ptr);
+  const float* b = static_cast<const float*>(b_ptr);
   assert(g != 0);
   assert(nr >= sr);
   assert(k != nullptr);
@@ -4949,10 +5100,13 @@ void xnn_pack_bf16_f32_conv_kgo_w(size_t g, size_t nc, size_t ks, size_t nr,
 }
 
 void xnn_pack_f32_to_f16_conv_kgo_w(size_t g, size_t nc, size_t ks, size_t nr,
-                                    size_t kr, size_t sr, const float* k,
-                                    const float* b, const void* scale,
-                                    xnn_float16* packed_weights,
+                                    size_t kr, size_t sr, const void* k_ptr,
+                                    const void* b_ptr, const void* scale,
+                                    void* packed_weights_ptr,
                                     size_t extra_bytes, const void* params) {
+  const float* k = static_cast<const float*>(k_ptr);
+  const float* b = static_cast<const float*>(b_ptr);
+  xnn_float16* packed_weights = static_cast<xnn_float16*>(packed_weights_ptr);
   assert(g != 0);
   assert(nr >= sr);
   assert(k != nullptr);
@@ -4987,10 +5141,13 @@ void xnn_pack_f32_to_f16_conv_kgo_w(size_t g, size_t nc, size_t ks, size_t nr,
 }
 
 void xnn_pack_qu8_conv_kgo_w(size_t g, size_t nc, size_t ks, size_t nr,
-                             size_t kr, size_t sr, const uint8_t* k,
-                             const int32_t* b, const void* scale,
+                             size_t kr, size_t sr, const void* k_ptr,
+                             const void* b_ptr, const void* scale,
                              void* packed_weights, size_t extra_bytes,
-                             const struct xnn_qu8_packing_params* params) {
+                             const void* params_ptr) {
+  const uint8_t* k = static_cast<const uint8_t*>(k_ptr);
+  const int32_t* b = static_cast<const int32_t*>(b_ptr);
+  const struct xnn_qu8_packing_params* params = static_cast<const struct xnn_qu8_packing_params*>(params_ptr);
   assert(g != 0);
   assert(nr >= sr);
   assert(k != nullptr);
@@ -5079,29 +5236,41 @@ void pack_qs8_conv_kgo_w(size_t g, size_t nc, size_t ks, size_t nr, size_t kr,
 }
 
 void xnn_pack_qs8_conv_kgo_w(size_t g, size_t nc, size_t ks, size_t nr,
-                             size_t kr, size_t sr, const int8_t* k,
-                             const int32_t* b, const float* scale,
+                             size_t kr, size_t sr, const void* k_ptr,
+                             const void* b_ptr, const void* scale_ptr,
                              void* packed_weights, size_t extra_bytes,
-                             const struct xnn_qs8_packing_params* params) {
+                             const void* params_ptr) {
+  const int8_t* k = static_cast<const int8_t*>(k_ptr);
+  const int32_t* b = static_cast<const int32_t*>(b_ptr);
+  const float* scale = static_cast<const float*>(scale_ptr);
+  const struct xnn_qs8_packing_params* params = static_cast<const struct xnn_qs8_packing_params*>(params_ptr);
   pack_qs8_conv_kgo_w(g, nc, ks, nr, kr, sr, k, b, scale, packed_weights,
                       extra_bytes, /*zero_point_offset=*/0, params);
 }
 
 void xnn_pack_qs8_to_qu8_conv_kgo_w(
     size_t g, size_t nc, size_t ks, size_t nr, size_t kr, size_t sr,
-    const int8_t* k, const int32_t* b, const float* scale, void* packed_weights,
-    size_t extra_bytes, const struct xnn_qs8_packing_params* params) {
+    const void* k_ptr, const void* b_ptr, const void* scale_ptr, void* packed_weights,
+    size_t extra_bytes, const void* params_ptr) {
+  const int8_t* k = static_cast<const int8_t*>(k_ptr);
+  const int32_t* b = static_cast<const int32_t*>(b_ptr);
+  const float* scale = static_cast<const float*>(scale_ptr);
+  const struct xnn_qs8_packing_params* params = static_cast<const struct xnn_qs8_packing_params*>(params_ptr);
   pack_qs8_conv_kgo_w(g, nc, ks, nr, kr, sr, k, b, scale, packed_weights,
                       extra_bytes, /*zero_point_offset=*/128, params);
 }
 
 void xnn_pack_f32_deconv_goki_w(size_t g, size_t nc, size_t kh, size_t kw,
                                 size_t kc, size_t sh, size_t sw, size_t nr,
-                                size_t kr, size_t sr, const float* k,
-                                const float* b, const void* scale,
-                                float* packed_weights, size_t extra_bytes,
-                                struct subconvolution_params* subconv_params,
+                                size_t kr, size_t sr, const void* k_ptr,
+                                const void* b_ptr, const void* scale,
+                                void* packed_weights_ptr, size_t extra_bytes,
+                                void* subconv_params_ptr,
                                 const void* params) {
+  const float* k = static_cast<const float*>(k_ptr);
+  const float* b = static_cast<const float*>(b_ptr);
+  float* packed_weights = static_cast<float*>(packed_weights_ptr);
+  struct subconvolution_params* subconv_params = static_cast<struct subconvolution_params*>(subconv_params_ptr);
   assert(g != 0);
   assert(nr >= sr);
   assert(k != nullptr);
@@ -5162,11 +5331,15 @@ void xnn_pack_f32_deconv_goki_w(size_t g, size_t nc, size_t kh, size_t kw,
 
 void xnn_pack_f16_deconv_goki_w(size_t g, size_t nc, size_t kh, size_t kw,
                                 size_t kc, size_t sh, size_t sw, size_t nr,
-                                size_t kr, size_t sr, const uint16_t* k,
-                                const uint16_t* b, const void* scale,
-                                uint16_t* packed_weights, size_t extra_bytes,
-                                struct subconvolution_params* subconv_params,
+                                size_t kr, size_t sr, const void* k_ptr,
+                                const void* b_ptr, const void* scale,
+                                void* packed_weights_ptr, size_t extra_bytes,
+                                void* subconv_params_ptr,
                                 const void* params) {
+  const uint16_t* k = static_cast<const uint16_t*>(k_ptr);
+  const uint16_t* b = static_cast<const uint16_t*>(b_ptr);
+  uint16_t* packed_weights = static_cast<uint16_t*>(packed_weights_ptr);
+  struct subconvolution_params* subconv_params = static_cast<struct subconvolution_params*>(subconv_params_ptr);
   assert(g != 0);
   assert(nr >= sr);
   assert(k != nullptr);
@@ -5227,9 +5400,13 @@ void xnn_pack_f16_deconv_goki_w(size_t g, size_t nc, size_t kh, size_t kw,
 
 void xnn_pack_f32_to_f16_deconv_goki_w(
     size_t g, size_t nc, size_t kh, size_t kw, size_t kc, size_t sh, size_t sw,
-    size_t nr, size_t kr, size_t sr, const float* k, const float* b,
-    const void* scale, xnn_float16* packed_weights, size_t extra_bytes,
-    struct subconvolution_params* subconv_params, const void* params) {
+    size_t nr, size_t kr, size_t sr, const void* k_ptr, const void* b_ptr,
+    const void* scale, void* packed_weights_ptr, size_t extra_bytes,
+    void* subconv_params_ptr, const void* params) {
+  const float* k = static_cast<const float*>(k_ptr);
+  const float* b = static_cast<const float*>(b_ptr);
+  xnn_float16* packed_weights = static_cast<xnn_float16*>(packed_weights_ptr);
+  struct subconvolution_params* subconv_params = static_cast<struct subconvolution_params*>(subconv_params_ptr);
   assert(g != 0);
   assert(nr >= sr);
   assert(k != nullptr);
@@ -5364,11 +5541,16 @@ void pack_qs8_deconv_goki_w(size_t groups, size_t nc, size_t kh, size_t kw,
 
 void xnn_pack_qs8_deconv_goki_w(size_t g, size_t nc, size_t kh, size_t kw,
                                 size_t kc, size_t sh, size_t sw, size_t nr,
-                                size_t kr, size_t sr, const int8_t* k,
-                                const int32_t* b, const float* scale,
+                                size_t kr, size_t sr, const void* k_ptr,
+                                const void* b_ptr, const void* scale_ptr,
                                 void* packed_weights, size_t extra_bytes,
-                                struct subconvolution_params* subconv_params,
-                                const struct xnn_qs8_packing_params* params) {
+                                void* subconv_params_ptr,
+                                const void* params_ptr) {
+  const int8_t* k = static_cast<const int8_t*>(k_ptr);
+  const int32_t* b = static_cast<const int32_t*>(b_ptr);
+  const float* scale = static_cast<const float*>(scale_ptr);
+  struct subconvolution_params* subconv_params = static_cast<struct subconvolution_params*>(subconv_params_ptr);
+  const struct xnn_qs8_packing_params* params = static_cast<const struct xnn_qs8_packing_params*>(params_ptr);
   pack_qs8_deconv_goki_w(g, nc, kh, kw, kc, sh, sw, nr, kr, sr, k, b, scale,
                          packed_weights, extra_bytes, /*zero_point_offset=*/0,
                          subconv_params, params);
@@ -5376,10 +5558,15 @@ void xnn_pack_qs8_deconv_goki_w(size_t g, size_t nc, size_t kh, size_t kw,
 
 void xnn_pack_qs8_to_qu8_deconv_goki_w(
     size_t g, size_t nc, size_t kh, size_t kw, size_t kc, size_t sh, size_t sw,
-    size_t nr, size_t kr, size_t sr, const int8_t* k, const int32_t* b,
-    const float* scale, void* packed_weights, size_t extra_bytes,
-    struct subconvolution_params* subconv_params,
-    const struct xnn_qs8_packing_params* params) {
+    size_t nr, size_t kr, size_t sr, const void* k_ptr, const void* b_ptr,
+    const void* scale_ptr, void* packed_weights, size_t extra_bytes,
+    void* subconv_params_ptr,
+    const void* params_ptr) {
+  const int8_t* k = static_cast<const int8_t*>(k_ptr);
+  const int32_t* b = static_cast<const int32_t*>(b_ptr);
+  const float* scale = static_cast<const float*>(scale_ptr);
+  struct subconvolution_params* subconv_params = static_cast<struct subconvolution_params*>(subconv_params_ptr);
+  const struct xnn_qs8_packing_params* params = static_cast<const struct xnn_qs8_packing_params*>(params_ptr);
   pack_qs8_deconv_goki_w(g, nc, kh, kw, kc, sh, sw, nr, kr, sr, k, b, scale,
                          packed_weights, extra_bytes, /*zero_point_offset=*/128,
                          subconv_params, params);
@@ -5387,11 +5574,15 @@ void xnn_pack_qs8_to_qu8_deconv_goki_w(
 
 void xnn_pack_qu8_deconv_goki_w(size_t g, size_t nc, size_t kh, size_t kw,
                                 size_t kc, size_t sh, size_t sw, size_t nr,
-                                size_t kr, size_t sr, const uint8_t* k,
-                                const int32_t* b, const void* scale,
+                                size_t kr, size_t sr, const void* k_ptr,
+                                const void* b_ptr, const void* scale,
                                 void* packed_weights, size_t extra_bytes,
-                                struct subconvolution_params* subconv_params,
-                                const struct xnn_qu8_packing_params* params) {
+                                void* subconv_params_ptr,
+                                const void* params_ptr) {
+  const uint8_t* k = static_cast<const uint8_t*>(k_ptr);
+  const int32_t* b = static_cast<const int32_t*>(b_ptr);
+  struct subconvolution_params* subconv_params = static_cast<struct subconvolution_params*>(subconv_params_ptr);
+  const struct xnn_qu8_packing_params* params = static_cast<const struct xnn_qu8_packing_params*>(params_ptr);
   assert(g != 0);
   assert(nr >= sr);
   assert(k != nullptr);
@@ -5471,11 +5662,14 @@ inline static void advance_x_y(size_t h, size_t* x, size_t* y) {
 }
 
 void xnn_pack_f32_dwconv_ghw_w(size_t primary_tile, size_t h, size_t w,
-                               size_t c, size_t channel_tile, const float* k,
-                               const float* b, const void* scale,
-                               float* packed_weights,
+                               size_t c, size_t channel_tile, const void* k_ptr,
+                               const void* b_ptr, const void* scale,
+                               void* packed_weights_ptr,
                                size_t per_tile_extra_bytes,
                                const void* params) {
+  const float* k = static_cast<const float*>(k_ptr);
+  const float* b = static_cast<const float*>(b_ptr);
+  float* packed_weights = static_cast<float*>(packed_weights_ptr);
   assert(k != nullptr);
   assert(packed_weights != nullptr);
   size_t kernel_size = h * w;
@@ -5510,10 +5704,13 @@ void xnn_pack_f32_dwconv_ghw_w(size_t primary_tile, size_t h, size_t w,
 // DWConv microkernels, whose packed filter-point order is column-major.
 void xnn_pack_kai_f32_dwconv_ghw_w(size_t primary_tile, size_t h, size_t w,
                                    size_t c, size_t channel_tile,
-                                   const float* k, const float* b,
-                                   const void* scale, float* packed_weights,
+                                   const void* k_ptr, const void* b_ptr,
+                                   const void* scale, void* packed_weights_ptr,
                                    size_t per_tile_extra_bytes,
                                    const void* params) {
+  const float* k = static_cast<const float*>(k_ptr);
+  const float* b = static_cast<const float*>(b_ptr);
+  float* packed_weights = static_cast<float*>(packed_weights_ptr);
   assert(k != nullptr);
   assert(packed_weights != nullptr);
   assert(primary_tile == 9);
@@ -5548,11 +5745,14 @@ void xnn_pack_kai_f32_dwconv_ghw_w(size_t primary_tile, size_t h, size_t w,
 }
 
 void xnn_pack_f16_dwconv_ghw_w(size_t primary_tile, size_t h, size_t w,
-                               size_t c, size_t channel_tile, const uint16_t* k,
-                               const uint16_t* b, const void* scale,
-                               uint16_t* packed_weights,
+                               size_t c, size_t channel_tile, const void* k_ptr,
+                               const void* b_ptr, const void* scale,
+                               void* packed_weights_ptr,
                                size_t per_tile_extra_bytes,
                                const void* params) {
+  const uint16_t* k = static_cast<const uint16_t*>(k_ptr);
+  const uint16_t* b = static_cast<const uint16_t*>(b_ptr);
+  uint16_t* packed_weights = static_cast<uint16_t*>(packed_weights_ptr);
   assert(k != nullptr);
   assert(packed_weights != nullptr);
   size_t kernel_size = h * w;
@@ -5584,10 +5784,12 @@ void xnn_pack_f16_dwconv_ghw_w(size_t primary_tile, size_t h, size_t w,
 
 void xnn_pack_bf16_f32_dwconv_ghw_w(size_t primary_tile, size_t h, size_t w,
                                     size_t c, size_t channel_tile,
-                                    const uint16_t* k, const float* b,
+                                    const void* k_ptr, const void* b_ptr,
                                     const void* scale, void* packed_weights,
                                     size_t per_tile_extra_bytes,
                                     const void* params) {
+  const uint16_t* k = static_cast<const uint16_t*>(k_ptr);
+  const float* b = static_cast<const float*>(b_ptr);
   assert(k != nullptr);
   assert(packed_weights != nullptr);
   const size_t kernel_size = h * w;
@@ -5621,11 +5823,14 @@ void xnn_pack_bf16_f32_dwconv_ghw_w(size_t primary_tile, size_t h, size_t w,
 
 void xnn_pack_f32_to_f16_dwconv_ghw_w(size_t primary_tile, size_t h, size_t w,
                                       size_t c, size_t channel_tile,
-                                      const float* k, const float* b,
+                                      const void* k_ptr, const void* b_ptr,
                                       const void* scale,
-                                      xnn_float16* packed_weights,
+                                      void* packed_weights_ptr,
                                       size_t per_tile_extra_bytes,
                                       const void* params) {
+  const float* k = static_cast<const float*>(k_ptr);
+  const float* b = static_cast<const float*>(b_ptr);
+  xnn_float16* packed_weights = static_cast<xnn_float16*>(packed_weights_ptr);
   assert(k != nullptr);
   assert(packed_weights != nullptr);
   size_t kernel_size = h * w;
@@ -5656,11 +5861,14 @@ void xnn_pack_f32_to_f16_dwconv_ghw_w(size_t primary_tile, size_t h, size_t w,
 }
 
 void xnn_pack_qu8_dwconv_ghw_w(size_t primary_tile, size_t h, size_t w,
-                               size_t c, size_t channel_tile, const uint8_t* k,
-                               const int32_t* b, const void* scale,
+                               size_t c, size_t channel_tile, const void* k_ptr,
+                               const void* b_ptr, const void* scale,
                                void* packed_weights,
                                size_t per_tile_extra_bytes,
-                               const struct xnn_qu8_packing_params* params) {
+                               const void* params_ptr) {
+  const uint8_t* k = static_cast<const uint8_t*>(k_ptr);
+  const int32_t* b = static_cast<const int32_t*>(b_ptr);
+  const struct xnn_qu8_packing_params* params = static_cast<const struct xnn_qu8_packing_params*>(params_ptr);
   assert(k != nullptr);
   assert(packed_weights != nullptr);
   size_t kernel_size = h * w;
@@ -5716,11 +5924,14 @@ void xnn_pack_qu8_dwconv_ghw_w(size_t primary_tile, size_t h, size_t w,
 }
 
 void xnn_pack_qs8_dwconv_ghw_w(size_t primary_tile, size_t h, size_t w,
-                               size_t c, size_t channel_tile, const int8_t* k,
-                               const int32_t* b, const float* scale,
+                               size_t c, size_t channel_tile, const void* k_ptr,
+                               const void* b_ptr, const void* scale,
                                void* packed_weights,
                                size_t per_tile_extra_bytes,
-                               const struct xnn_qs8_packing_params* params) {
+                               const void* params_ptr) {
+  const int8_t* k = static_cast<const int8_t*>(k_ptr);
+  const int32_t* b = static_cast<const int32_t*>(b_ptr);
+  const struct xnn_qs8_packing_params* params = static_cast<const struct xnn_qs8_packing_params*>(params_ptr);
   assert(k != nullptr);
   assert(packed_weights != nullptr);
   size_t kernel_size = h * w;
@@ -5774,11 +5985,14 @@ void xnn_pack_qs8_dwconv_ghw_w(size_t primary_tile, size_t h, size_t w,
 }
 
 void xnn_pack_f32_dwconv_hwg_w(size_t primary_tile, size_t h, size_t w,
-                               size_t c, size_t channel_tile, const float* k,
-                               const float* b, const void* scale,
-                               float* packed_weights,
+                               size_t c, size_t channel_tile, const void* k_ptr,
+                               const void* b_ptr, const void* scale,
+                               void* packed_weights_ptr,
                                size_t per_tile_extra_bytes,
                                const void* params) {
+  const float* k = static_cast<const float*>(k_ptr);
+  const float* b = static_cast<const float*>(b_ptr);
+  float* packed_weights = static_cast<float*>(packed_weights_ptr);
   assert(k != nullptr);
   assert(packed_weights != nullptr);
   size_t kernel_size = h * w;
@@ -5810,10 +6024,13 @@ void xnn_pack_f32_dwconv_hwg_w(size_t primary_tile, size_t h, size_t w,
 
 void xnn_pack_kai_f32_dwconv_hwg_w(size_t primary_tile, size_t h, size_t w,
                                    size_t c, size_t channel_tile,
-                                   const float* k, const float* b,
-                                   const void* scale, float* packed_weights,
+                                   const void* k_ptr, const void* b_ptr,
+                                   const void* scale, void* packed_weights_ptr,
                                    size_t per_tile_extra_bytes,
                                    const void* params) {
+  const float* k = static_cast<const float*>(k_ptr);
+  const float* b = static_cast<const float*>(b_ptr);
+  float* packed_weights = static_cast<float*>(packed_weights_ptr);
   assert(k != nullptr);
   assert(packed_weights != nullptr);
   assert(primary_tile == 9);
@@ -5848,11 +6065,14 @@ void xnn_pack_kai_f32_dwconv_hwg_w(size_t primary_tile, size_t h, size_t w,
 }
 
 void xnn_pack_f16_dwconv_hwg_w(size_t primary_tile, size_t h, size_t w,
-                               size_t c, size_t channel_tile, const uint16_t* k,
-                               const uint16_t* b, const void* scale,
-                               uint16_t* packed_weights,
+                               size_t c, size_t channel_tile, const void* k_ptr,
+                               const void* b_ptr, const void* scale,
+                               void* packed_weights_ptr,
                                size_t per_tile_extra_bytes,
                                const void* params) {
+  const uint16_t* k = static_cast<const uint16_t*>(k_ptr);
+  const uint16_t* b = static_cast<const uint16_t*>(b_ptr);
+  uint16_t* packed_weights = static_cast<uint16_t*>(packed_weights_ptr);
   assert(k != nullptr);
   assert(packed_weights != nullptr);
   size_t kernel_size = h * w;
@@ -5884,10 +6104,12 @@ void xnn_pack_f16_dwconv_hwg_w(size_t primary_tile, size_t h, size_t w,
 
 void xnn_pack_bf16_f32_dwconv_hwg_w(size_t primary_tile, size_t h, size_t w,
                                     size_t c, size_t channel_tile,
-                                    const uint16_t* k, const float* b,
+                                    const void* k_ptr, const void* b_ptr,
                                     const void* scale, void* packed_weights,
                                     size_t per_tile_extra_bytes,
                                     const void* params) {
+  const uint16_t* k = static_cast<const uint16_t*>(k_ptr);
+  const float* b = static_cast<const float*>(b_ptr);
   assert(k != nullptr);
   assert(packed_weights != nullptr);
   const size_t kernel_size = h * w;
@@ -5921,11 +6143,14 @@ void xnn_pack_bf16_f32_dwconv_hwg_w(size_t primary_tile, size_t h, size_t w,
 
 void xnn_pack_f32_to_f16_dwconv_hwg_w(size_t primary_tile, size_t h, size_t w,
                                       size_t c, size_t channel_tile,
-                                      const float* k, const float* b,
+                                      const void* k_ptr, const void* b_ptr,
                                       const void* scale,
-                                      xnn_float16* packed_weights,
+                                      void* packed_weights_ptr,
                                       size_t per_tile_extra_bytes,
                                       const void* params) {
+  const float* k = static_cast<const float*>(k_ptr);
+  const float* b = static_cast<const float*>(b_ptr);
+  xnn_float16* packed_weights = static_cast<xnn_float16*>(packed_weights_ptr);
   assert(k != nullptr);
   assert(packed_weights != nullptr);
   size_t kernel_size = h * w;
@@ -5956,11 +6181,14 @@ void xnn_pack_f32_to_f16_dwconv_hwg_w(size_t primary_tile, size_t h, size_t w,
 }
 
 void xnn_pack_qu8_dwconv_hwg_w(size_t primary_tile, size_t h, size_t w,
-                               size_t c, size_t channel_tile, const uint8_t* k,
-                               const int32_t* b, const void* scale,
+                               size_t c, size_t channel_tile, const void* k_ptr,
+                               const void* b_ptr, const void* scale,
                                void* packed_weights,
                                size_t per_tile_extra_bytes,
-                               const struct xnn_qu8_packing_params* params) {
+                               const void* params_ptr) {
+  const uint8_t* k = static_cast<const uint8_t*>(k_ptr);
+  const int32_t* b = static_cast<const int32_t*>(b_ptr);
+  const struct xnn_qu8_packing_params* params = static_cast<const struct xnn_qu8_packing_params*>(params_ptr);
   assert(k != nullptr);
   assert(packed_weights != nullptr);
   size_t kernel_size = h * w;
@@ -6017,11 +6245,14 @@ void xnn_pack_qu8_dwconv_hwg_w(size_t primary_tile, size_t h, size_t w,
 }
 
 void xnn_pack_qs8_dwconv_hwg_w(size_t primary_tile, size_t h, size_t w,
-                               size_t c, size_t channel_tile, const int8_t* k,
-                               const int32_t* b, const float* scale,
+                               size_t c, size_t channel_tile, const void* k_ptr,
+                               const void* b_ptr, const void* scale,
                                void* packed_weights,
                                size_t per_tile_extra_bytes,
-                               const struct xnn_qs8_packing_params* params) {
+                               const void* params_ptr) {
+  const int8_t* k = static_cast<const int8_t*>(k_ptr);
+  const int32_t* b = static_cast<const int32_t*>(b_ptr);
+  const struct xnn_qs8_packing_params* params = static_cast<const struct xnn_qs8_packing_params*>(params_ptr);
   assert(k != nullptr);
   assert(packed_weights != nullptr);
   size_t kernel_size = h * w;
@@ -6074,8 +6305,11 @@ void xnn_pack_qs8_dwconv_hwg_w(size_t primary_tile, size_t h, size_t w,
 }
 
 void xnn_pack_f32_dconv_oki_w(size_t nc, size_t kc, size_t nr, size_t kh,
-                              size_t kw, const float* k, const float* b,
-                              float* packed_weights, const void* params) {
+                              size_t kw, const void* k_ptr, const void* b_ptr,
+                              void* packed_weights_ptr, const void* params) {
+  const float* k = static_cast<const float*>(k_ptr);
+  const float* b = static_cast<const float*>(b_ptr);
+  float* packed_weights = static_cast<float*>(packed_weights_ptr);
   assert(k != nullptr);
   assert(packed_weights != nullptr);
 
@@ -6117,9 +6351,12 @@ void xnn_pack_f32_dconv_oki_w(size_t nc, size_t kc, size_t nr, size_t kh,
 }
 
 void xnn_pack_f32_to_f16_dconv_oki_w(size_t nc, size_t kc, size_t nr, size_t kh,
-                                     size_t kw, const float* k, const float* b,
-                                     xnn_float16* packed_weights,
+                                     size_t kw, const void* k_ptr, const void* b_ptr,
+                                     void* packed_weights_ptr,
                                      const void* params) {
+  const float* k = static_cast<const float*>(k_ptr);
+  const float* b = static_cast<const float*>(b_ptr);
+  xnn_float16* packed_weights = static_cast<xnn_float16*>(packed_weights_ptr);
   assert(k != nullptr);
   assert(packed_weights != nullptr);
 
@@ -6162,8 +6399,11 @@ void xnn_pack_f32_to_f16_dconv_oki_w(size_t nc, size_t kc, size_t nr, size_t kh,
 }
 
 void xnn_pack_f16_dconv_oki_w(size_t nc, size_t kc, size_t nr, size_t kh,
-                              size_t kw, const uint16_t* k, const uint16_t* b,
-                              uint16_t* packed_weights, const void* params) {
+                              size_t kw, const void* k_ptr, const void* b_ptr,
+                              void* packed_weights_ptr, const void* params) {
+  const uint16_t* k = static_cast<const uint16_t*>(k_ptr);
+  const uint16_t* b = static_cast<const uint16_t*>(b_ptr);
+  uint16_t* packed_weights = static_cast<uint16_t*>(packed_weights_ptr);
   assert(k != nullptr);
   assert(packed_weights != nullptr);
 
@@ -6205,8 +6445,11 @@ void xnn_pack_f16_dconv_oki_w(size_t nc, size_t kc, size_t nr, size_t kh,
 }
 
 void xnn_pack_f32_chw_dwconv_ghw_w(size_t kernel_size, size_t groups,
-                                   const float* k, const float* b,
-                                   float* packed_weights, const void* params) {
+                                   const void* k_ptr, const void* b_ptr,
+                                   void* packed_weights_ptr, const void* params) {
+  const float* k = static_cast<const float*>(k_ptr);
+  const float* b = static_cast<const float*>(b_ptr);
+  float* packed_weights = static_cast<float*>(packed_weights_ptr);
   assert(k != nullptr);
   assert(packed_weights != nullptr);
 
@@ -6224,9 +6467,12 @@ void xnn_pack_f32_chw_dwconv_ghw_w(size_t kernel_size, size_t groups,
 }
 
 void xnn_pack_f32_to_f16_chw_dwconv_ghw_w(size_t kernel_size, size_t groups,
-                                          const float* k, const float* b,
-                                          xnn_float16* packed_weights,
+                                          const void* k_ptr, const void* b_ptr,
+                                          void* packed_weights_ptr,
                                           const void* params) {
+  const float* k = static_cast<const float*>(k_ptr);
+  const float* b = static_cast<const float*>(b_ptr);
+  xnn_float16* packed_weights = static_cast<xnn_float16*>(packed_weights_ptr);
   assert(k != nullptr);
   assert(packed_weights != nullptr);
 
@@ -6244,9 +6490,12 @@ void xnn_pack_f32_to_f16_chw_dwconv_ghw_w(size_t kernel_size, size_t groups,
 }
 
 void xnn_pack_f16_chw_dwconv_ghw_w(size_t kernel_size, size_t groups,
-                                   const uint16_t* k, const uint16_t* b,
-                                   uint16_t* packed_weights,
+                                   const void* k_ptr, const void* b_ptr,
+                                   void* packed_weights_ptr,
                                    const void* params) {
+  const uint16_t* k = static_cast<const uint16_t*>(k_ptr);
+  const uint16_t* b = static_cast<const uint16_t*>(b_ptr);
+  uint16_t* packed_weights = static_cast<uint16_t*>(packed_weights_ptr);
   assert(k != nullptr);
   assert(packed_weights != nullptr);
 
@@ -6264,8 +6513,11 @@ void xnn_pack_f16_chw_dwconv_ghw_w(size_t kernel_size, size_t groups,
 }
 
 void xnn_pack_f32_chw_dwconv_hwg_w(size_t kernel_size, size_t groups,
-                                   const float* k, const float* b,
-                                   float* packed_weights, const void* params) {
+                                   const void* k_ptr, const void* b_ptr,
+                                   void* packed_weights_ptr, const void* params) {
+  const float* k = static_cast<const float*>(k_ptr);
+  const float* b = static_cast<const float*>(b_ptr);
+  float* packed_weights = static_cast<float*>(packed_weights_ptr);
   assert(k != nullptr);
   assert(packed_weights != nullptr);
 
@@ -6283,9 +6535,12 @@ void xnn_pack_f32_chw_dwconv_hwg_w(size_t kernel_size, size_t groups,
 }
 
 void xnn_pack_f16_chw_dwconv_hwg_w(size_t kernel_size, size_t groups,
-                                   const uint16_t* k, const uint16_t* b,
-                                   uint16_t* packed_weights,
+                                   const void* k_ptr, const void* b_ptr,
+                                   void* packed_weights_ptr,
                                    const void* params) {
+  const uint16_t* k = static_cast<const uint16_t*>(k_ptr);
+  const uint16_t* b = static_cast<const uint16_t*>(b_ptr);
+  uint16_t* packed_weights = static_cast<uint16_t*>(packed_weights_ptr);
   assert(k != nullptr);
   assert(packed_weights != nullptr);
 
@@ -6303,9 +6558,12 @@ void xnn_pack_f16_chw_dwconv_hwg_w(size_t kernel_size, size_t groups,
 }
 
 void xnn_pack_f32_to_f16_chw_dwconv_hwg_w(size_t kernel_size, size_t groups,
-                                          const float* k, const float* b,
-                                          xnn_float16* packed_weights,
+                                          const void* k_ptr, const void* b_ptr,
+                                          void* packed_weights_ptr,
                                           const void* params) {
+  const float* k = static_cast<const float*>(k_ptr);
+  const float* b = static_cast<const float*>(b_ptr);
+  xnn_float16* packed_weights = static_cast<xnn_float16*>(packed_weights_ptr);
   assert(k != nullptr);
   assert(packed_weights != nullptr);
 
@@ -6322,9 +6580,12 @@ void xnn_pack_f32_to_f16_chw_dwconv_hwg_w(size_t kernel_size, size_t groups,
   }
 }
 
-void xnn_pack_f32_vmulcaddc_w(size_t c, size_t cr, const float* s,
-                              const float* b, float* packed_weights,
+void xnn_pack_f32_vmulcaddc_w(size_t c, size_t cr, const void* s_ptr,
+                              const void* b_ptr, void* packed_weights_ptr,
                               const void* params) {
+  const float* s = static_cast<const float*>(s_ptr);
+  const float* b = static_cast<const float*>(b_ptr);
+  float* packed_weights = static_cast<float*>(packed_weights_ptr);
   assert(s != nullptr);
   assert(packed_weights != nullptr);
 
@@ -6350,9 +6611,12 @@ void xnn_pack_f32_vmulcaddc_w(size_t c, size_t cr, const float* s,
   }
 }
 
-void xnn_pack_f16_vmulcaddc_w(size_t c, size_t cr, const uint16_t* s,
-                              const uint16_t* b, uint16_t* packed_weights,
+void xnn_pack_f16_vmulcaddc_w(size_t c, size_t cr, const void* s_ptr,
+                              const void* b_ptr, void* packed_weights_ptr,
                               const void* params) {
+  const uint16_t* s = static_cast<const uint16_t*>(s_ptr);
+  const uint16_t* b = static_cast<const uint16_t*>(b_ptr);
+  uint16_t* packed_weights = static_cast<uint16_t*>(packed_weights_ptr);
   assert(s != nullptr);
   assert(packed_weights != nullptr);
 
@@ -6378,10 +6642,13 @@ void xnn_pack_f16_vmulcaddc_w(size_t c, size_t cr, const uint16_t* s,
   }
 }
 
-void xnn_pack_f32_to_f16_vmulcaddc_w(size_t c, size_t cr, const float* s,
-                                     const float* b,
-                                     xnn_float16* packed_weights,
+void xnn_pack_f32_to_f16_vmulcaddc_w(size_t c, size_t cr, const void* s_ptr,
+                                     const void* b_ptr,
+                                     void* packed_weights_ptr,
                                      const void* params) {
+  const float* s = static_cast<const float*>(s_ptr);
+  const float* b = static_cast<const float*>(b_ptr);
+  xnn_float16* packed_weights = static_cast<xnn_float16*>(packed_weights_ptr);
   assert(s != nullptr);
   assert(packed_weights != nullptr);
 
@@ -6410,8 +6677,9 @@ void xnn_pack_f32_to_f16_vmulcaddc_w(size_t c, size_t cr, const float* s,
 }
 
 void xnn_analyze_f32_spmm_w(size_t group_output_channels,
-                            size_t group_input_channels, const float* kernel,
+                            size_t group_input_channels, const void* kernel_ptr,
                             struct xnn_spmm_packing_params* params) {
+  const float* kernel = static_cast<const float*>(kernel_ptr);
   assert(kernel != nullptr);
   assert(params != nullptr);
 
@@ -6465,8 +6733,9 @@ void xnn_analyze_f32_spmm_w(size_t group_output_channels,
 
 void xnn_analyze_f16_spmm_w(size_t group_output_channels,
                             size_t group_input_channels,
-                            const xnn_float16* kernel,
+                            const void* kernel_ptr,
                             struct xnn_spmm_packing_params* params) {
+  const xnn_float16* kernel = static_cast<const xnn_float16*>(kernel_ptr);
   assert(kernel != nullptr);
   assert(params != nullptr);
 
@@ -6521,9 +6790,12 @@ void xnn_analyze_f16_spmm_w(size_t group_output_channels,
 
 enum xnn_status xnn_pack_f32_spmm_w(
     size_t group_output_channels, size_t output_channels_block_size,
-    size_t group_input_channels, const float* kernel, const float* bias,
+    size_t group_input_channels, const void* kernel_ptr, const void* bias_ptr,
     int32_t* input_channel_diffs, uint32_t* output_channel_nonzeros,
-    float* nonzero_values, size_t* first_input_channel) {
+    void* nonzero_values_ptr, size_t* first_input_channel) {
+  const float* kernel = static_cast<const float*>(kernel_ptr);
+  const float* bias = static_cast<const float*>(bias_ptr);
+  float* nonzero_values = static_cast<float*>(nonzero_values_ptr);
   size_t first_ic = 0, last_ic = 0;
   bool first_nonzero = true;
   for (size_t ocb = 0;
@@ -6619,10 +6891,13 @@ enum xnn_status xnn_pack_f32_spmm_w(
 
 enum xnn_status xnn_pack_f32_to_f16_spmm_w(
     size_t group_output_channels, size_t output_channels_block_size,
-    size_t group_input_channels, const float* kernel, const float* bias,
+    size_t group_input_channels, const void* kernel_ptr, const void* bias_ptr,
     int32_t* input_channel_diffs, uint32_t* output_channel_nonzeros,
-    xnn_float16* nonzero_values,  // fp16 values
+    void* nonzero_values_ptr,  // fp16 values
     size_t* first_input_channel) {
+  const float* kernel = static_cast<const float*>(kernel_ptr);
+  const float* bias = static_cast<const float*>(bias_ptr);
+  xnn_float16* nonzero_values = static_cast<xnn_float16*>(nonzero_values_ptr);
   size_t first_ic = 0, last_ic = 0;
   bool first_nonzero = true;
   for (size_t ocb = 0;
@@ -6720,12 +6995,15 @@ enum xnn_status xnn_pack_f32_to_f16_spmm_w(
 enum xnn_status xnn_pack_f16_spmm_w(size_t group_output_channels,
                                     size_t output_channels_block_size,
                                     size_t group_input_channels,
-                                    const xnn_float16* kernel,  // fp16 values
-                                    const xnn_float16* bias,    // fp16 values
+                                    const void* kernel_ptr,  // fp16 values
+                                    const void* bias_ptr,    // fp16 values
                                     int32_t* input_channel_diffs,
                                     uint32_t* output_channel_nonzeros,
-                                    xnn_float16* nonzero_values,  // fp16 values
+                                    void* nonzero_values_ptr,  // fp16 values
                                     size_t* first_input_channel) {
+  const xnn_float16* kernel = static_cast<const xnn_float16*>(kernel_ptr);
+  const xnn_float16* bias = static_cast<const xnn_float16*>(bias_ptr);
+  xnn_float16* nonzero_values = static_cast<xnn_float16*>(nonzero_values_ptr);
   size_t first_ic = 0, last_ic = 0;
   bool first_nonzero = true;
   for (size_t ocb = 0;
